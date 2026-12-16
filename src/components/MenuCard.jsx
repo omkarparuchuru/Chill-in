@@ -1,0 +1,251 @@
+import React, { useState } from 'react';
+import { Plus, Minus, ShoppingBag, Check } from 'lucide-react';
+
+export default function MenuCard({ item, category, cartItems, onAddToCart, onUpdateQuantity }) {
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const [selectedAddOns, setSelectedAddOns] = useState([]);
+  const [waffleBase, setWaffleBase] = useState(category.waffleOptions?.bases?.[0] || '');
+  const [chocolateDip, setChocolateDip] = useState(category.waffleOptions?.chocolates?.[0] || '');
+  const [selectedScoops, setSelectedScoops] = useState(() => {
+    if (!item.scoopSlots || !item.scoopOptions?.length) return [];
+    return Array.from({ length: item.scoopSlots }, (_, idx) => {
+      return item.scoopOptions[idx % item.scoopOptions.length];
+    });
+  });
+
+  const activeVariant = item.variants[selectedVariantIdx] || item.variants[0];
+  const availableAddOns = activeVariant.addOns || item.addOns || [];
+  const cardImage = activeVariant.image || item.image;
+
+  const toggleAddOn = (addOn) => {
+    setSelectedAddOns((prev) =>
+      prev.some((a) => a.id === addOn.id)
+        ? prev.filter((a) => a.id !== addOn.id)
+        : [...prev, addOn]
+    );
+  };
+
+  const handleScoopChange = (slotIdx, flavour) => {
+    setSelectedScoops((prev) => prev.map((val, i) => (i === slotIdx ? flavour : val)));
+  };
+
+  const addOnTotal = selectedAddOns.reduce((sum, a) => sum + a.price, 0);
+  const basePrice = activeVariant.price;
+  const finalPrice = basePrice !== null ? basePrice + addOnTotal : null;
+  const parcelCharge = activeVariant.parcelCharge ?? item.parcelCharge ?? category.parcelCharge ?? 0;
+
+  // Build unique key for current configuration in cart
+  const addOnKey = selectedAddOns
+    .map((a) => a.id)
+    .sort()
+    .join(',');
+  const waffleKey = category.waffleOptions ? `${waffleBase}|${chocolateDip}` : '';
+  const scoopKey = selectedScoops.length ? selectedScoops.join('|') : '';
+  const configKey = `${item.id}::${activeVariant.label}::${addOnKey}::${waffleKey}::${scoopKey}`;
+
+  const existingCartItem = cartItems.find((ci) => ci.configKey === configKey);
+
+  const handleAdd = () => {
+    if (finalPrice === null) return;
+    onAddToCart({
+      configKey,
+      itemId: item.id,
+      name: item.name,
+      categoryTitle: category.title,
+      variantLabel: activeVariant.label,
+      waffleBase: category.waffleOptions ? waffleBase : null,
+      chocolateDip: category.waffleOptions ? chocolateDip : null,
+      selectedScoops: selectedScoops.length ? selectedScoops : null,
+      addOns: selectedAddOns,
+      unitPrice: finalPrice,
+      parcelCharge,
+      image: cardImage,
+    });
+  };
+
+  return (
+    <article className="menu-card">
+      <div className="menu-card-media">
+        <img src={cardImage} alt={item.name} loading="lazy" />
+        <div className="card-badges">
+          {item.popular && <span className="card-tag popular">Bestseller</span>}
+          {item.weekendOnly && <span className="card-tag weekend">Sat &amp; Sun</span>}
+          {item.seasonal && <span className="card-tag seasonal">Seasonal</span>}
+          {item.customizable && <span className="card-tag custom">Build Your Own</span>}
+        </div>
+        <span className="veg-dot" title="100% Vegetarian" aria-label="100% Vegetarian" />
+      </div>
+
+      <div className="menu-card-body">
+        <h3 className="menu-card-title">{item.name}</h3>
+        {item.localName && <div className="menu-card-local">{item.localName}</div>}
+        <p className="menu-card-desc">{item.description}</p>
+
+        {/* Variant selector when more than 1 option or show clear size tag */}
+        {item.variants.length > 1 ? (
+          <div className="variants-grid" role="group" aria-label={`Choose option for ${item.name}`}>
+            {item.variants.map((variant, idx) => (
+              <button
+                key={variant.label}
+                type="button"
+                className={`variant-pill ${idx === selectedVariantIdx ? 'selected' : ''}`}
+                onClick={() => {
+                  setSelectedVariantIdx(idx);
+                  // Keep only add-ons valid for newly selected variant
+                  const nextAddOns = variant.addOns || item.addOns || [];
+                  setSelectedAddOns((prev) =>
+                    nextAddOns.filter((na) => prev.some((p) => p.id === na.id))
+                      .map((na) => na)
+                  );
+                }}
+              >
+                <span>{variant.label}</span>
+                <span className="v-price">₹{variant.price}/-</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="variants-grid">
+            <div className="variant-pill selected" style={{ flex: '0 0 auto' }}>
+              <span>{activeVariant.label}</span>
+              <span className="v-price">
+                {activeVariant.price !== null ? `₹${activeVariant.price}/-` : activeVariant.priceLabel}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Double / Triple Scoop Flavour Selectors */}
+        {item.scoopSlots > 0 && item.scoopOptions?.length > 0 && (
+          <div
+            className="waffle-selects"
+            style={{
+              gridTemplateColumns:
+                item.scoopSlots === 3 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)',
+            }}
+          >
+            {selectedScoops.map((flavour, slotIdx) => (
+              <div className="mini-select-wrap" key={slotIdx}>
+                <label htmlFor={`${item.id}-scoop-${slotIdx}`}>
+                  Scoop {slotIdx + 1}
+                </label>
+                <select
+                  id={`${item.id}-scoop-${slotIdx}`}
+                  className="mini-select"
+                  value={flavour}
+                  onChange={(e) => handleScoopChange(slotIdx, e.target.value)}
+                >
+                  {item.scoopOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Stick Waffles base & chocolate dip selectors */}
+        {category.waffleOptions && (
+          <div className="waffle-selects">
+            <div className="mini-select-wrap">
+              <label htmlFor={`${item.id}-base`}>Waffle Flavour</label>
+              <select
+                id={`${item.id}-base`}
+                className="mini-select"
+                value={waffleBase}
+                onChange={(e) => setWaffleBase(e.target.value)}
+              >
+                {category.waffleOptions.bases.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="mini-select-wrap">
+              <label htmlFor={`${item.id}-dip`}>Chocolate Dip</label>
+              <select
+                id={`${item.id}-dip`}
+                className="mini-select"
+                value={chocolateDip}
+                onChange={(e) => setChocolateDip(e.target.value)}
+              >
+                {category.waffleOptions.chocolates.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+
+        {/* Add-on chips */}
+        {availableAddOns.length > 0 && (
+          <div className="addons-row">
+            {availableAddOns.map((addOn) => {
+              const isSelected = selectedAddOns.some((a) => a.id === addOn.id);
+              return (
+                <button
+                  key={addOn.id}
+                  type="button"
+                  className={`addon-chip ${isSelected ? 'selected' : ''}`}
+                  onClick={() => toggleAddOn(addOn)}
+                >
+                  {isSelected ? <Check size={13} /> : <Plus size={13} />}
+                  <span>
+                    {addOn.name} (+₹{addOn.price}/-)
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="menu-card-footer">
+          <div className="price-display">
+            <span className="price-main">
+              {finalPrice !== null ? `₹${finalPrice}/-` : activeVariant.priceLabel}
+            </span>
+            {parcelCharge > 0 && (
+              <span className="price-parcel-hint">Parcel: +₹{parcelCharge}/-</span>
+            )}
+          </div>
+
+          {finalPrice !== null ? (
+            existingCartItem ? (
+              <div className="qty-stepper">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => onUpdateQuantity(configKey, existingCartItem.quantity - 1)}
+                >
+                  <Minus size={14} />
+                </button>
+                <span>{existingCartItem.quantity}</span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => onUpdateQuantity(configKey, existingCartItem.quantity + 1)}
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="add-btn" onClick={handleAdd}>
+                <ShoppingBag size={15} />
+                <span>Add</span>
+              </button>
+            )
+          ) : (
+            <a href={`tel:6305544902`} className="add-btn" style={{ textDecoration: 'none' }}>
+              In-Store Pack
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
