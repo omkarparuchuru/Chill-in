@@ -1,0 +1,550 @@
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  RefreshCw,
+  Search,
+  Printer,
+  Check,
+  X,
+  Wallet,
+  Clock,
+  ChefHat,
+  MessageCircle,
+} from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+import {
+  formatINR,
+  formatISTDateTime,
+  formatOrderType,
+  formatStatusLabel,
+  elapsedMinutes,
+  playNotificationChime,
+  randomIdempotencyKey,
+  buildOrderReadyWhatsAppUrl,
+} from '../../lib/format';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+
+const STATUS_TABS = ['active', 'new', 'accepted', 'preparing', 'ready', 'completed', 'cancelled', 'all'];
+
+export default function OrdersPage() {
+  const { role } = useAuth();
+  const { showToast } = useToast();
+
+  const [orders, setOrders] = useState([]);
+  const [itemsByOrder, setItemsByOrder] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [statusTab, setStatusTab] = useState('active');
+  const [search, setSearch] = useState('');
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [cancelModal, setCancelModal] = useState(null); // { order, action: 'cancelled'|'rejected' }
+  const [cancelReason, setCancelReason] = useState('');
+  const [payModal, setPayModal] = useState(null);
+  const [payMethod, setPayMethod] = useState('upi');
+  const [payAmount, setPayAmount] = useState('');
+  const [payRef, setPayRef] = useState('');
+  const [printOrder, setPrintOrder] = useState(null);
+
+  const loadOrders = useCallback(async () => {
+    if (!supabase) return;
+    setLoading(true);
+    setError('');
+    try {
+      const { data, error: err } = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (err) throw err;
+
+      const ids = (data || []).map((o) => o.id);
+      let oiMap = {};
+      if (ids.length) {
+        const { data: items } = await supabase
+          .from('order_items')
+          .select('*')
+          .in('order_id', ids)
+          .order('created_at', { ascending: true });
+        for (const it of items || []) {
+          if (!oiMap[it.order_id]) oiMap[it.order_id] = [];
+          oiMap[it.order_id].push(it);
+        }
+      }
+      setOrders(data || []);
+      setItemsByOrder(oiMap);
+    } catch (err) {
+      setError(err?.message || 'Failed to load orders.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadOrders();
+  }, [loadOrders]);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const channel = supabase
+      .channel('admin-orders-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, (payload) => {
+        playNotificationChime();
+        showToast(`New order received: ${payload.new.order_number}`, 'info');
+        loadOrders();
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => {
+        loadOrders();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [loadOrders, showToast]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return orders.filter((o) => {
+      if (statusTab === 'active' && ['completed', 'cancelled', 'rejected'].includes(o.order_status)) return false;
+      else if (statusTab === 'cancelled' && !['cancelled', 'rejected'].includes(o.order_status)) return false;
+      else if (!['active', 'all', 'cancelled'].includes(statusTab) && o.order_status !== statusTab) return false;
+
+      if (!q) return true;
+      return (
+        o.order_number.toLowerCase().includes(q) ||
+        (o.table_number || '').toLowerCase().includes(q) ||
+        (o.customer_name || '').toLowerCase().includes(q) ||
+        (o.customer_phone || '').toLowerCase().includes(q)
+      );
+    });
+  }, [orders, statusTab, search]);
+
+  const transitionStatus = async (order, nextStatus, reason = null, prepMins = null) => {
+    const { error: err } = await supabase.rpc('transition_order_status', {
+      p_order_id: order.id,
+      p_next_status: nextStatus,
+      p_cancel_reason: reason,
+      p_estimated_prep_mins: prepMins,
+    });
+    if (err) {
+      showToast(err.message, 'error');
+      return;
+    }
+    showToast(
+      nextStatus === 'ready'
+        ? order.customer_phone
+          ? `${order.order_number} is READY! Tap the green WhatsApp button to notify the customer.`
+          : `${order.order_number} is READY! Customer tracking page notified automatically.`
+        : `${order.order_number} → ${formatStatusLabel(nextStatus)}`,
+      'success'
+    );
+    setCancelModal(null);
+    setCancelReason('');
+    loadOrders();
+  };
+
+  const handleRecordPayment = async (e) => {
+    e.preventDefault();
+    if (!payModal) return;
+    const paise = Math.round(Number(payAmount) * 100);
+    if (!paise || paise <= 0) {
+      showToast('Enter a valid amount.', 'error');
+      return;
+    }
+    const { error: err } = await supabase.rpc('record_payment', {
+      p_order_id: payModal.id,
+      p_method: payMethod,
+      p_amount_paise: paise,
+      p_reference_no: payRef.trim() || null,
+      p_idempotency_key: randomIdempotencyKey('pay'),
+      p_confirm_now: true,
+    });
+    if (err) {
+      showToast(err.message, 'error');
+      return;
+    }
+    showToast(`Payment of ${formatINR(paise)} (${payMethod.toUpperCase()}) recorded!`, 'success');
+    setPayModal(null);
+    setPayRef('');
+    loadOrders();
+  };
+
+  const handlePrint = (order) => {
+    setPrintOrder(order);
+    window.setTimeout(() => window.print(), 120);
+  };
+
+  return (
+    <div>
+      <div className="adm-toolbar">
+        <div className="adm-toolbar-group" style={{ overflowX: 'auto' }}>
+          {STATUS_TABS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={`adm-btn adm-btn-sm ${statusTab === t ? 'adm-btn-primary' : ''}`}
+              onClick={() => setStatusTab(t)}
+            >
+              {t === 'active' ? 'Active Queue' : formatStatusLabel(t)}
+            </button>
+          ))}
+        </div>
+        <div className="adm-toolbar-group">
+          <div style={{ position: 'relative' }}>
+            <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--adm-muted)' }} />
+            <input
+              className="adm-input"
+              style={{ paddingLeft: 30, width: 190 }}
+              placeholder="Order #, table, name..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <button type="button" className="adm-btn" onClick={loadOrders}>
+            <RefreshCw size={15} /> Refresh
+          </button>
+        </div>
+      </div>
+
+      {error && <div className="adm-alert danger">{error}</div>}
+
+      <div className="adm-card" style={{ padding: 0 }}>
+        {loading ? (
+          <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {[1, 2, 3, 4].map((i) => <div key={i} className="adm-skeleton" style={{ height: 42 }} />)}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="adm-empty">
+            <h3>No orders in this view</h3>
+            <p>Guest orders, QR table orders, and POS counter orders will appear here live.</p>
+          </div>
+        ) : (
+          <div className="adm-table-wrap">
+            <table className="adm-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Type / Source</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Elapsed</th>
+                  <th style={{ textAlign: 'right' }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((o) => {
+                  const items = itemsByOrder[o.id] || [];
+                  const due = Math.max(0, o.total_paise - o.paid_paise);
+                  const mins = elapsedMinutes(o.created_at);
+                  return (
+                    <tr key={o.id}>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrder(o)}
+                          style={{ fontWeight: 700, color: 'var(--adm-primary)', textAlign: 'left' }}
+                        >
+                          {o.order_number}
+                        </button>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--adm-muted)' }}>
+                          {formatISTDateTime(o.created_at)}
+                        </div>
+                      </td>
+                      <td>
+                        <strong>{formatOrderType(o.order_type)}</strong>
+                        {o.table_number && <span style={{ fontSize: '0.78rem' }}> • T-{o.table_number}</span>}
+                        <div style={{ fontSize: '0.72rem', color: 'var(--adm-muted)', textTransform: 'uppercase' }}>
+                          {o.source}
+                          {o.customer_name ? ` • ${o.customer_name}` : ''}
+                        </div>
+                      </td>
+                      <td style={{ maxWidth: 220, fontSize: '0.8rem' }}>
+                        {items.slice(0, 2).map((it) => `${it.quantity}× ${it.item_name_snapshot}`).join(', ')}
+                        {items.length > 2 ? ` +${items.length - 2} more` : ''}
+                      </td>
+                      <td>
+                        <strong>{formatINR(o.total_paise)}</strong>
+                        {due > 0 && o.order_status !== 'cancelled' && o.order_status !== 'rejected' && (
+                          <div style={{ fontSize: '0.72rem', color: 'var(--adm-danger)' }}>Due {formatINR(due)}</div>
+                        )}
+                      </td>
+                      <td><span className={`adm-badge ${o.payment_status}`}>{formatStatusLabel(o.payment_status)}</span></td>
+                      <td><span className={`adm-badge ${o.order_status}`}>{formatStatusLabel(o.order_status)}</span></td>
+                      <td>
+                        {['completed', 'cancelled', 'rejected'].includes(o.order_status) ? (
+                          '—'
+                        ) : (
+                          <span style={{ fontSize: '0.8rem', fontWeight: 600, color: mins > o.estimated_prep_mins ? 'var(--adm-danger)' : 'var(--adm-text-2)' }}>
+                            <Clock size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
+                            {mins}m
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', gap: 5, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                          {o.order_status === 'new' && (
+                            <>
+                              <button type="button" className="adm-btn adm-btn-success adm-btn-sm" onClick={() => transitionStatus(o, 'accepted')}>
+                                <Check size={13} /> Accept
+                              </button>
+                              <button type="button" className="adm-btn adm-btn-danger adm-btn-sm" onClick={() => setCancelModal({ order: o, action: 'rejected' })}>
+                                <X size={13} />
+                              </button>
+                            </>
+                          )}
+                          {o.order_status === 'accepted' && (
+                            <button type="button" className="adm-btn adm-btn-primary adm-btn-sm" onClick={() => transitionStatus(o, 'preparing')}>
+                              <ChefHat size={13} /> Prep
+                            </button>
+                          )}
+                          {o.order_status === 'preparing' && (
+                            <button type="button" className="adm-btn adm-btn-success adm-btn-sm" onClick={() => transitionStatus(o, 'ready')}>
+                              Ready
+                            </button>
+                          )}
+                          {o.order_status === 'ready' && (
+                            <>
+                              {buildOrderReadyWhatsAppUrl(o, window.location.origin) && (
+                                <a
+                                  href={buildOrderReadyWhatsAppUrl(o, window.location.origin)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="adm-btn adm-btn-success adm-btn-sm"
+                                  style={{ textDecoration: 'none', background: '#25D366', borderColor: '#25D366' }}
+                                  title="Send Order Ready alert on WhatsApp"
+                                >
+                                  <MessageCircle size={13} /> WhatsApp
+                                </a>
+                              )}
+                              <button type="button" className="adm-btn adm-btn-primary adm-btn-sm" onClick={() => transitionStatus(o, 'completed')}>
+                                Complete
+                              </button>
+                            </>
+                          )}
+                          {o.order_status === 'served' && (
+                            <button type="button" className="adm-btn adm-btn-primary adm-btn-sm" onClick={() => transitionStatus(o, 'completed')}>
+                              Complete
+                            </button>
+                          )}
+                          {due > 0 && !['cancelled', 'rejected'].includes(o.order_status) && (
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-sm"
+                              onClick={() => {
+                                setPayModal(o);
+                                setPayAmount(String(due / 100));
+                              }}
+                              title="Record Payment"
+                            >
+                              <Wallet size={13} /> Pay
+                            </button>
+                          )}
+                          <button type="button" className="adm-btn adm-btn-sm" onClick={() => handlePrint(o)} title="Print Receipt">
+                            <Printer size={13} />
+                          </button>
+                          {['owner', 'manager', 'cashier'].includes(role) && !['completed', 'cancelled', 'rejected'].includes(o.order_status) && (
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-danger adm-btn-sm"
+                              onClick={() => setCancelModal({ order: o, action: 'cancelled' })}
+                              title="Cancel order"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Order Detail Modal */}
+      {selectedOrder && (
+        <div className="adm-modal-backdrop" onClick={() => setSelectedOrder(null)}>
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-header">
+              <div>
+                <h3 className="adm-card-title">{selectedOrder.order_number}</h3>
+                <span style={{ fontSize: '0.78rem', color: 'var(--adm-muted)' }}>
+                  {formatOrderType(selectedOrder.order_type)}
+                  {selectedOrder.table_number ? ` • Table ${selectedOrder.table_number}` : ''} • {formatISTDateTime(selectedOrder.created_at)}
+                </span>
+              </div>
+              <button type="button" onClick={() => setSelectedOrder(null)}><X size={20} /></button>
+            </div>
+            <div className="adm-modal-body">
+              {selectedOrder.customer_name && <div><strong>Customer:</strong> {selectedOrder.customer_name} {selectedOrder.customer_phone || ''}</div>}
+              {selectedOrder.special_instructions && (
+                <div className="adm-alert warn" style={{ marginBottom: 0 }}>
+                  <strong>Note:</strong> {selectedOrder.special_instructions}
+                </div>
+              )}
+              <table className="adm-table">
+                <thead>
+                  <tr><th>Item</th><th>Qty</th><th>Unit</th><th style={{ textAlign: 'right' }}>Total</th></tr>
+                </thead>
+                <tbody>
+                  {(itemsByOrder[selectedOrder.id] || []).map((it) => (
+                    <tr key={it.id}>
+                      <td>
+                        <strong>{it.item_name_snapshot}</strong>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--adm-muted)' }}>
+                          {it.variant_label_snapshot}
+                          {it.waffle_base ? ` • ${it.waffle_base}` : ''}
+                          {it.selected_scoops?.length ? ` • ${it.selected_scoops.join(' + ')}` : ''}
+                          {it.addons_snapshot?.length ? ` • +${it.addons_snapshot.map((a) => a.name).join(', ')}` : ''}
+                        </div>
+                      </td>
+                      <td>{it.quantity}</td>
+                      <td>{formatINR(it.unit_price_paise)}</td>
+                      <td style={{ textAlign: 'right' }}>{formatINR(it.line_total_paise)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--adm-border)', paddingTop: 10, fontSize: '0.9rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>{formatINR(selectedOrder.subtotal_paise)}</span></div>
+                {selectedOrder.parcel_paise > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Parcel</span><span>{formatINR(selectedOrder.parcel_paise)}</span></div>}
+                {selectedOrder.discount_paise > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--adm-success)' }}><span>Discount</span><span>−{formatINR(selectedOrder.discount_paise)}</span></div>}
+                {selectedOrder.tax_paise > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>GST</span><span>{formatINR(selectedOrder.tax_paise)}</span></div>}
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '1.05rem', paddingTop: 4 }}><span>Total</span><span>{formatINR(selectedOrder.total_paise)}</span></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--adm-text-2)' }}><span>Paid</span><span>{formatINR(selectedOrder.paid_paise)}</span></div>
+              </div>
+              {selectedOrder.cancel_reason && (
+                <div className="adm-alert danger" style={{ marginBottom: 0 }}>
+                  <strong>Reason:</strong> {selectedOrder.cancel_reason}
+                </div>
+              )}
+            </div>
+            <div className="adm-modal-footer">
+              {buildOrderReadyWhatsAppUrl(selectedOrder, window.location.origin) && (
+                <a
+                  href={buildOrderReadyWhatsAppUrl(selectedOrder, window.location.origin)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="adm-btn adm-btn-success"
+                  style={{ textDecoration: 'none', background: '#25D366', borderColor: '#25D366' }}
+                >
+                  <MessageCircle size={15} /> Notify on WhatsApp
+                </a>
+              )}
+              <button type="button" className="adm-btn" onClick={() => handlePrint(selectedOrder)}><Printer size={15} /> Print</button>
+              <button type="button" className="adm-btn adm-btn-primary" onClick={() => setSelectedOrder(null)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Cancel / Reject Modal */}
+      {cancelModal && (
+        <div className="adm-modal-backdrop" onClick={() => setCancelModal(null)}>
+          <div className="adm-modal" style={{ maxWidth: 440 }} onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-header">
+              <h3 className="adm-card-title">
+                {cancelModal.action === 'rejected' ? 'Reject' : 'Cancel'} {cancelModal.order.order_number}
+              </h3>
+              <button type="button" onClick={() => setCancelModal(null)}><X size={18} /></button>
+            </div>
+            <div className="adm-modal-body">
+              <div className="adm-field">
+                <label className="adm-label">Mandatory Reason *</label>
+                <textarea
+                  className="adm-textarea"
+                  rows={3}
+                  placeholder="Enter reason for cancellation/rejection..."
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="adm-modal-footer">
+              <button type="button" className="adm-btn" onClick={() => setCancelModal(null)}>Back</button>
+              <button
+                type="button"
+                className="adm-btn adm-btn-danger"
+                disabled={cancelReason.trim().length < 3}
+                onClick={() => transitionStatus(cancelModal.order, cancelModal.action, cancelReason.trim())}
+              >
+                Confirm {cancelModal.action === 'rejected' ? 'Reject' : 'Cancel'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Record Payment Modal */}
+      {payModal && (
+        <div className="adm-modal-backdrop" onClick={() => setPayModal(null)}>
+          <div className="adm-modal" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-header">
+              <h3 className="adm-card-title">Confirm Payment — {payModal.order_number}</h3>
+              <button type="button" onClick={() => setPayModal(null)}><X size={18} /></button>
+            </div>
+            <form onSubmit={handleRecordPayment}>
+              <div className="adm-modal-body">
+                <div className="adm-field">
+                  <label className="adm-label">Payment Method</label>
+                  <select className="adm-select" value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>
+                    <option value="cash">Cash</option>
+                    <option value="upi">UPI (Verified Receipt)</option>
+                    <option value="card">Card</option>
+                  </select>
+                </div>
+                <div className="adm-field">
+                  <label className="adm-label">Amount Received (₹)</label>
+                  <input className="adm-input" type="number" step="0.01" min="1" required value={payAmount} onChange={(e) => setPayAmount(e.target.value)} />
+                </div>
+                <div className="adm-field">
+                  <label className="adm-label">UTR / Reference No (optional)</label>
+                  <input className="adm-input" value={payRef} onChange={(e) => setPayRef(e.target.value)} />
+                </div>
+              </div>
+              <div className="adm-modal-footer">
+                <button type="button" className="adm-btn" onClick={() => setPayModal(null)}>Cancel</button>
+                <button type="submit" className="adm-btn adm-btn-success">Confirm Payment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Hidden Printable Receipt */}
+      {printOrder && (
+        <div className="printable-area print-only">
+          <div style={{ maxWidth: 300, margin: '0 auto', fontFamily: 'monospace', fontSize: 12 }}>
+            <h2 style={{ textAlign: 'center', marginBottom: 2 }}>Chill-In Ice Cream Rolls</h2>
+            <p style={{ textAlign: 'center', marginBottom: 8 }}>Tenali • 6305544902</p>
+            <hr />
+            <div>Order: {printOrder.order_number}</div>
+            <div>Type: {formatOrderType(printOrder.order_type)} {printOrder.table_number ? `T-${printOrder.table_number}` : ''}</div>
+            <div>Date: {formatISTDateTime(printOrder.created_at)}</div>
+            <hr />
+            {(itemsByOrder[printOrder.id] || []).map((it) => (
+              <div key={it.id} style={{ display: 'flex', justifyContent: 'space-between', margin: '4px 0' }}>
+                <span>{it.quantity}× {it.item_name_snapshot} ({it.variant_label_snapshot})</span>
+                <span>{formatINR(it.line_total_paise)}</span>
+              </div>
+            ))}
+            <hr />
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>{formatINR(printOrder.subtotal_paise)}</span></div>
+            {printOrder.parcel_paise > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Parcel</span><span>{formatINR(printOrder.parcel_paise)}</span></div>}
+            {printOrder.discount_paise > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Discount</span><span>-{formatINR(printOrder.discount_paise)}</span></div>}
+            {printOrder.tax_paise > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>GST</span><span>{formatINR(printOrder.tax_paise)}</span></div>}
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginTop: 4 }}>
+              <span>TOTAL</span><span>{formatINR(printOrder.total_paise)}</span>
+            </div>
+            <p style={{ textAlign: 'center', marginTop: 10 }}>Thank you for chilling with us!</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

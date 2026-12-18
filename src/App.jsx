@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
   X,
@@ -18,16 +19,24 @@ import {
   ArrowRight,
   Package,
   LayoutGrid,
+  Tag,
+  AlertTriangle,
+  Star,
 } from 'lucide-react';
-import {
-  BRAND_INFO,
-  MENU_CATEGORIES,
-  FRONT_PAGE_SECTIONS,
-} from './data/menuData';
+import { BRAND_INFO } from './data/menuData';
+import { usePublicMenu } from './hooks/usePublicMenu';
+import { supabase, isSupabaseConfigured } from './lib/supabase';
 import MenuCard from './components/MenuCard';
 import CartDrawer from './components/CartDrawer';
+import FeedbackModal from './components/FeedbackModal';
 
 export default function App() {
+  const {
+    categories: liveCategories,
+    frontSections: liveFrontSections,
+    storeSettings,
+    activeOffers,
+  } = usePublicMenu();
   const [activeSectionId, setActiveSectionId] = useState('front');
   const [activeRollSubCat, setActiveRollSubCat] = useState('all');
   const [pizzaSubFilter, setPizzaSubFilter] = useState('all');
@@ -37,6 +46,69 @@ export default function App() {
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [orderMode, setOrderMode] = useState('dine-in');
+  const [qrTable, setQrTable] = useState(null);
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [lastOrder, setLastOrder] = useState(() => {
+    try {
+      const raw = localStorage.getItem('chillin_last_order');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      // Keep quick-track shortcut for 12 hours
+      if (parsed?.order_token && Date.now() - Number(parsed.placed_at || 0) < 12 * 3600 * 1000) {
+        return parsed;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const syncLastOrder = () => {
+      try {
+        const raw = localStorage.getItem('chillin_last_order');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed?.order_token) setLastOrder(parsed);
+      } catch {
+        // Ignore storage read errors
+      }
+    };
+    window.addEventListener('chillin-order-placed', syncLastOrder);
+    return () => window.removeEventListener('chillin-order-placed', syncLastOrder);
+  }, []);
+
+  // Validate QR code table token if present (?table=...)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('table');
+    if (!token || !isSupabaseConfigured || !supabase) return;
+
+    let active = true;
+    const validateTable = async () => {
+      try {
+        const { data, error } = await supabase.rpc('validate_table_token', {
+          p_table_token: token,
+        });
+        if (error) {
+          console.error('validate_table_token RPC error:', error.message);
+          return;
+        }
+        const row = Array.isArray(data) ? data[0] : data;
+        if (active && row?.is_active) {
+          setQrTable({ ...row, table_token: token });
+          setOrderMode('dine-in');
+        }
+      } catch (err) {
+        console.error('validate_table_token failed:', err);
+      }
+    };
+
+    validateTable();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isSearchingOrFiltering =
     searchQuery.trim().length > 0 || filterPopular || filterWeekend;
@@ -100,14 +172,14 @@ export default function App() {
   const handleClearCart = () => setCartItems([]);
 
   const activeFrontSection = useMemo(
-    () => FRONT_PAGE_SECTIONS.find((s) => s.id === activeSectionId) || null,
-    [activeSectionId]
+    () => liveFrontSections.find((s) => s.id === activeSectionId) || null,
+    [activeSectionId, liveFrontSections]
   );
 
   const visibleCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    return MENU_CATEGORIES.filter((cat) => {
+    return liveCategories.filter((cat) => {
       // When no specific section is selected (Front Page or All Menu), search/filter across all sections
       if (activeSectionId === 'front' || activeSectionId === 'all') return true;
       if (!activeFrontSection) return false;
@@ -137,6 +209,7 @@ export default function App() {
       })
       .filter((cat) => cat.items.length > 0);
   }, [
+    liveCategories,
     searchQuery,
     filterPopular,
     filterWeekend,
@@ -156,7 +229,7 @@ export default function App() {
       'des-sizzling-brownie',
     ];
     const picks = [];
-    for (const cat of MENU_CATEGORIES) {
+    for (const cat of liveCategories) {
       for (const item of cat.items) {
         if (targetIds.includes(item.id)) {
           picks.push({ item, category: cat });
@@ -164,31 +237,82 @@ export default function App() {
       }
     }
     return picks;
-  }, []);
+  }, [liveCategories]);
 
   const totalBagCount = cartItems.reduce((sum, i) => sum + i.quantity, 0);
   const totalBagAmount = cartItems.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
 
   const totalMenuItems = useMemo(
-    () => MENU_CATEGORIES.reduce((sum, cat) => sum + cat.items.length, 0),
-    []
+    () => liveCategories.reduce((sum, cat) => sum + cat.items.length, 0),
+    [liveCategories]
   );
 
   const rollCategories = useMemo(
-    () => MENU_CATEGORIES.filter((c) => c.group === 'Ice Cream Rolls'),
-    []
+    () => liveCategories.filter((c) => c.group === 'Ice Cream Rolls'),
+    [liveCategories]
   );
 
   return (
     <div id="top">
       {/* Top Announcement Strip */}
       <div className="promo-banner">
-        <span className="promo-pill">10% INSTANT DISCOUNT</span>
-        <span>{BRAND_INFO.socialPromoText}</span>
-        <span className="promo-pill" style={{ background: 'rgba(255,255,255,0.12)', color: '#FCE29C' }}>
-          Prep Time: {BRAND_INFO.prepTimeStandard}
-        </span>
+        {storeSettings && storeSettings.is_store_open === false ? (
+          <>
+            <span className="promo-pill" style={{ background: '#DC2626' }}>
+              <AlertTriangle size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
+              STORE CLOSED
+            </span>
+            <span>{storeSettings.store_closed_message}</span>
+          </>
+        ) : storeSettings?.orders_paused ? (
+          <>
+            <span className="promo-pill" style={{ background: '#D97706' }}>ORDERS PAUSED</span>
+            <span>You can browse our menu — online orders will resume shortly.</span>
+          </>
+        ) : (
+          <>
+            <span className="promo-pill">10% INSTANT DISCOUNT</span>
+            <span>{BRAND_INFO.socialPromoText}</span>
+            {qrTable && (
+              <span className="promo-pill" style={{ background: '#10B981', color: '#fff' }}>
+                Table {qrTable.table_number} Connected
+              </span>
+            )}
+            <span className="promo-pill" style={{ background: 'rgba(255,255,255,0.12)', color: '#FCE29C' }}>
+              Prep Time: {BRAND_INFO.prepTimeStandard}
+            </span>
+          </>
+        )}
       </div>
+
+      {/* Subtle Active DB Offers Bar (only shown when configured in admin) */}
+      {activeOffers.length > 0 && (
+        <div
+          style={{
+            background: 'var(--bg-blush)',
+            borderBottom: '1px solid var(--border-soft)',
+            padding: '7px 16px',
+            display: 'flex',
+            justifyContent: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+            fontSize: '0.82rem',
+            color: 'var(--bg-cocoa)',
+          }}
+        >
+          {activeOffers.slice(0, 3).map((offer) => (
+            <span key={offer.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+              <Tag size={13} color="var(--accent-berry)" />
+              <span>{offer.title}</span>
+              {offer.coupon_code && (
+                <code style={{ background: '#fff', border: '1px solid var(--border-soft)', borderRadius: 6, padding: '1px 6px', fontSize: '0.75rem', color: 'var(--accent-berry)' }}>
+                  {offer.coupon_code}
+                </code>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Sticky Header */}
       <header className="site-header">
@@ -328,7 +452,7 @@ export default function App() {
                   <div className="hero-floating-badge">
                     <div>
                       <strong>Chill-In Ice Cream Rolls</strong>
-                      <span>{FRONT_PAGE_SECTIONS.length} Menu Sections • {totalMenuItems} Items • 100% Veg</span>
+                      <span>{liveFrontSections.length} Menu Sections • {totalMenuItems} Items • 100% Veg</span>
                     </div>
                     <div className="discount-badge-tag">10% Social Off</div>
                   </div>
@@ -371,7 +495,7 @@ export default function App() {
 
               {/* Quick Single-Click Menu Buttons Row */}
               <div className="front-quick-buttons" role="navigation" aria-label="Menu Section Buttons">
-                {FRONT_PAGE_SECTIONS.map((sec) => (
+                {liveFrontSections.map((sec) => (
                   <button
                     key={sec.id}
                     type="button"
@@ -386,7 +510,7 @@ export default function App() {
 
               {/* Visual Illustrated Front Page Menu Grid */}
               <div className="front-sections-grid">
-                {FRONT_PAGE_SECTIONS.map((sec) => (
+                {liveFrontSections.map((sec) => (
                   <button
                     key={sec.id}
                     type="button"
@@ -395,7 +519,7 @@ export default function App() {
                   >
                     <div className="front-card-media">
                       <img src={sec.image} alt={sec.title} loading="lazy" />
-                      <span className="front-card-badge">{sec.badge}</span>
+                      <span className="front-card-badge">{sec.isPaused ? 'Paused' : sec.badge}</span>
                       <span className="front-card-price">{sec.priceRange}</span>
                     </div>
 
@@ -480,7 +604,7 @@ export default function App() {
               </button>
 
               <div className="section-switcher-scroll">
-                {FRONT_PAGE_SECTIONS.map((sec) => (
+                {liveFrontSections.map((sec) => (
                   <button
                     key={sec.id}
                     type="button"
@@ -670,6 +794,12 @@ export default function App() {
                             <span>
                               <strong>Waffle Flavours:</strong> {category.waffleOptions.bases.join(' • ')}
                             </span>
+                            {category.waffleOptions.chocolates?.length > 0 && (
+                              <span>
+                                <strong>Chocolate Dip (except Plain):</strong>{' '}
+                                {category.waffleOptions.chocolates.join(' • ')}
+                              </span>
+                            )}
                             <span>
                               <strong>Extra Chocolate:</strong> ₹10/-
                             </span>
@@ -783,6 +913,24 @@ export default function App() {
             <span>
               Minimum Prep Time: {BRAND_INFO.prepTimeStandard} (Pizza &amp; Burger: {BRAND_INFO.prepTimePizzaBurger})
             </span>
+            <button
+              type="button"
+              onClick={() => setIsFeedbackOpen(true)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '6px 12px',
+                borderRadius: 999,
+                background: 'rgba(255,255,255,0.12)',
+                color: '#FCE29C',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+              }}
+            >
+              <Star size={13} />
+              <span>Share Feedback</span>
+            </button>
           </div>
           <p className="footer-image-note">
             Note: All images shown on this menu are AI-generated for representational purposes.
@@ -798,7 +946,41 @@ export default function App() {
         setOrderMode={setOrderMode}
         onUpdateQuantity={handleUpdateQuantity}
         onClearCart={handleClearCart}
+        categories={liveCategories}
+        storeSettings={storeSettings}
+        qrTable={qrTable}
       />
+
+      <FeedbackModal
+        isOpen={isFeedbackOpen}
+        onClose={() => setIsFeedbackOpen(false)}
+      />
+
+      {lastOrder?.order_token && (
+        <Link
+          to={`/order/${lastOrder.order_token}`}
+          style={{
+            position: 'fixed',
+            bottom: 18,
+            right: 18,
+            zIndex: 45,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '10px 16px',
+            borderRadius: 999,
+            background: '#241917',
+            color: '#FFFFFF',
+            fontWeight: 700,
+            fontSize: '0.84rem',
+            textDecoration: 'none',
+            boxShadow: '0 10px 26px rgba(36, 25, 23, 0.28)',
+          }}
+        >
+          <Clock size={15} color="#FCE29C" />
+          <span>Track {lastOrder.order_number}</span>
+        </Link>
+      )}
     </div>
   );
 }

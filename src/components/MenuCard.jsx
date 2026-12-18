@@ -5,6 +5,9 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
   const [waffleBase, setWaffleBase] = useState(category.waffleOptions?.bases?.[0] || '');
+  const showChocolateDip =
+    Boolean(category.waffleOptions?.chocolates?.length) && item.hasChocolateDip !== false;
+  const [chocolateDip, setChocolateDip] = useState(category.waffleOptions?.chocolates?.[0] || '');
   const [selectedScoops, setSelectedScoops] = useState(() => {
     if (!item.scoopSlots || !item.scoopOptions?.length) return [];
     return Array.from({ length: item.scoopSlots }, (_, idx) => {
@@ -15,6 +18,10 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
   const activeVariant = item.variants[selectedVariantIdx] || item.variants[0];
   const availableAddOns = activeVariant.addOns || item.addOns || [];
   const cardImage = activeVariant.image || item.image;
+  const isItemUnavailable =
+    item.isAvailable === false || activeVariant.isAvailable === false;
+  const unavailableLabel =
+    item.unavailableReason || (activeVariant.isAvailable === false ? 'Option Unavailable' : 'Sold Out');
 
   const toggleAddOn = (addOn) => {
     setSelectedAddOns((prev) =>
@@ -38,14 +45,18 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
     .map((a) => a.id)
     .sort()
     .join(',');
-  const waffleKey = category.waffleOptions ? waffleBase : '';
+  const waffleKey = category.waffleOptions
+    ? showChocolateDip
+      ? `${waffleBase}|${chocolateDip}`
+      : waffleBase
+    : '';
   const scoopKey = selectedScoops.length ? selectedScoops.join('|') : '';
   const configKey = `${item.id}::${activeVariant.label}::${addOnKey}::${waffleKey}::${scoopKey}`;
 
   const existingCartItem = cartItems.find((ci) => ci.configKey === configKey);
 
   const handleAdd = () => {
-    if (finalPrice === null) return;
+    if (finalPrice === null || isItemUnavailable) return;
     onAddToCart({
       configKey,
       itemId: item.id,
@@ -53,6 +64,7 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
       categoryTitle: category.title,
       variantLabel: activeVariant.label,
       waffleBase: category.waffleOptions ? waffleBase : null,
+      chocolateDip: showChocolateDip ? chocolateDip : null,
       selectedScoops: selectedScoops.length ? selectedScoops : null,
       addOns: selectedAddOns,
       unitPrice: finalPrice,
@@ -63,10 +75,23 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
   };
 
   return (
-    <article className="menu-card">
+    <article className="menu-card" style={isItemUnavailable ? { opacity: 0.78 } : undefined}>
       <div className="menu-card-media">
-        <img src={cardImage} alt={item.name} loading="lazy" />
+        <img
+          src={cardImage}
+          alt={item.name}
+          loading="lazy"
+          style={isItemUnavailable ? { filter: 'grayscale(0.65)' } : undefined}
+        />
         <div className="card-badges">
+          {isItemUnavailable && (
+            <span
+              className="card-tag"
+              style={{ background: 'rgba(220, 38, 38, 0.94)', color: '#fff' }}
+            >
+              {unavailableLabel}
+            </span>
+          )}
           {item.popular && <span className="card-tag popular">Bestseller</span>}
           {item.weekendOnly && <span className="card-tag weekend">Sat &amp; Sun</span>}
           {item.seasonal && <span className="card-tag seasonal">Seasonal</span>}
@@ -145,9 +170,12 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
           </div>
         )}
 
-        {/* Stick Waffles base selector */}
+        {/* Stick Waffles base & chocolate dip selectors */}
         {category.waffleOptions && (
-          <div className="waffle-selects" style={{ gridTemplateColumns: '1fr' }}>
+          <div
+            className="waffle-selects"
+            style={{ gridTemplateColumns: showChocolateDip ? '1fr 1fr' : '1fr' }}
+          >
             <div className="mini-select-wrap">
               <label htmlFor={`${item.id}-base`}>Waffle Flavour</label>
               <select
@@ -163,6 +191,23 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
                 ))}
               </select>
             </div>
+            {showChocolateDip && (
+              <div className="mini-select-wrap">
+                <label htmlFor={`${item.id}-dip`}>Chocolate Dip</label>
+                <select
+                  id={`${item.id}-dip`}
+                  className="mini-select"
+                  value={chocolateDip}
+                  onChange={(e) => setChocolateDip(e.target.value)}
+                >
+                  {category.waffleOptions.chocolates.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
         )}
 
@@ -202,7 +247,21 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
             )}
           </div>
 
-          {finalPrice !== null ? (
+          {isItemUnavailable ? (
+            <button
+              type="button"
+              className="add-btn"
+              disabled
+              style={{
+                background: '#E5E7EB',
+                color: '#6B7280',
+                cursor: 'not-allowed',
+                boxShadow: 'none',
+              }}
+            >
+              <span>Unavailable</span>
+            </button>
+          ) : finalPrice !== null ? (
             existingCartItem ? (
               <div className="qty-stepper">
                 <button
