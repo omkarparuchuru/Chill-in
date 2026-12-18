@@ -3,7 +3,8 @@
    Never affects the public customer website styles in src/index.css.
    ============================================================================ */
 
-.admin-app {
+.admin-app,
+.adm-login-page {
   --adm-bg: #F8F5F2;
   --adm-surface: #FFFFFF;
   --adm-surface-2: #FFFBF8;
@@ -29,7 +30,9 @@
   --adm-shadow-lg: 0 12px 32px rgba(31, 23, 21, 0.14);
   --adm-radius: 14px;
   --adm-radius-sm: 9px;
+}
 
+.admin-app {
   min-height: 100vh;
   background: var(--adm-bg);
   color: var(--adm-text);
@@ -810,9 +813,42 @@
 }
 
 /* Login Page */
+@keyframes admFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes admFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+@keyframes admBlobDrift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(24px, -18px) scale(1.08); }
+}
+
+@keyframes admShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes admSpin {
+  to { transform: rotate(360deg); }
+}
+
 .adm-login-page {
   min-height: 100vh;
-  background: radial-gradient(circle at top right, #FFE4EC 0%, #FFFBF6 45%, #F4EAE3 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #FFF5F7 0%, #FFFBF6 45%, #F6EAE1 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -820,14 +856,135 @@
   font-family: 'Outfit', sans-serif;
 }
 
+.adm-login-page::before,
+.adm-login-page::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(50px);
+  pointer-events: none;
+  animation: admBlobDrift 11s ease-in-out infinite;
+}
+
+.adm-login-page::before {
+  width: 340px;
+  height: 340px;
+  background: rgba(230, 57, 101, 0.18);
+  top: -80px;
+  right: -60px;
+}
+
+.adm-login-page::after {
+  width: 300px;
+  height: 300px;
+  background: rgba(245, 158, 11, 0.16);
+  bottom: -90px;
+  left: -60px;
+  animation-delay: -5s;
+}
+
 .adm-login-card {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 420px;
-  background: #FFFFFF;
+  max-width: 430px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
   border: 1px solid #EAE0D9;
-  border-radius: 22px;
-  padding: 28px;
-  box-shadow: 0 20px 60px rgba(36, 25, 23, 0.12);
+  border-radius: 24px;
+  padding: 32px 28px;
+  box-shadow: 0 24px 64px rgba(36, 25, 23, 0.14);
+  animation: admFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.adm-login-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1.5px solid #EAE0D9;
+  box-shadow: 0 8px 20px rgba(230, 57, 101, 0.16);
+  animation: admFloat 4.5s ease-in-out infinite;
+}
+
+.adm-login-submit {
+  width: 100%;
+  padding: 13px 18px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin-top: 6px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #E63965 0%, #CC2953 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(230, 57, 101, 0.34);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.adm-login-submit::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: left 0.55s ease;
+}
+
+.adm-login-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(230, 57, 101, 0.42);
+}
+
+.adm-login-submit:hover:not(:disabled)::after {
+  left: 140%;
+}
+
+.adm-login-submit:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.adm-login-submit:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+
+.adm-login-error-shake {
+  animation: admShake 0.4s ease;
+}
+
+.adm-spin {
+  animation: admSpin 0.8s linear infinite;
+}
+
+.adm-card,
+.adm-kpi-card {
+  animation: admFadeUp 0.35s ease both;
+}
+
+.adm-modal {
+  animation: admFadeUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-login-page::before,
+  .adm-login-page::after,
+  .adm-login-card,
+  .adm-login-logo,
+  .adm-login-error-shake,
+  .adm-card,
+  .adm-kpi-card,
+  .adm-modal {
+    animation: none !important;
+  }
 }
 
 /* Toast container */

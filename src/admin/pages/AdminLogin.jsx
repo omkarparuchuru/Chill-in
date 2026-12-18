@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Lock, Mail, Eye, EyeOff, AlertTriangle, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, AlertTriangle, CheckCircle2, ArrowLeft, LogIn, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import '../admin.css';
 
@@ -71,7 +71,7 @@ export default function AdminLogin() {
           <img
             src="/images/logo.jpg"
             alt="Chill-In Tenali"
-            style={{ width: 48, height: 48, borderRadius: 12, objectFit: 'cover', border: '1px solid #EAE0D9' }}
+            className="adm-login-logo"
           />
           <div>
             <h1 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.35rem', color: '#241917', lineHeight: 1.1 }}>
@@ -96,7 +96,7 @@ export default function AdminLogin() {
         )}
 
         {(error || authError) && (
-          <div className="adm-alert danger">
+          <div className="adm-alert danger adm-login-error-shake">
             <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
             <span>{error || authError}</span>
           </div>
@@ -163,12 +163,19 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={submitting}
-            className="adm-btn adm-btn-primary"
-            style={{ width: '100%', padding: '11px 16px', fontSize: '0.95rem', marginTop: 4 }}
+            className="adm-login-submit"
           >
-            {submitting
-              ? mode === 'reset' ? 'Sending Reset Link...' : 'Signing In...'
-              : mode === 'reset' ? 'Send Password Reset Link' : 'Sign In to Dashboard'}
+            {submitting ? (
+              <>
+                <Loader2 size={17} className="adm-spin" />
+                <span>{mode === 'reset' ? 'Sending Reset Link...' : 'Signing In...'}</span>
+              </>
+            ) : (
+              <>
+                <LogIn size={17} />
+                <span>{mode === 'reset' ? 'Send Password Reset Link' : 'Login to Dashboard'}</span>
+              </>
+            )}
           </button>
         </form>
 
