@@ -3866,9 +3866,51 @@ INSERT INTO public.menu_addons (addon_key, menu_item_id, variant_id, name, price
 VALUES ('ice-cream-vanilla', 'shake-choco-chips', NULL, 'With Vanilla Ice Cream', 3000, 0)
 ON CONFLICT (menu_item_id, COALESCE(variant_id, '00000000-0000-0000-0000-000000000000'::uuid), addon_key) DO UPDATE SET name = EXCLUDED.name, price_paise = EXCLUDED.price_paise, display_order = EXCLUDED.display_order;
 
+-- Category: Badam Milk (1 items)
+INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
+VALUES ('badam-milk', 'Badam Milk', 'Beverages', 'badam-milk', 'Fresh Homemade Almond Milk • Rich Kesar & Cardamom', 'Homemade', '/images/items/badam-milk.jpg', 1000, '5 to 10 mins', NULL, 11)
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  group_name = EXCLUDED.group_name,
+  front_section_id = EXCLUDED.front_section_id,
+  subtitle = EXCLUDED.subtitle,
+  badge = EXCLUDED.badge,
+  image_url = EXCLUDED.image_url,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  prep_time_label = EXCLUDED.prep_time_label,
+  waffle_bases = EXCLUDED.waffle_bases,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('badam-milk-homemade', 'badam-milk', 'Homemade Badam Milk', NULL, 'Rich homemade chilled almond milk slow-simmered with kesar, cardamom & crushed badam.', '/images/items/badam-milk.jpg', 5000, 1000, FALSE, 5, NULL, NULL, TRUE, FALSE, FALSE, TRUE, 0)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('badam-milk-homemade', 'Regular', 5000, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
 -- Category: Mocktails (9 items)
 INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('mocktails', 'Mocktails', 'Beverages', 'mocktails', 'Sparkling Coolers & Refreshers', 'Refreshing Fizz', '/images/cat-mocktails.jpg', 1000, '15 to 20 mins', NULL, 11)
+VALUES ('mocktails', 'Mocktails', 'Beverages', 'mocktails', 'Sparkling Coolers & Refreshers', 'Refreshing Fizz', '/images/cat-mocktails.jpg', 1000, '15 to 20 mins', NULL, 12)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   group_name = EXCLUDED.group_name,
@@ -4126,7 +4168,7 @@ ON CONFLICT (menu_item_id, label) DO UPDATE SET
 
 -- Category: French Fries & Snacks (13 items)
 INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('fries-snacks', 'French Fries & Snacks', 'Savory Café', 'fries-snacks', 'Crispy Bites & Hot Golden French Fries', 'Hot & Crispy', '/images/cat-fries-snacks.jpg', 500, '15 to 20 mins', NULL, 12)
+VALUES ('fries-snacks', 'French Fries & Snacks', 'Savory Café', 'fries-snacks', 'Crispy Bites & Hot Golden French Fries', 'Hot & Crispy', '/images/cat-fries-snacks.jpg', 500, '15 to 20 mins', NULL, 13)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   group_name = EXCLUDED.group_name,
@@ -4539,7 +4581,7 @@ ON CONFLICT (menu_item_id, COALESCE(variant_id, '00000000-0000-0000-0000-0000000
 
 -- Category: Pizza & Burger (17 items)
 INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('pizza-burger', 'Pizza & Burger', 'Savory Café', 'pizza-burger', '2 Slices or Full Pizza (4 Pcs) • Any number of slices can be ordered beyond 2 slices', '15–25 Mins Fresh', '/images/cat-pizza-burger.jpg', 1000, '15 to 25 mins', NULL, 13)
+VALUES ('pizza-burger', 'Pizza & Burger', 'Savory Café', 'pizza-burger', '2 Slices or Full Pizza (4 Pcs) • Any number of slices can be ordered beyond 2 slices', '15–25 Mins Fresh', '/images/cat-pizza-burger.jpg', 1000, '15 to 25 mins', NULL, 14)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   group_name = EXCLUDED.group_name,
@@ -5351,102 +5393,6 @@ SELECT 'extra-cheese', 'burger-pizza', mv.id, 'Extra Cheese', 2000, 0
 FROM public.menu_variants mv WHERE mv.menu_item_id = 'burger-pizza' AND mv.label = 'Burger Pizza'
 ON CONFLICT (menu_item_id, COALESCE(variant_id, '00000000-0000-0000-0000-000000000000'::uuid), addon_key) DO UPDATE SET name = EXCLUDED.name, price_paise = EXCLUDED.price_paise, display_order = EXCLUDED.display_order;
 
--- Category: Frozen Items Available (3 items)
-INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('frozen-items', 'Frozen Items Available', 'Take-Home Packs', 'frozen-items', '200 Grams Retail Packs • Ready to Cook & Bake at Home', '200g Packs', '/images/cat-frozen.jpg', 0, 'Ready Pickup', NULL, 14)
-ON CONFLICT (id) DO UPDATE SET
-  title = EXCLUDED.title,
-  group_name = EXCLUDED.group_name,
-  front_section_id = EXCLUDED.front_section_id,
-  subtitle = EXCLUDED.subtitle,
-  badge = EXCLUDED.badge,
-  image_url = EXCLUDED.image_url,
-  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
-  prep_time_label = EXCLUDED.prep_time_label,
-  waffle_bases = EXCLUDED.waffle_bases,
-  display_order = EXCLUDED.display_order;
-
-INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
-VALUES ('frozen-french-fries', 'frozen-items', 'French Fries (Raw) 200 Grams', 'ఫ్రెంచ్ ఫ్రైస్ (పచ్చివి) 200 గ్రాములు', 'Crisp-cut raw frozen French fries pack (200g) ready to fry at home.', '/images/frozen-fries.jpg', NULL, NULL, FALSE, 15, NULL, NULL, FALSE, FALSE, FALSE, FALSE, 0)
-ON CONFLICT (id) DO UPDATE SET
-  category_id = EXCLUDED.category_id,
-  name = EXCLUDED.name,
-  local_name = EXCLUDED.local_name,
-  description = EXCLUDED.description,
-  image_url = EXCLUDED.image_url,
-  selling_price_paise = EXCLUDED.selling_price_paise,
-  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
-  no_parcel = EXCLUDED.no_parcel,
-  prep_time_mins = EXCLUDED.prep_time_mins,
-  scoop_slots = EXCLUDED.scoop_slots,
-  scoop_options = EXCLUDED.scoop_options,
-  is_popular = EXCLUDED.is_popular,
-  is_weekend_only = EXCLUDED.is_weekend_only,
-  is_seasonal = EXCLUDED.is_seasonal,
-  display_order = EXCLUDED.display_order;
-INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
-VALUES ('frozen-french-fries', '200g Pack', NULL, 'Ask In-Store', NULL, NULL, 0)
-ON CONFLICT (menu_item_id, label) DO UPDATE SET
-  price_paise = EXCLUDED.price_paise,
-  price_label = EXCLUDED.price_label,
-  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
-  image_url = EXCLUDED.image_url,
-  display_order = EXCLUDED.display_order;
-
-INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
-VALUES ('frozen-sweet-corn', 'frozen-items', 'Sweet Corn (Raw) 200 Grams', 'స్వీట్ కార్న్ (పచ్చివి) 200 గ్రాములు', 'Fresh-frozen golden sweet corn kernels pack (200g).', '/images/frozen-corn.jpg', NULL, NULL, FALSE, 15, NULL, NULL, FALSE, FALSE, FALSE, FALSE, 1)
-ON CONFLICT (id) DO UPDATE SET
-  category_id = EXCLUDED.category_id,
-  name = EXCLUDED.name,
-  local_name = EXCLUDED.local_name,
-  description = EXCLUDED.description,
-  image_url = EXCLUDED.image_url,
-  selling_price_paise = EXCLUDED.selling_price_paise,
-  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
-  no_parcel = EXCLUDED.no_parcel,
-  prep_time_mins = EXCLUDED.prep_time_mins,
-  scoop_slots = EXCLUDED.scoop_slots,
-  scoop_options = EXCLUDED.scoop_options,
-  is_popular = EXCLUDED.is_popular,
-  is_weekend_only = EXCLUDED.is_weekend_only,
-  is_seasonal = EXCLUDED.is_seasonal,
-  display_order = EXCLUDED.display_order;
-INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
-VALUES ('frozen-sweet-corn', '200g Pack', NULL, 'Ask In-Store', NULL, NULL, 0)
-ON CONFLICT (menu_item_id, label) DO UPDATE SET
-  price_paise = EXCLUDED.price_paise,
-  price_label = EXCLUDED.price_label,
-  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
-  image_url = EXCLUDED.image_url,
-  display_order = EXCLUDED.display_order;
-
-INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
-VALUES ('frozen-choco-chips', 'frozen-items', 'Choco Chips 200 Grams', 'చాకో చిప్స్ 200 గ్రాములు', 'Rich dark baking & topping chocolate chips pack (200g).', '/images/frozen-choco-chips.jpg', NULL, NULL, FALSE, 15, NULL, NULL, FALSE, FALSE, FALSE, FALSE, 2)
-ON CONFLICT (id) DO UPDATE SET
-  category_id = EXCLUDED.category_id,
-  name = EXCLUDED.name,
-  local_name = EXCLUDED.local_name,
-  description = EXCLUDED.description,
-  image_url = EXCLUDED.image_url,
-  selling_price_paise = EXCLUDED.selling_price_paise,
-  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
-  no_parcel = EXCLUDED.no_parcel,
-  prep_time_mins = EXCLUDED.prep_time_mins,
-  scoop_slots = EXCLUDED.scoop_slots,
-  scoop_options = EXCLUDED.scoop_options,
-  is_popular = EXCLUDED.is_popular,
-  is_weekend_only = EXCLUDED.is_weekend_only,
-  is_seasonal = EXCLUDED.is_seasonal,
-  display_order = EXCLUDED.display_order;
-INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
-VALUES ('frozen-choco-chips', '200g Pack', NULL, 'Ask In-Store', NULL, NULL, 0)
-ON CONFLICT (menu_item_id, label) DO UPDATE SET
-  price_paise = EXCLUDED.price_paise,
-  price_label = EXCLUDED.price_label,
-  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
-  image_url = EXCLUDED.image_url,
-  display_order = EXCLUDED.display_order;
-
 COMMIT;
 
--- Summary: 15 categories, 143 menu items, 268 variants, 99 add-ons.
+-- Summary: 15 categories, 141 menu items, 266 variants, 99 add-ons.

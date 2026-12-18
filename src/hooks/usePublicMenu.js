@@ -23,13 +23,43 @@ const DEFAULT_STORE_SETTINGS = {
 };
 
 function buildFrontSectionsFromCategories(categories) {
-  return FRONT_PAGE_SECTIONS.map((sec) => {
+  const coveredIds = new Set();
+  const sections = FRONT_PAGE_SECTIONS.map((sec) => {
     const matched = categories.filter((c) => sec.categoryIds.includes(c.id));
+    for (const c of matched) coveredIds.add(c.id);
     return {
       ...sec,
+      _hasCategory: matched.length > 0,
       isPaused: matched.length > 0 && matched.every((c) => c.isPaused),
     };
-  });
+  }).filter((sec) => sec._hasCategory);
+
+  // Dynamically include any newly added DB category not listed in FRONT_PAGE_SECTIONS
+  for (const cat of categories) {
+    if (coveredIds.has(cat.id)) continue;
+    const prices = (cat.items || [])
+      .flatMap((it) => (it.variants || []).map((v) => v.price))
+      .filter((p) => typeof p === 'number' && !Number.isNaN(p));
+    const priceRange =
+      prices.length === 0
+        ? 'See Menu'
+        : Math.min(...prices) === Math.max(...prices)
+          ? `₹${Math.min(...prices)}`
+          : `₹${Math.min(...prices)} – ₹${Math.max(...prices)}`;
+
+    sections.push({
+      id: cat.frontSectionId || cat.id,
+      title: cat.title,
+      tagline: cat.subtitle || `${cat.items?.length || 0} items available`,
+      priceRange,
+      badge: cat.badge || `${cat.items?.length || 0} Items`,
+      image: cat.image || '/images/logo.jpg',
+      categoryIds: [cat.id],
+      isPaused: Boolean(cat.isPaused),
+    });
+  }
+
+  return sections;
 }
 
 const PLAIN_WAFFLE_IDS = new Set(['waffle-plain-dark', 'waffle-plain-milk', 'waffle-plain-white']);
@@ -263,11 +293,16 @@ export function usePublicMenu() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, fetchFromDatabase)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_items' }, fetchFromDatabase)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_variants' }, fetchFromDatabase)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_addons' }, fetchFromDatabase)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'store_settings' }, fetchFromDatabase)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'offers' }, fetchFromDatabase)
       .subscribe();
 
+    const onFocus = () => fetchFromDatabase();
+    window.addEventListener('focus', onFocus);
+
     return () => {
+      window.removeEventListener('focus', onFocus);
       supabase.removeChannel(channel);
     };
   }, [fetchFromDatabase]);

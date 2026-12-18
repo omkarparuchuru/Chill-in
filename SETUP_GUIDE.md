@@ -1,6 +1,6 @@
 # Chill-In Tenali — Setup & Deployment Guide
 
-This guide walks you through connecting Supabase, applying database migrations, importing all 143 existing menu items idempotently, creating the first Owner account, running locally, and deploying to Vercel.
+This guide walks you through connecting Supabase, applying database migrations, importing all 141 existing menu items idempotently, creating the first Owner account, running locally, and deploying to Vercel.
 
 > **Security Notice:** Never commit `.env` or expose `SUPABASE_SERVICE_ROLE_KEY` in frontend code or `VITE_*` variables.
 
@@ -49,7 +49,7 @@ In **Supabase Dashboard → Database → Tables**, confirm **RLS Enabled** appea
 ## 5. Import the Existing Menu (Idempotent — Zero Duplicates)
 
 **Option A — SQL Editor (Recommended, no service-role key needed):**
-1. Open `supabase/seed_menu.sql` (generated from `src/data/menuData.js` — 15 categories, 143 items, 268 variants, 99 add-ons).
+1. Open `supabase/seed_menu.sql` (generated from `src/data/menuData.js` — 15 categories, 141 items, 266 variants, 99 add-ons).
 2. Paste and run it in **Supabase Dashboard → SQL Editor**.
 3. Running it again updates existing records safely without creating duplicates.
 
@@ -95,7 +95,7 @@ npm run dev
 
 ## 9. Testing Customer & Admin Routes
 
-1. Open `/` — verify all 143 menu items, images, prices, categories, cart, and zero admin links.
+1. Open `/` — verify all 141 menu items, images, prices, categories, cart, and zero admin links.
 2. Log in at `/admin/login` with your Owner account.
 3. Pause an item in `/admin/menu` → confirm `/` immediately displays **Sold Out** and disables **Add**.
 4. Place a guest order on `/` → confirm it appears live on `/admin/orders` and `/admin/kitchen` and tracks via `/order/<token>`.

@@ -1323,6 +1323,27 @@ export const MENU_CATEGORIES = [
     ],
   },
   {
+    id: 'badam-milk',
+    title: 'Badam Milk',
+    group: 'Beverages',
+    subtitle: 'Fresh Homemade Almond Milk • Rich Kesar & Cardamom',
+    badge: 'Homemade',
+    image: '/images/items/badam-milk.jpg',
+    parcelCharge: 10,
+    prepTime: '5 to 10 mins',
+    items: [
+      {
+        id: 'badam-milk-homemade',
+        name: 'Homemade Badam Milk',
+        description: 'Rich homemade chilled almond milk slow-simmered with kesar, cardamom & crushed badam.',
+        variants: [{ label: 'Regular', price: 50 }],
+        parcelCharge: 10,
+        popular: true,
+        image: '/images/items/badam-milk.jpg',
+      },
+    ],
+  },
+  {
     id: 'mocktails',
     title: 'Mocktails',
     group: 'Beverages',
@@ -1723,42 +1744,6 @@ export const MENU_CATEGORIES = [
       },
     ],
   },
-  {
-    id: 'frozen-items',
-    title: 'Frozen Items Available',
-    group: 'Take-Home Packs',
-    subtitle: '200 Grams Retail Packs • Ready to Cook & Bake at Home',
-    badge: '200g Packs',
-    image: '/images/cat-frozen.jpg',
-    parcelCharge: 0,
-    prepTime: 'Ready Pickup',
-    items: [
-      {
-        id: 'frozen-french-fries',
-        name: 'French Fries (Raw) 200 Grams',
-        localName: 'ఫ్రెంచ్ ఫ్రైస్ (పచ్చివి) 200 గ్రాములు',
-        description: 'Crisp-cut raw frozen French fries pack (200g) ready to fry at home.',
-        variants: [{ label: '200g Pack', price: null, priceLabel: 'Ask In-Store' }],
-        image: '/images/frozen-fries.jpg',
-      },
-      {
-        id: 'frozen-sweet-corn',
-        name: 'Sweet Corn (Raw) 200 Grams',
-        localName: 'స్వీట్ కార్న్ (పచ్చివి) 200 గ్రాములు',
-        description: 'Fresh-frozen golden sweet corn kernels pack (200g).',
-        variants: [{ label: '200g Pack', price: null, priceLabel: 'Ask In-Store' }],
-        image: '/images/frozen-corn.jpg',
-      },
-      {
-        id: 'frozen-choco-chips',
-        name: 'Choco Chips 200 Grams',
-        localName: 'చాకో చిప్స్ 200 గ్రాములు',
-        description: 'Rich dark baking & topping chocolate chips pack (200g).',
-        variants: [{ label: '200g Pack', price: null, priceLabel: 'Ask In-Store' }],
-        image: '/images/frozen-choco-chips.jpg',
-      },
-    ],
-  },
 ];
 
 export const CATEGORY_GROUPS = [
@@ -1767,7 +1752,6 @@ export const CATEGORY_GROUPS = [
   'Ice Cream & Waffles',
   'Beverages',
   'Savory Café',
-  'Take-Home Packs',
 ];
 
 export const FRONT_PAGE_SECTIONS = [
@@ -1834,6 +1818,15 @@ export const FRONT_PAGE_SECTIONS = [
     categoryIds: ['shakes'],
   },
   {
+    id: 'badam-milk',
+    title: 'Badam Milk',
+    tagline: 'Chilled Homemade Kesar Almond Milk with Sliced Badam & Pista',
+    priceRange: '₹50',
+    badge: 'Homemade Special',
+    image: '/images/items/badam-milk.jpg',
+    categoryIds: ['badam-milk'],
+  },
+  {
     id: 'desserts',
     title: 'Desserts',
     tagline: 'Sizzling Brownies, Brownie Scoops, Creamy & Custard Fruit Salads',
@@ -1850,14 +1843,5 @@ export const FRONT_PAGE_SECTIONS = [
     badge: '8 Snacks • 5 Fries',
     image: '/images/cat-fries-snacks.jpg',
     categoryIds: ['fries-snacks'],
-  },
-  {
-    id: 'frozen-items',
-    title: 'Frozen Items',
-    tagline: 'Raw French Fries, Sweet Corn & Choco Chips 200g Take-Home Packs',
-    priceRange: '200g Packs',
-    badge: '3 Retail Packs',
-    image: '/images/cat-frozen.jpg',
-    categoryIds: ['frozen-items'],
   },
 ];

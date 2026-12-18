@@ -6,7 +6,7 @@ A responsive restaurant menu and ordering web application built with **React** a
 
 ## Features
 
-- **Interactive Front Page Hub**: Category directory with direct section buttons (Ice Cream Rolls, Mocktails, Pizzas & Burgers, Scoops, Stick Waffles, Shakes, Desserts, French Fries & Snacks, and Frozen Items) plus video reels and Bestsellers / Sat & Sun Specials filters.
+- **Interactive Front Page Hub**: Category directory with direct section buttons (Ice Cream Rolls, Mocktails, Pizzas & Burgers, Scoops, Stick Waffles, Shakes, Badam Milk, Desserts, and French Fries & Snacks) plus video reels and Bestsellers / Sat & Sun Specials filters.
 - **Customizable Ordering**:
   - **Double & Triple Scoops**: Customer selection across available flavours (`Vanilla`, `Chocolate`, `Butter Scotch`, `Mango`, `Black Currant`, `Strawberry`, `Pista`).
   - **Stick Waffles**: Waffle flavour (`Vanilla`, `Chocolate`, `Red Velvet`) and chocolate dip (`Dark`, `Milk`, `White`) customization with optional Extra Chocolate (`Rs 10/-`).
