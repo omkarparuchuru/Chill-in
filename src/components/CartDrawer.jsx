@@ -33,12 +33,13 @@ export default function CartDrawer({
           item.variantLabel,
           item.selectedScoops?.length ? item.selectedScoops.join(' + ') : null,
           item.waffleBase ? `${item.waffleBase} Waffle` : null,
-          item.chocolateDip ? `${item.chocolateDip}` : null,
           item.addOns.length > 0 ? `+ ${item.addOns.map((a) => a.name).join(', ')}` : null,
         ]
           .filter(Boolean)
           .join(' • ');
-        return `${idx + 1}. ${item.name} (${extras}) x${item.quantity} = ₹${item.unitPrice * item.quantity}/-`;
+        const parcelNote =
+          orderMode === 'parcel' && item.noParcel ? ' [Dine-In Only - No Parcel]' : '';
+        return `${idx + 1}. ${item.name} (${extras})${parcelNote} x${item.quantity} = ₹${item.unitPrice * item.quantity}/-`;
       }),
       '',
       `Items Subtotal: ₹${itemsSubtotal}/-`,
@@ -100,14 +101,18 @@ export default function CartDrawer({
                     {item.variantLabel}
                     {item.selectedScoops?.length ? ` • ${item.selectedScoops.join(' + ')}` : ''}
                     {item.waffleBase ? ` • ${item.waffleBase}` : ''}
-                    {item.chocolateDip ? ` • ${item.chocolateDip}` : ''}
                   </div>
                   {item.addOns.length > 0 && (
                     <div className="cart-item-meta" style={{ color: '#065F46', fontWeight: 600 }}>
                       + {item.addOns.map((a) => `${a.name} (₹${a.price})`).join(', ')}
                     </div>
                   )}
-                  {orderMode === 'parcel' && item.parcelCharge > 0 && (
+                  {orderMode === 'parcel' && item.noParcel && (
+                    <div className="cart-item-meta" style={{ color: '#B45309', fontWeight: 600 }}>
+                      Dine-In only (no parcel option)
+                    </div>
+                  )}
+                  {orderMode === 'parcel' && !item.noParcel && item.parcelCharge > 0 && (
                     <div className="cart-item-meta">
                       Parcel charge: ₹{item.parcelCharge}/- each
                     </div>

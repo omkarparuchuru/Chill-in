@@ -5,7 +5,6 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
   const [waffleBase, setWaffleBase] = useState(category.waffleOptions?.bases?.[0] || '');
-  const [chocolateDip, setChocolateDip] = useState(category.waffleOptions?.chocolates?.[0] || '');
   const [selectedScoops, setSelectedScoops] = useState(() => {
     if (!item.scoopSlots || !item.scoopOptions?.length) return [];
     return Array.from({ length: item.scoopSlots }, (_, idx) => {
@@ -39,7 +38,7 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
     .map((a) => a.id)
     .sort()
     .join(',');
-  const waffleKey = category.waffleOptions ? `${waffleBase}|${chocolateDip}` : '';
+  const waffleKey = category.waffleOptions ? waffleBase : '';
   const scoopKey = selectedScoops.length ? selectedScoops.join('|') : '';
   const configKey = `${item.id}::${activeVariant.label}::${addOnKey}::${waffleKey}::${scoopKey}`;
 
@@ -54,11 +53,11 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
       categoryTitle: category.title,
       variantLabel: activeVariant.label,
       waffleBase: category.waffleOptions ? waffleBase : null,
-      chocolateDip: category.waffleOptions ? chocolateDip : null,
       selectedScoops: selectedScoops.length ? selectedScoops : null,
       addOns: selectedAddOns,
       unitPrice: finalPrice,
       parcelCharge,
+      noParcel: Boolean(item.noParcel),
       image: cardImage,
     });
   };
@@ -146,9 +145,9 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
           </div>
         )}
 
-        {/* Stick Waffles base & chocolate dip selectors */}
+        {/* Stick Waffles base selector */}
         {category.waffleOptions && (
-          <div className="waffle-selects">
+          <div className="waffle-selects" style={{ gridTemplateColumns: '1fr' }}>
             <div className="mini-select-wrap">
               <label htmlFor={`${item.id}-base`}>Waffle Flavour</label>
               <select
@@ -160,21 +159,6 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
                 {category.waffleOptions.bases.map((b) => (
                   <option key={b} value={b}>
                     {b}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="mini-select-wrap">
-              <label htmlFor={`${item.id}-dip`}>Chocolate Dip</label>
-              <select
-                id={`${item.id}-dip`}
-                className="mini-select"
-                value={chocolateDip}
-                onChange={(e) => setChocolateDip(e.target.value)}
-              >
-                {category.waffleOptions.chocolates.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
                   </option>
                 ))}
               </select>
@@ -209,8 +193,12 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
             <span className="price-main">
               {finalPrice !== null ? `₹${finalPrice}/-` : activeVariant.priceLabel}
             </span>
-            {parcelCharge > 0 && (
-              <span className="price-parcel-hint">Parcel: +₹{parcelCharge}/-</span>
+            {item.noParcel ? (
+              <span className="price-parcel-hint">Dine-In Only (No Parcel)</span>
+            ) : (
+              parcelCharge > 0 && (
+                <span className="price-parcel-hint">Parcel: +₹{parcelCharge}/-</span>
+              )
             )}
           </div>
 

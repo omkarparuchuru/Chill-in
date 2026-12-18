@@ -23,7 +23,6 @@ import {
   BRAND_INFO,
   MENU_CATEGORIES,
   FRONT_PAGE_SECTIONS,
-  SAMPLE_VIDEOS,
 } from './data/menuData';
 import MenuCard from './components/MenuCard';
 import CartDrawer from './components/CartDrawer';
@@ -42,6 +41,18 @@ export default function App() {
   const isSearchingOrFiltering =
     searchQuery.trim().length > 0 || filterPopular || filterWeekend;
   const showFrontPage = activeSectionId === 'front' && !isSearchingOrFiltering;
+
+  const clearFiltersOnly = () => {
+    setSearchQuery('');
+    setFilterPopular(false);
+    setFilterWeekend(false);
+  };
+
+  const searchAllSections = () => {
+    setActiveSectionId('all');
+    setActiveRollSubCat('all');
+    setPizzaSubFilter('all');
+  };
 
   const openSection = (sectionId, rollSubCat = 'all') => {
     setActiveSectionId(sectionId);
@@ -97,9 +108,8 @@ export default function App() {
     const q = searchQuery.trim().toLowerCase();
 
     return MENU_CATEGORIES.filter((cat) => {
-      // When searching or using Bestsellers/Weekend quick filters, search across entire menu
-      if (isSearchingOrFiltering) return true;
-      if (activeSectionId === 'all') return true;
+      // When no specific section is selected (Front Page or All Menu), search/filter across all sections
+      if (activeSectionId === 'front' || activeSectionId === 'all') return true;
       if (!activeFrontSection) return false;
       if (!activeFrontSection.categoryIds.includes(cat.id)) return false;
       if (activeSectionId === 'ice-cream-rolls' && activeRollSubCat !== 'all') {
@@ -111,11 +121,7 @@ export default function App() {
         const items = cat.items.filter((item) => {
           if (filterPopular && !item.popular) return false;
           if (filterWeekend && !item.weekendOnly) return false;
-          if (
-            !isSearchingOrFiltering &&
-            activeSectionId === 'pizza-burger' &&
-            pizzaSubFilter !== 'all'
-          ) {
+          if (activeSectionId === 'pizza-burger' && pizzaSubFilter !== 'all') {
             if (pizzaSubFilter === 'pizza' && !item.id.startsWith('pizza-')) return false;
             if (pizzaSubFilter === 'burger' && !item.id.startsWith('burger-')) return false;
           }
@@ -123,8 +129,8 @@ export default function App() {
           return (
             item.name.toLowerCase().includes(q) ||
             item.description.toLowerCase().includes(q) ||
-            cat.title.toLowerCase().includes(q) ||
-            (item.localName && item.localName.includes(q))
+            (!activeFrontSection && cat.title.toLowerCase().includes(q)) ||
+            (item.localName && item.localName.toLowerCase().includes(q))
           );
         });
         return { ...cat, items };
@@ -134,7 +140,6 @@ export default function App() {
     searchQuery,
     filterPopular,
     filterWeekend,
-    isSearchingOrFiltering,
     activeSectionId,
     activeFrontSection,
     activeRollSubCat,
@@ -207,7 +212,11 @@ export default function App() {
             <input
               type="text"
               className="search-input"
-              placeholder="Search Nutella, Mojito, Paneer Pizza, Scoops..."
+              placeholder={
+                activeFrontSection
+                  ? `Search in ${activeFrontSection.title}...`
+                  : 'Search Nutella, Mojito, Paneer Pizza, Scoops...'
+              }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search menu items"
@@ -254,11 +263,11 @@ export default function App() {
               <div>
                 <div className="hero-eyebrow">
                   <Sparkles size={15} />
-                  <span>Freshly Hand-Rolled • Made With Pure Milk</span>
+                  <span>Thailand Rolled Ice Creams • Made With Pure Milk</span>
                 </div>
 
                 <h1 className="hero-title">
-                  Hand-Rolled <span className="highlight">Ice Cream</span>, Mocktails, Pizzas &amp; More
+                  Thailand Rolled <span className="highlight">Ice Creams</span>, Mocktails, Pizzas &amp; More
                 </h1>
 
                 <p className="hero-subtitle">
@@ -455,53 +464,6 @@ export default function App() {
               </div>
             </div>
           </section>
-
-          {/* Sample Videos Showcase */}
-          <section className="videos-section" id="sample-videos">
-            <div className="container">
-              <div className="front-hub-header" style={{ marginBottom: 22 }}>
-                <div>
-                  <span className="front-hub-eyebrow">Kitchen &amp; Dessert Reels</span>
-                  <h2 className="front-hub-title">Watch How It&apos;s Made</h2>
-                  <p className="front-hub-subtitle">
-                    Sample videos showcasing ice cream rolls, scooping, crisp golden waffles, and fresh pizza prep.
-                  </p>
-                </div>
-              </div>
-
-              <div className="videos-grid">
-                {SAMPLE_VIDEOS.map((vid) => (
-                  <article className="video-card" key={vid.id}>
-                    <div className="video-frame">
-                      <video
-                        controls
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        poster={vid.poster}
-                      >
-                        <source src={vid.src} type="video/webm" />
-                        Your browser does not support embedded videos.
-                      </video>
-                    </div>
-                    <div className="video-card-body">
-                      <h3>{vid.title}</h3>
-                      <p>{vid.subtitle}</p>
-                      <button
-                        type="button"
-                        className="video-link-btn"
-                        onClick={() => openSection(vid.sectionId)}
-                      >
-                        <span>{vid.sectionLabel}</span>
-                        <ArrowRight size={15} />
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
         </>
       ) : (
         /* Dedicated Section / Search View */
@@ -522,9 +484,8 @@ export default function App() {
                   <button
                     key={sec.id}
                     type="button"
-                    className={`section-switch-pill ${
-                      !isSearchingOrFiltering && activeSectionId === sec.id ? 'active' : ''
-                    }`}
+                    className={`section-switch-pill ${activeSectionId === sec.id ? 'active' : ''
+                      }`}
                     onClick={() => openSection(sec.id)}
                   >
                     {sec.title}
@@ -532,9 +493,8 @@ export default function App() {
                 ))}
                 <button
                   type="button"
-                  className={`section-switch-pill ${
-                    !isSearchingOrFiltering && activeSectionId === 'all' ? 'active' : ''
-                  }`}
+                  className={`section-switch-pill ${activeSectionId === 'all' ? 'active' : ''
+                    }`}
                   onClick={() => openSection('all')}
                 >
                   All Menu ({totalMenuItems})
@@ -550,25 +510,41 @@ export default function App() {
                 <div>
                   <strong>
                     {searchQuery.trim()
-                      ? `Search results for "${searchQuery.trim()}"`
+                      ? activeFrontSection
+                        ? `Search results for "${searchQuery.trim()}" in ${activeFrontSection.title}`
+                        : `Search results for "${searchQuery.trim()}" across all sections`
                       : filterPopular
-                      ? 'Showing Bestsellers across all sections'
-                      : 'Showing Sat & Sun Weekend Specials'}
+                        ? 'Showing Bestsellers across all sections'
+                        : 'Showing Sat & Sun Weekend Specials'}
                   </strong>
                 </div>
-                <button
-                  type="button"
-                  className="filter-pill-btn active"
-                  onClick={goToFrontPage}
-                >
-                  <X size={14} />
-                  <span>Clear &amp; Back to Front Page</span>
-                </button>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {activeFrontSection && (
+                    <button
+                      type="button"
+                      className="filter-pill-btn"
+                      onClick={searchAllSections}
+                    >
+                      <Search size={14} />
+                      <span>Search All Sections</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="filter-pill-btn active"
+                    onClick={activeFrontSection ? clearFiltersOnly : goToFrontPage}
+                  >
+                    <X size={14} />
+                    <span>
+                      {activeFrontSection ? 'Clear Search' : 'Clear & Back to Front Page'}
+                    </span>
+                  </button>
+                </div>
               </div>
             )}
 
             {/* Sub-category filter pills inside Ice Cream Rolls */}
-            {!isSearchingOrFiltering && activeSectionId === 'ice-cream-rolls' && (
+            {activeSectionId === 'ice-cream-rolls' && (
               <div className="subfilter-bar">
                 <button
                   type="button"
@@ -591,7 +567,7 @@ export default function App() {
             )}
 
             {/* Sub-filter pills inside Pizzas & Burgers */}
-            {!isSearchingOrFiltering && activeSectionId === 'pizza-burger' && (
+            {activeSectionId === 'pizza-burger' && (
               <div className="subfilter-bar">
                 <button
                   type="button"
@@ -621,15 +597,44 @@ export default function App() {
             <main className="menu-sections">
               {visibleCategories.length === 0 ? (
                 <div className="empty-state">
-                  <h3>No matching menu items found</h3>
-                  <p>Try a different search term or return to the Front Page.</p>
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={goToFrontPage}
-                  >
-                    Back to Front Page
-                  </button>
+                  <h3>
+                    {activeFrontSection
+                      ? `No matching items found in ${activeFrontSection.title}`
+                      : 'No matching menu items found'}
+                  </h3>
+                  <p>
+                    {activeFrontSection
+                      ? 'Try another search term, clear your search, or search across all menu sections.'
+                      : 'Try a different search term or return to the Front Page.'}
+                  </p>
+                  <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                    {activeFrontSection ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={clearFiltersOnly}
+                        >
+                          Clear Search
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={searchAllSections}
+                        >
+                          Search All Sections
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={goToFrontPage}
+                      >
+                        Back to Front Page
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : (
                 visibleCategories.map((category) => (
@@ -664,10 +669,6 @@ export default function App() {
                           <div className="waffle-options-bar">
                             <span>
                               <strong>Waffle Flavours:</strong> {category.waffleOptions.bases.join(' • ')}
-                            </span>
-                            <span>
-                              <strong>Chocolate Flavours:</strong>{' '}
-                              {category.waffleOptions.chocolates.join(' • ')}
                             </span>
                             <span>
                               <strong>Extra Chocolate:</strong> ₹10/-
