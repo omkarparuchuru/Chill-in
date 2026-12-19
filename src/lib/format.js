@@ -133,22 +133,130 @@ export function elapsedMinutes(iso) {
   return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
 }
 
+let sharedAudioCtx = null;
+
+function getSharedAudioContext() {
+  if (typeof window === 'undefined') return null;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedAudioCtx) {
+    sharedAudioCtx = new AudioCtx();
+  }
+  return sharedAudioCtx;
+}
+
+export function isOrderAudioReady() {
+  return Boolean(sharedAudioCtx && sharedAudioCtx.state === 'running');
+}
+
+export async function unlockOrderAudio() {
+  try {
+    const ctx = getSharedAudioContext();
+    if (!ctx) return false;
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
+    }
+    return ctx.state === 'running';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Loud multi-burst kitchen/order alarm (~2.8s) with compressor + harmonics
+ * and mobile vibration so staff immediately hear incoming orders.
+ */
+export function playNewOrderAlarm() {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate([260, 120, 260, 120, 380]);
+    }
+
+    const ctx = getSharedAudioContext();
+    if (!ctx) return false;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-10, ctx.currentTime);
+    compressor.knee.setValueAtTime(12, ctx.currentTime);
+    compressor.ratio.setValueAtTime(8, ctx.currentTime);
+    compressor.attack.setValueAtTime(0.003, ctx.currentTime);
+    compressor.release.setValueAtTime(0.18, ctx.currentTime);
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.95, ctx.currentTime);
+    compressor.connect(master);
+    master.connect(ctx.destination);
+
+    // 3 loud unmistakable bell-ring bursts: urgent kitchen/counter alert
+    const bursts = [
+      { offset: 0.0, f1: 880, f2: 1174.66 },   // A5 -> D6
+      { offset: 0.85, f1: 987.77, f2: 1318.51 }, // B5 -> E6
+      { offset: 1.7, f1: 1046.5, f2: 1567.98 },  // C6 -> G6
+    ];
+
+    bursts.forEach(({ offset, f1, f2 }) => {
+      const start = ctx.currentTime + offset;
+      const playTone = (freq, t0, dur, type, peak) => {
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const g = ctx.createGain();
+        const og = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        over.type = 'square';
+        over.frequency.setValueAtTime(freq * 2, t0);
+
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+        og.gain.setValueAtTime(0.0001, t0);
+        og.gain.exponentialRampToValueAtTime(peak * 0.22, t0 + 0.015);
+        og.gain.exponentialRampToValueAtTime(0.001, t0 + dur * 0.7);
+
+        osc.connect(g);
+        over.connect(og);
+        g.connect(compressor);
+        og.connect(compressor);
+
+        osc.start(t0);
+        over.start(t0);
+        osc.stop(t0 + dur + 0.02);
+        over.stop(t0 + dur + 0.02);
+      };
+
+      playTone(f1, start, 0.24, 'triangle', 0.82);
+      playTone(f2, start + 0.2, 0.36, 'sawtooth', 0.65);
+    });
+
+    return ctx.state === 'running';
+  } catch {
+    return false;
+  }
+}
+
 export function playNotificationChime() {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'sine';
+    osc.type = 'triangle';
     osc.frequency.setValueAtTime(880, ctx.currentTime);
     osc.frequency.setValueAtTime(1174, ctx.currentTime + 0.14);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    gain.gain.setValueAtTime(0.32, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.45);
+    osc.stop(ctx.currentTime + 0.52);
   } catch {
     // Browser autoplay policies may block sound before user interaction
   }
@@ -221,6 +329,26 @@ export function normalizeIndianPhone(phone) {
   if (digits.length === 12 && digits.startsWith('91')) return digits;
   if (digits.length === 11 && digits.startsWith('0')) return `91${digits.slice(1)}`;
   return digits.length >= 10 ? digits : '';
+}
+
+export function buildPosOrderWhatsAppUrl(bill, origin = '') {
+  const waPhone = normalizeIndianPhone(bill?.customerPhone || bill?.customer_phone);
+  if (!waPhone) return null;
+  const greeting = bill.customerName || bill.customer_name
+    ? `Hi ${bill.customerName || bill.customer_name}! `
+    : 'Hi! ';
+  const orderTypeLabel = formatOrderType(bill.orderType || bill.order_type);
+  const tableText = bill.tableNumber || bill.table_number
+    ? ` (Table ${bill.tableNumber || bill.table_number})`
+    : '';
+  const itemLines = (bill.items || [])
+    .map((it) => `• ${it.qty || it.quantity}× ${it.name || it.item_name_snapshot} — ${formatINR((it.unit_paise ?? it.unit_price_paise ?? 0) * (it.qty || it.quantity || 1))}`)
+    .join('\n');
+  const totalText = formatINR(bill.total_paise ?? bill.totalPaise ?? 0);
+  const paymentText = bill.payMode ? `\nPayment: ${String(bill.payMode).toUpperCase()}` : '';
+  const trackingUrl = origin && bill.order_token ? `\nTrack Live Status: ${origin}/order/${bill.order_token}` : '';
+  const text = `${greeting}Thank you for ordering at *Chill-In Tenali*! 🍦\n\n*Order:* ${bill.order_number}\n*Type:* ${orderTypeLabel}${tableText}${itemLines ? `\n\n${itemLines}` : ''}\n\n*Total:* ${totalText}${paymentText}${trackingUrl}\n\nWe'll notify you as soon as it's ready!`;
+  return `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
 }
 
 export function buildOrderReadyWhatsAppUrl(order, origin = '') {

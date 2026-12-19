@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Lock, Mail, Eye, EyeOff, AlertTriangle, CheckCircle2, ArrowLeft, LogIn, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAdminPwa } from '../../hooks/useAdminPwa';
 import '../admin.css';
 
 export default function AdminLogin() {
@@ -18,6 +19,7 @@ export default function AdminLogin() {
   const [info, setInfo] = useState('');
   const [failCount, setFailCount] = useState(0);
   const [cooldownUntil, setCooldownUntil] = useState(0);
+  const { canPromptInstall, isStandalone, promptInstall } = useAdminPwa();
 
   useEffect(() => {
     if (profile) {
@@ -200,6 +202,17 @@ export default function AdminLogin() {
           )}
           <span style={{ color: '#937F79' }}>Authorised staff only</span>
         </div>
+
+        {!isStandalone && canPromptInstall && (
+          <button
+            type="button"
+            onClick={promptInstall}
+            className="adm-btn"
+            style={{ width: '100%', marginTop: 14, justifyContent: 'center', borderColor: '#E5D8CF', color: '#241917', background: '#FFFBF8' }}
+          >
+            Install Chill-In Admin App
+          </button>
+        )}
       </div>
     </div>
   );

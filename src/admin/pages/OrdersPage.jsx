@@ -17,7 +17,6 @@ import {
   formatOrderType,
   formatStatusLabel,
   elapsedMinutes,
-  playNotificationChime,
   randomIdempotencyKey,
   buildOrderReadyWhatsAppUrl,
 } from '../../lib/format';
@@ -88,9 +87,7 @@ export default function OrdersPage() {
     if (!supabase) return;
     const channel = supabase
       .channel('admin-orders-live')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, (payload) => {
-        playNotificationChime();
-        showToast(`New order received: ${payload.new.order_number}`, 'info');
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, () => {
         loadOrders();
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => {
@@ -121,6 +118,10 @@ export default function OrdersPage() {
   }, [orders, statusTab, search]);
 
   const transitionStatus = async (order, nextStatus, reason = null, prepMins = null) => {
+    if (!navigator.onLine) {
+      showToast('You are offline. Cannot update order status right now.', 'error');
+      return;
+    }
     const { error: err } = await supabase.rpc('transition_order_status', {
       p_order_id: order.id,
       p_next_status: nextStatus,
@@ -146,6 +147,10 @@ export default function OrdersPage() {
 
   const handleRecordPayment = async (e) => {
     e.preventDefault();
+    if (!navigator.onLine) {
+      showToast('You are offline. Cannot record payments right now.', 'error');
+      return;
+    }
     if (!payModal) return;
     const paise = Math.round(Number(payAmount) * 100);
     if (!paise || paise <= 0) {
@@ -304,24 +309,22 @@ export default function OrdersPage() {
                               Ready
                             </button>
                           )}
+                          {['new', 'accepted', 'preparing', 'ready'].includes(o.order_status) && buildOrderReadyWhatsAppUrl(o, window.location.origin) && (
+                            <a
+                              href={buildOrderReadyWhatsAppUrl(o, window.location.origin)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="adm-btn adm-btn-success adm-btn-sm"
+                              style={{ textDecoration: 'none', background: '#25D366', borderColor: '#25D366' }}
+                              title={o.order_status === 'ready' ? 'Send Order Ready alert on WhatsApp' : 'Send order status on WhatsApp'}
+                            >
+                              <MessageCircle size={13} /> WhatsApp
+                            </a>
+                          )}
                           {o.order_status === 'ready' && (
-                            <>
-                              {buildOrderReadyWhatsAppUrl(o, window.location.origin) && (
-                                <a
-                                  href={buildOrderReadyWhatsAppUrl(o, window.location.origin)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="adm-btn adm-btn-success adm-btn-sm"
-                                  style={{ textDecoration: 'none', background: '#25D366', borderColor: '#25D366' }}
-                                  title="Send Order Ready alert on WhatsApp"
-                                >
-                                  <MessageCircle size={13} /> WhatsApp
-                                </a>
-                              )}
-                              <button type="button" className="adm-btn adm-btn-primary adm-btn-sm" onClick={() => transitionStatus(o, 'completed')}>
-                                Complete
-                              </button>
-                            </>
+                            <button type="button" className="adm-btn adm-btn-primary adm-btn-sm" onClick={() => transitionStatus(o, 'completed')}>
+                              Complete
+                            </button>
                           )}
                           {o.order_status === 'served' && (
                             <button type="button" className="adm-btn adm-btn-primary adm-btn-sm" onClick={() => transitionStatus(o, 'completed')}>

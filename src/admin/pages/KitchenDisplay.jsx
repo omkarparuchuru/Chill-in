@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { RefreshCw, Clock, ChefHat, CheckCircle2, AlertTriangle, BellRing } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { elapsedMinutes, formatOrderType, playNotificationChime } from '../../lib/format';
+import { elapsedMinutes, formatOrderType, playNewOrderAlarm, unlockOrderAudio, sendBrowserNotification } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 
 const COLUMNS = [
@@ -39,8 +39,10 @@ export default function KitchenDisplay() {
       if (!firstLoadRef.current) {
         const newArrivals = list.filter((o) => !knownIdsRef.current.has(o.id) && o.order_status === 'new');
         if (newArrivals.length > 0) {
-          playNotificationChime();
-          showToast(`New kitchen order: ${newArrivals.map((n) => n.order_number).join(', ')}`, 'info');
+          playNewOrderAlarm();
+          const summary = newArrivals.map((n) => n.order_number).join(', ');
+          showToast(`NEW ORDER: ${summary}`, 'warning');
+          sendBrowserNotification('New Kitchen Order!', summary, `kds-${newArrivals[0].id}`);
         }
       }
       firstLoadRef.current = false;
@@ -57,6 +59,15 @@ export default function KitchenDisplay() {
       setLoading(false);
     }
   }, [showToast]);
+
+  // Unlock Web Audio on first click/tap so the loud order alarm plays automatically
+  useEffect(() => {
+    const onGesture = () => {
+      unlockOrderAudio();
+    };
+    window.addEventListener('pointerdown', onGesture, { once: true });
+    return () => window.removeEventListener('pointerdown', onGesture);
+  }, []);
 
   // Initial load + 4-second live polling fallback (guarantees Kitchen role always sees new orders!)
   useEffect(() => {
@@ -87,6 +98,10 @@ export default function KitchenDisplay() {
   }, [loadKitchenOrders]);
 
   const advance = async (orderId, nextStatus) => {
+    if (!navigator.onLine) {
+      showToast('You are offline. Reconnect before updating kitchen status.', 'error');
+      return;
+    }
     try {
       const { error } = await supabase.rpc('transition_order_status', {
         p_order_id: orderId,

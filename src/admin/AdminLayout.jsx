@@ -25,11 +25,33 @@ import {
   Moon,
   Volume2,
   VolumeX,
+  BellRing,
+  Smartphone,
+  Download,
+  MoreHorizontal,
+  WifiOff,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { formatISTDateTime, playNotificationChime } from '../lib/format';
+import {
+  formatISTDateTime,
+  playNotificationChime,
+  playNewOrderAlarm,
+  unlockOrderAudio,
+  isOrderAudioReady,
+  sendBrowserNotification,
+} from '../lib/format';
 import { useToast } from '../context/ToastContext';
+import { useAdminPwa } from '../hooks/useAdminPwa';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import {
+  isPushConfigured,
+  isPushSupported,
+  getExistingPushSubscription,
+  subscribeAdminPush,
+  unsubscribeAdminPush,
+} from '../lib/push';
 import './admin.css';
 
 const NAV_GROUPS = [
@@ -80,23 +102,127 @@ export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('chillin-adm-theme') === 'dark');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('chillin-adm-sound') !== 'off');
+  const [audioReady, setAudioReady] = useState(() => isOrderAudioReady());
   const [notifications, setNotifications] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [newOrderCount, setNewOrderCount] = useState(0);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
   const notifWrapRef = useRef(null);
+  const alarmedOrderIdsRef = useRef(new Set());
+  const isOnline = useOnlineStatus();
+  const {
+    canPromptInstall,
+    isStandalone,
+    isIos,
+    updateAvailable,
+    swRegistration,
+    promptInstall,
+    applyUpdate,
+  } = useAdminPwa();
+
+  const loadNewOrderCount = useCallback(async () => {
+    if (!supabase || !profile || !hasPermission('orders')) return;
+    try {
+      const { count } = await supabase
+        .from('orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('order_status', 'new');
+      if (typeof count === 'number') setNewOrderCount(count);
+    } catch {
+      // ignore transient network errors
+    }
+  }, [profile, hasPermission]);
+
+  useEffect(() => {
+    loadNewOrderCount();
+  }, [loadNewOrderCount]);
+
+  useEffect(() => {
+    let active = true;
+    getExistingPushSubscription(swRegistration).then((sub) => {
+      if (active) setPushSubscribed(Boolean(sub));
+    });
+    return () => {
+      active = false;
+    };
+  }, [swRegistration]);
+
+  const handleTogglePush = async () => {
+    if (!isPushConfigured) {
+      showToast('Background push requires VAPID keys & Edge Function setup (see docs).', 'warning');
+      return;
+    }
+    setPushBusy(true);
+    try {
+      if (pushSubscribed) {
+        await unsubscribeAdminPush(swRegistration);
+        setPushSubscribed(false);
+        showToast('Background push alerts turned off on this device.', 'info');
+      } else {
+        await subscribeAdminPush({ registration: swRegistration, userId: profile?.id });
+        setPushSubscribed(true);
+        showToast('Background push alerts enabled!', 'success');
+      }
+    } catch (err) {
+      showToast(err?.message || 'Could not update push notifications.', 'error');
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const armAudio = useCallback(async ({ test = false } = {}) => {
+    const ok = await unlockOrderAudio();
+    setAudioReady(ok);
+    if (test) {
+      playNewOrderAlarm();
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+      showToast('Loud new-order alarm tested!', 'info');
+    }
+    return ok;
+  }, [showToast]);
+
+  // Auto-arm Web Audio on the first click/tap anywhere inside the admin app
+  useEffect(() => {
+    if (!soundEnabled) return undefined;
+    const onGesture = async () => {
+      const ok = await unlockOrderAudio();
+      if (ok) setAudioReady(true);
+    };
+    window.addEventListener('pointerdown', onGesture, { once: true });
+    window.addEventListener('keydown', onGesture, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('keydown', onGesture);
+    };
+  }, [soundEnabled]);
+
+  const handleInstallClick = async () => {
+    if (canPromptInstall) {
+      await promptInstall();
+    } else {
+      setInstallModalOpen(true);
+    }
+  };
 
   useEffect(() => {
     setNotifOpen(false);
     setSidebarOpen(false);
+    setMoreOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!sidebarOpen) return undefined;
+    if (!sidebarOpen && !moreOpen) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [sidebarOpen]);
+  }, [sidebarOpen, moreOpen]);
 
   useEffect(() => {
     if (!notifOpen) return undefined;
@@ -121,6 +247,9 @@ export default function AdminLayout() {
     setSoundEnabled((prev) => {
       const next = !prev;
       localStorage.setItem('chillin-adm-sound', next ? 'on' : 'off');
+      if (next) {
+        armAudio({ test: false });
+      }
       return next;
     });
   };
@@ -141,8 +270,44 @@ export default function AdminLayout() {
 
   useEffect(() => {
     if (!supabase || !profile) return;
+
+    const triggerNewOrderAlert = (orderId, title, message) => {
+      if (orderId && alarmedOrderIdsRef.current.has(orderId)) return;
+      if (orderId) {
+        alarmedOrderIdsRef.current.add(orderId);
+        if (alarmedOrderIdsRef.current.size > 200) {
+          const first = alarmedOrderIdsRef.current.values().next().value;
+          alarmedOrderIdsRef.current.delete(first);
+        }
+      }
+      showToast(`${title}: ${message}`, 'warning');
+      sendBrowserNotification(title, message, orderId ? `order-${orderId}` : 'chillin-new-order');
+      if (soundEnabled) {
+        playNewOrderAlarm();
+      }
+    };
+
     const channel = supabase
       .channel(`admin-notifications-${profile.id}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'orders' },
+        (payload) => {
+          const order = payload.new;
+          if (!order) return;
+          const label = order.order_number || 'New Order';
+          const detail = order.table_number ? `Table ${order.table_number}` : order.order_type || 'Incoming order';
+          loadNewOrderCount();
+          triggerNewOrderAlert(order.id, `NEW ORDER ${label}`, detail);
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'orders' },
+        () => {
+          loadNewOrderCount();
+        }
+      )
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications' },
@@ -153,8 +318,12 @@ export default function AdminLayout() {
             if (prev.some((n) => n.id === row.id)) return prev;
             return [row, ...prev.slice(0, 19)];
           });
-          showToast(`${row.title}: ${row.message}`, row.type === 'out_of_stock' ? 'error' : 'info');
-          if (soundEnabled) playNotificationChime();
+          if (row.type === 'new_order') {
+            triggerNewOrderAlert(row.order_id || row.id, row.title || 'NEW ORDER', row.message || '');
+          } else {
+            showToast(`${row.title}: ${row.message}`, row.type === 'out_of_stock' ? 'error' : 'info');
+            if (soundEnabled) playNotificationChime();
+          }
         }
       )
       .subscribe();
@@ -162,7 +331,7 @@ export default function AdminLayout() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile, role, soundEnabled, showToast]);
+  }, [profile, role, soundEnabled, showToast, loadNewOrderCount]);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
@@ -186,9 +355,36 @@ export default function AdminLayout() {
   }, [location.pathname]);
 
   const handleSignOut = async () => {
+    setNotifications([]);
+    setNewOrderCount(0);
+    setMoreOpen(false);
+    setNotifOpen(false);
     await signOut();
     navigate('/admin/login', { replace: true });
   };
+
+  const primaryBottomItems = useMemo(() => {
+    const candidates = [
+      { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, perm: 'dashboard', end: true },
+      { to: '/admin/orders', label: 'Orders', icon: ClipboardList, perm: 'orders', badge: newOrderCount },
+      { to: '/admin/menu', label: 'Menu', icon: UtensilsCrossed, perm: 'menu' },
+      { to: '/admin/pos', label: 'POS', icon: Calculator, perm: 'pos' },
+    ].filter((i) => hasPermission(i.perm));
+    if (candidates.length === 0 && hasPermission('kitchen')) {
+      candidates.push({ to: '/admin/kitchen', label: 'Kitchen', icon: ChefHat, perm: 'kitchen' });
+    }
+    return candidates;
+  }, [hasPermission, newOrderCount]);
+
+  const allPermittedItems = useMemo(() => {
+    const list = [];
+    for (const g of NAV_GROUPS) {
+      for (const item of g.items) {
+        if (hasPermission(item.perm)) list.push(item);
+      }
+    }
+    return list;
+  }, [hasPermission]);
 
   return (
     <div className="admin-app" data-theme={darkMode ? 'dark' : 'light'}>
@@ -247,6 +443,16 @@ export default function AdminLayout() {
             <strong>{profile?.full_name}</strong>
             <span>{profile?.email}</span>
           </div>
+          {!isStandalone && (
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="adm-nav-link adm-install-btn"
+            >
+              <Smartphone size={16} />
+              <span>Install Admin App</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleSignOut}
@@ -275,6 +481,28 @@ export default function AdminLayout() {
 
           <div className="adm-topbar-right">
             <span className="adm-role-chip">{profile?.role_display_name || role}</span>
+
+            {!isStandalone && (
+              <button
+                type="button"
+                className="adm-icon-btn"
+                onClick={handleInstallClick}
+                title="Install Admin App on Phone"
+                aria-label="Install Admin App"
+              >
+                <Download size={16} />
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="adm-icon-btn"
+              onClick={() => armAudio({ test: true })}
+              title="Test loud order alarm"
+              aria-label="Test loud order alarm"
+            >
+              <BellRing size={16} />
+            </button>
 
             <button
               type="button"
@@ -346,9 +574,218 @@ export default function AdminLayout() {
         </header>
 
         <main className="adm-content">
+          {!isOnline && (
+            <div className="adm-status-banner offline" role="status">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <WifiOff size={16} />
+                You are offline — live order updates and database changes are paused until connection returns.
+              </span>
+            </div>
+          )}
+
+          {updateAvailable && (
+            <div className="adm-status-banner update" role="status">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <RefreshCw size={16} />
+                A new version of Chill-In Admin is ready!
+              </span>
+              <button type="button" className="adm-btn adm-btn-sm adm-btn-primary" onClick={applyUpdate}>
+                Update Now
+              </button>
+            </div>
+          )}
+
+          {soundEnabled && !audioReady && (
+            <div className="adm-alarm-banner">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <BellRing size={16} />
+                Tap to enable loud new-order alarm sound on this device
+              </span>
+              <button type="button" className="adm-btn adm-btn-sm adm-btn-primary" onClick={() => armAudio({ test: true })}>
+                Enable &amp; Test Alarm
+              </button>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>
+
+      {/* Mobile-First Bottom Navigation (Dashboard / Orders / Menu / POS / More) */}
+      <nav className="adm-bottom-nav" aria-label="Mobile navigation">
+        {primaryBottomItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) => `adm-bottom-item ${isActive ? 'active' : ''}`}
+            >
+              <Icon size={20} />
+              <span>{item.label}</span>
+              {item.badge > 0 && (
+                <span className="adm-bottom-badge">{item.badge > 9 ? '9+' : item.badge}</span>
+              )}
+            </NavLink>
+          );
+        })}
+        <button
+          type="button"
+          className={`adm-bottom-item ${moreOpen ? 'active' : ''}`}
+          onClick={() => setMoreOpen(true)}
+          aria-label="More admin modules"
+        >
+          <MoreHorizontal size={20} />
+          <span>More</span>
+        </button>
+      </nav>
+
+      {/* Mobile "More" Bottom Sheet */}
+      {moreOpen && (
+        <div className="adm-more-backdrop" onClick={() => setMoreOpen(false)}>
+          <div className="adm-more-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-more-handle" />
+            <div className="adm-more-header">
+              <div>
+                <strong style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.05rem' }}>All Modules</strong>
+                <div style={{ fontSize: '0.75rem', color: 'var(--adm-muted)' }}>
+                  {profile?.full_name} • {profile?.role_display_name || role}
+                </div>
+              </div>
+              <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="adm-more-body">
+              <div className="adm-more-grid">
+                {allPermittedItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      onClick={() => setMoreOpen(false)}
+                      className={({ isActive }) => `adm-more-tile ${isActive ? 'active' : ''}`}
+                    >
+                      <Icon size={21} />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  );
+                })}
+              </div>
+
+              <div className="adm-more-actions">
+                {!isStandalone && (
+                  <button
+                    type="button"
+                    className="adm-more-action-btn"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      handleInstallClick();
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                      <Smartphone size={18} color="var(--adm-primary)" />
+                      Install Chill-In Admin App
+                    </span>
+                    <Download size={16} />
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="adm-more-action-btn"
+                  onClick={() => armAudio({ test: true })}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    <BellRing size={18} color="var(--adm-primary)" />
+                    Test Loud Order Alarm
+                  </span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--adm-muted)' }}>
+                    {soundEnabled ? 'Armed' : 'Muted'}
+                  </span>
+                </button>
+
+                {isPushSupported() && (
+                  <button
+                    type="button"
+                    className="adm-more-action-btn"
+                    disabled={pushBusy}
+                    onClick={handleTogglePush}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                      <Bell size={18} color="var(--adm-primary)" />
+                      Background Push Alerts
+                    </span>
+                    <span style={{ fontSize: '0.75rem', color: isPushConfigured ? 'var(--adm-success)' : 'var(--adm-warn)' }}>
+                      {!isPushConfigured ? 'Setup Needed' : pushSubscribed ? 'On' : 'Off'}
+                    </span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="adm-more-action-btn"
+                  onClick={toggleTheme}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+                    {darkMode ? 'Light Mode' : 'Dark Mode'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="adm-more-action-btn danger"
+                  onClick={handleSignOut}
+                >
+                  <LogOut size={17} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {installModalOpen && (
+        <div className="adm-modal-backdrop" onClick={() => setInstallModalOpen(false)}>
+          <div className="adm-modal" style={{ maxWidth: 440 }} onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-header">
+              <h3 className="adm-card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Smartphone size={18} color="var(--adm-primary)" />
+                Install Chill-In Admin App
+              </h3>
+              <button type="button" onClick={() => setInstallModalOpen(false)} aria-label="Close"><X size={20} /></button>
+            </div>
+            <div className="adm-modal-body" style={{ fontSize: '0.88rem', lineHeight: 1.55 }}>
+              {isIos ? (
+                <ol style={{ paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <li>Open <strong>/admin</strong> in <strong>Safari</strong> on your iPhone.</li>
+                  <li>Tap the <strong>Share</strong> icon at the bottom of Safari.</li>
+                  <li>Select <strong>Add to Home Screen</strong>.</li>
+                  <li>Tap <strong>Add</strong> — Chill-In Admin opens like a full-screen phone app.</li>
+                </ol>
+              ) : (
+                <ol style={{ paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <li>Open <strong>/admin</strong> in <strong>Chrome</strong> on your Android phone.</li>
+                  <li>Tap the <strong>⋮ (three dots)</strong> menu in the top-right corner.</li>
+                  <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+                  <li>Confirm <strong>Install</strong> — it adds the Chill-In Admin icon directly to your phone!</li>
+                </ol>
+              )}
+              <p style={{ fontSize: '0.8rem', color: 'var(--adm-muted)' }}>
+                This installs only the private Admin Dashboard directly to <strong>/admin</strong> without affecting the customer menu.
+              </p>
+            </div>
+            <div className="adm-modal-footer">
+              <button type="button" className="adm-btn adm-btn-primary" onClick={() => setInstallModalOpen(false)}>Got it</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

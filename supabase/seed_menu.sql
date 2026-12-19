@@ -3015,9 +3015,256 @@ ON CONFLICT (menu_item_id, label) DO UPDATE SET
   image_url = EXCLUDED.image_url,
   display_order = EXCLUDED.display_order;
 
+-- Category: Cookies (8 items)
+INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
+VALUES ('cookies', 'Cookies', 'Ice Cream & Waffles', 'cookies', 'American Chocochip Cookies • 100% Veg', '100% Veg • Fresh Baked', '/images/items/cookie-choc-stuffed.jpg', 500, '10 to 15 mins', NULL, 10)
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  group_name = EXCLUDED.group_name,
+  front_section_id = EXCLUDED.front_section_id,
+  subtitle = EXCLUDED.subtitle,
+  badge = EXCLUDED.badge,
+  image_url = EXCLUDED.image_url,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  prep_time_label = EXCLUDED.prep_time_label,
+  waffle_bases = EXCLUDED.waffle_bases,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('cookie-mini-dip', 'cookies', 'Mini Chocochip Cookies with Chocolate Dip (6 Pcs)', NULL, 'Bite-sized warm American chocochip cookies (6 pcs) served with rich melted chocolate dip.', '/images/items/cookie-mini-dip.jpg', 8000, 500, FALSE, 10, NULL, NULL, TRUE, FALSE, FALSE, TRUE, 0)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-mini-dip', '6 Pcs', 8000, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('cookie-choc-stuffed', 'cookies', 'Chocolate Stuffed Cookies', NULL, 'Warm soft-baked American chocochip cookie bursting with gooey molten chocolate filling.', '/images/items/cookie-choc-stuffed.jpg', 3000, 500, FALSE, 10, NULL, NULL, TRUE, FALSE, FALSE, TRUE, 1)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-choc-stuffed', '1 Pc', 3000, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-choc-stuffed', '2 Pcs', 5000, NULL, NULL, NULL, 1)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('cookie-regular', 'cookies', 'Chocochip Cookies Regular', NULL, 'Freshly baked golden American-style cookie generously loaded with chocolate chips.', '/images/items/cookie-regular.jpg', 2500, 500, FALSE, 10, NULL, NULL, FALSE, FALSE, FALSE, FALSE, 2)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-regular', '1 Pc', 2500, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-regular', '2 Pcs', 4000, NULL, NULL, NULL, 1)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('cookie-with-icecream', 'cookies', 'Chocochip Cookie with Ice Cream (1 Pc)', NULL, 'Warm chocochip cookie topped with a creamy vanilla ice cream scoop and chocolate drizzle.', '/images/items/cookie-with-icecream.jpg', 6000, 500, FALSE, 10, NULL, NULL, TRUE, FALSE, FALSE, TRUE, 3)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-with-icecream', '1 Pc', 6000, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('cookie-sandwich-icecream', 'cookies', 'Chocochip Cookie Sandwich with Ice Cream', NULL, 'Two chunky American chocochip cookies sandwiching a thick scoop of chilled ice cream.', '/images/items/cookie-sandwich-icecream.jpg', 7000, 500, FALSE, 10, NULL, NULL, TRUE, FALSE, FALSE, TRUE, 4)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-sandwich-icecream', '1 Pc', 7000, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('cookie-bowl-dark', 'cookies', 'Mini Scoopable Cookie Bowl - Dark Chocolate', NULL, 'Warm, gooey scoopable dark chocolate cookie bowl. Limited bowls available per day!', '/images/items/cookie-bowl-dark.jpg', 8000, 500, FALSE, 10, NULL, NULL, TRUE, FALSE, FALSE, TRUE, 5)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-bowl-dark', 'Bowl', 8000, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('cookie-bowl-nutella', 'cookies', 'Mini Scoopable Cookie Bowl - Nutella', NULL, 'Warm, gooey scoopable cookie bowl topped generously with creamy Nutella. Limited bowls available per day!', '/images/items/cookie-bowl-nutella.jpg', 10000, 500, FALSE, 10, NULL, NULL, TRUE, FALSE, FALSE, TRUE, 6)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-bowl-nutella', 'Bowl', 10000, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
+INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
+VALUES ('cookie-bowl-peanut-butter', 'cookies', 'Mini Scoopable Cookie Bowl - Peanut Butter', NULL, 'Warm, gooey scoopable cookie bowl swirled with roasted peanut butter. Limited bowls available per day!', '/images/items/cookie-bowl-peanut-butter.jpg', 10000, 500, FALSE, 10, NULL, NULL, FALSE, FALSE, FALSE, FALSE, 7)
+ON CONFLICT (id) DO UPDATE SET
+  category_id = EXCLUDED.category_id,
+  name = EXCLUDED.name,
+  local_name = EXCLUDED.local_name,
+  description = EXCLUDED.description,
+  image_url = EXCLUDED.image_url,
+  selling_price_paise = EXCLUDED.selling_price_paise,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  no_parcel = EXCLUDED.no_parcel,
+  prep_time_mins = EXCLUDED.prep_time_mins,
+  scoop_slots = EXCLUDED.scoop_slots,
+  scoop_options = EXCLUDED.scoop_options,
+  is_popular = EXCLUDED.is_popular,
+  is_weekend_only = EXCLUDED.is_weekend_only,
+  is_seasonal = EXCLUDED.is_seasonal,
+  display_order = EXCLUDED.display_order;
+INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
+VALUES ('cookie-bowl-peanut-butter', 'Bowl', 10000, NULL, NULL, NULL, 0)
+ON CONFLICT (menu_item_id, label) DO UPDATE SET
+  price_paise = EXCLUDED.price_paise,
+  price_label = EXCLUDED.price_label,
+  parcel_charge_paise = EXCLUDED.parcel_charge_paise,
+  image_url = EXCLUDED.image_url,
+  display_order = EXCLUDED.display_order;
+
 -- Category: Shakes (22 items)
 INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('shakes', 'Shakes', 'Beverages', 'shakes', 'Milk Shakes & Extra-Creamy Thick Shakes • Add Vanilla Ice Cream (+₹30)', 'Chilled & Thick', '/images/shakes-sample.jpg', 1000, '15 to 20 mins', NULL, 10)
+VALUES ('shakes', 'Shakes', 'Beverages', 'shakes', 'Milk Shakes & Extra-Creamy Thick Shakes • Add Vanilla Ice Cream (+₹30)', 'Chilled & Thick', '/images/shakes-sample.jpg', 1000, '15 to 20 mins', NULL, 11)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   group_name = EXCLUDED.group_name,
@@ -3868,7 +4115,7 @@ ON CONFLICT (menu_item_id, COALESCE(variant_id, '00000000-0000-0000-0000-0000000
 
 -- Category: Badam Milk (1 items)
 INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('badam-milk', 'Badam Milk', 'Beverages', 'badam-milk', 'Fresh Homemade Almond Milk • Rich Kesar & Cardamom', 'Homemade', '/images/items/badam-milk.jpg', 1000, '5 to 10 mins', NULL, 11)
+VALUES ('badam-milk', 'Badam Milk', 'Beverages', 'badam-milk', 'Fresh Homemade Almond Milk • Rich Kesar & Cardamom', 'Homemade', '/images/items/badam-milk.jpg', 1000, '5 to 10 mins', NULL, 12)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   group_name = EXCLUDED.group_name,
@@ -3910,7 +4157,7 @@ ON CONFLICT (menu_item_id, label) DO UPDATE SET
 
 -- Category: Mocktails (9 items)
 INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('mocktails', 'Mocktails', 'Beverages', 'mocktails', 'Sparkling Coolers & Refreshers', 'Refreshing Fizz', '/images/cat-mocktails.jpg', 1000, '15 to 20 mins', NULL, 12)
+VALUES ('mocktails', 'Mocktails', 'Beverages', 'mocktails', 'Sparkling Coolers & Refreshers', 'Refreshing Fizz', '/images/cat-mocktails.jpg', 1000, '15 to 20 mins', NULL, 13)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   group_name = EXCLUDED.group_name,
@@ -4168,7 +4415,7 @@ ON CONFLICT (menu_item_id, label) DO UPDATE SET
 
 -- Category: French Fries & Snacks (13 items)
 INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('fries-snacks', 'French Fries & Snacks', 'Savory Café', 'fries-snacks', 'Crispy Bites & Hot Golden French Fries', 'Hot & Crispy', '/images/cat-fries-snacks.jpg', 500, '15 to 20 mins', NULL, 13)
+VALUES ('fries-snacks', 'French Fries & Snacks', 'Savory Café', 'fries-snacks', 'Crispy Bites & Hot Golden French Fries', 'Hot & Crispy', '/images/cat-fries-snacks.jpg', 500, '15 to 20 mins', NULL, 14)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   group_name = EXCLUDED.group_name,
@@ -4371,7 +4618,7 @@ ON CONFLICT (menu_item_id, label) DO UPDATE SET
   display_order = EXCLUDED.display_order;
 
 INSERT INTO public.menu_items (id, category_id, name, local_name, description, image_url, selling_price_paise, parcel_charge_paise, no_parcel, prep_time_mins, scoop_slots, scoop_options, is_popular, is_weekend_only, is_seasonal, is_featured, display_order)
-VALUES ('snack-crunchy-paneer', 'fries-snacks', 'Crunchy Paneer (Sat & Sun)', NULL, 'Weekend special crispy fried paneer strips with house spice.', '/images/items/crunchy-paneer.jpg', 12000, 500, FALSE, 15, NULL, NULL, TRUE, TRUE, FALSE, TRUE, 7)
+VALUES ('snack-crunchy-paneer', 'fries-snacks', 'Crunchy Paneer (Sat & Sun)', NULL, 'Weekend special crispy fried paneer strips with house spice.', '/images/items/crunchy-paneer.jpg', 13000, 500, FALSE, 15, NULL, NULL, TRUE, TRUE, FALSE, TRUE, 7)
 ON CONFLICT (id) DO UPDATE SET
   category_id = EXCLUDED.category_id,
   name = EXCLUDED.name,
@@ -4389,7 +4636,7 @@ ON CONFLICT (id) DO UPDATE SET
   is_seasonal = EXCLUDED.is_seasonal,
   display_order = EXCLUDED.display_order;
 INSERT INTO public.menu_variants (menu_item_id, label, price_paise, price_label, parcel_charge_paise, image_url, display_order)
-VALUES ('snack-crunchy-paneer', 'Regular', 12000, NULL, NULL, NULL, 0)
+VALUES ('snack-crunchy-paneer', 'Regular', 13000, NULL, NULL, NULL, 0)
 ON CONFLICT (menu_item_id, label) DO UPDATE SET
   price_paise = EXCLUDED.price_paise,
   price_label = EXCLUDED.price_label,
@@ -4581,7 +4828,7 @@ ON CONFLICT (menu_item_id, COALESCE(variant_id, '00000000-0000-0000-0000-0000000
 
 -- Category: Pizza & Burger (17 items)
 INSERT INTO public.categories (id, title, group_name, front_section_id, subtitle, badge, image_url, parcel_charge_paise, prep_time_label, waffle_bases, display_order)
-VALUES ('pizza-burger', 'Pizza & Burger', 'Savory Café', 'pizza-burger', '2 Slices or Full Pizza (4 Pcs) • Any number of slices can be ordered beyond 2 slices', '15–25 Mins Fresh', '/images/cat-pizza-burger.jpg', 1000, '15 to 25 mins', NULL, 14)
+VALUES ('pizza-burger', 'Pizza & Burger', 'Savory Café', 'pizza-burger', '2 Slices or Full Pizza (4 Pcs) • Any number of slices can be ordered beyond 2 slices', '15–25 Mins Fresh', '/images/cat-pizza-burger.jpg', 1000, '15 to 25 mins', NULL, 15)
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,
   group_name = EXCLUDED.group_name,
@@ -5395,4 +5642,4 @@ ON CONFLICT (menu_item_id, COALESCE(variant_id, '00000000-0000-0000-0000-0000000
 
 COMMIT;
 
--- Summary: 15 categories, 141 menu items, 266 variants, 99 add-ons.
+-- Summary: 16 categories, 149 menu items, 276 variants, 99 add-ons.

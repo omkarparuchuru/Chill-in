@@ -503,7 +503,7 @@
 
 .adm-pos-order-types {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 10px;
 }
@@ -1261,6 +1261,194 @@
 .rms-toast.error { background: #991B1B; }
 .rms-toast.warning { background: #92400E; }
 
+.adm-alarm-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--adm-radius-sm);
+  background: var(--adm-warn-soft);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #92400E;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.admin-app[data-theme="dark"] .adm-alarm-banner {
+  color: #FCD34D;
+}
+
+.adm-install-btn {
+  width: 100%;
+  background: rgba(230, 57, 101, 0.18);
+  color: #FDEAF0;
+  border: 1px solid rgba(230, 57, 101, 0.42);
+  justify-content: center;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.adm-install-btn:hover {
+  background: rgba(230, 57, 101, 0.34);
+  color: #fff;
+}
+
+.adm-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--adm-radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.adm-status-banner.offline {
+  background: var(--adm-danger-soft);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: var(--adm-danger);
+}
+
+.adm-status-banner.update {
+  background: var(--adm-info-soft);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  color: var(--adm-info);
+}
+
+/* Mobile Bottom Navigation & More Sheet (hidden on desktop) */
+.adm-bottom-nav {
+  display: none;
+}
+
+.adm-more-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 10, 9, 0.56);
+  backdrop-filter: blur(3px);
+  z-index: 95;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.adm-more-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 82dvh;
+  background: var(--adm-surface);
+  color: var(--adm-text);
+  border-radius: 22px 22px 0 0;
+  border-top: 1px solid var(--adm-border);
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: admSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes admSheetUp {
+  from { transform: translateY(100%); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.adm-more-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--adm-border);
+  margin: 10px auto 4px;
+  flex-shrink: 0;
+}
+
+.adm-more-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 12px;
+  border-bottom: 1px solid var(--adm-border);
+  flex-shrink: 0;
+}
+
+.adm-more-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.adm-more-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.adm-more-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface-2);
+  color: var(--adm-text);
+  text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+  min-height: 76px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.adm-more-tile.active {
+  background: var(--adm-primary-soft);
+  border-color: var(--adm-primary);
+  color: var(--adm-primary);
+}
+
+.adm-more-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--adm-border);
+  padding-top: 14px;
+}
+
+.adm-more-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface-2);
+  color: var(--adm-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adm-more-action-btn.danger {
+  background: var(--adm-danger-soft);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: var(--adm-danger);
+  justify-content: center;
+}
+
 /* Notifications popover */
 .adm-notif-popover {
   position: absolute;
@@ -1337,6 +1525,77 @@
   }
   .adm-content {
     padding: 14px;
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .adm-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    display: flex;
+    align-items: stretch;
+    background: var(--adm-surface);
+    border-top: 1px solid var(--adm-border);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.1);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .adm-bottom-item {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 4px 2px;
+    border-radius: 12px;
+    color: var(--adm-muted);
+    text-decoration: none;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+  }
+  .adm-bottom-item.active {
+    color: var(--adm-primary);
+    background: var(--adm-primary-soft);
+  }
+  .adm-bottom-badge {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 19px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--adm-primary);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--adm-surface);
+  }
+  .adm-btn {
+    min-height: 40px;
+  }
+  .adm-btn-sm {
+    min-height: 34px;
+  }
+  .adm-input,
+  .adm-select,
+  .adm-textarea {
+    min-height: 42px;
+    font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+  }
+  .rms-toast-stack {
+    bottom: calc(78px + env(safe-area-inset-bottom));
   }
   .adm-card {
     padding: 14px;
@@ -1419,7 +1678,7 @@
   .rms-toast-stack {
     left: 12px;
     right: 12px;
-    bottom: 12px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
     max-width: none;
   }
 }

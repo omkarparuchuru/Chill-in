@@ -7,9 +7,10 @@ import {
   Printer,
   CheckCircle2,
   X,
+  MessageCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { formatINR, formatISTDateTime, formatOrderType, randomIdempotencyKey } from '../../lib/format';
+import { formatINR, formatISTDateTime, formatOrderType, randomIdempotencyKey, buildPosOrderWhatsAppUrl } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 
 export default function PosPage() {
@@ -28,7 +29,7 @@ export default function PosPage() {
 
   // Cart & order metadata
   const [cart, setCart] = useState([]);
-  const [orderType, setOrderType] = useState('counter'); // counter | dine_in | takeaway
+  const [orderType, setOrderType] = useState('dine_in'); // dine_in | takeaway
   const [tableNumber, setTableNumber] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -41,6 +42,15 @@ export default function PosPage() {
   const [idempotencyKey, setIdempotencyKey] = useState(() => randomIdempotencyKey('pos'));
   const [submitting, setSubmitting] = useState(false);
   const [lastBill, setLastBill] = useState(null);
+  const [autoWhatsApp, setAutoWhatsApp] = useState(() => localStorage.getItem('chillin-pos-auto-wa') === 'on');
+
+  const toggleAutoWhatsApp = () => {
+    setAutoWhatsApp((prev) => {
+      const next = !prev;
+      localStorage.setItem('chillin-pos-auto-wa', next ? 'on' : 'off');
+      return next;
+    });
+  };
 
   const loadCatalogue = useCallback(async () => {
     if (!supabase) return;
@@ -168,6 +178,10 @@ export default function PosPage() {
   const totalPaise = Math.max(0, subtotalPaise - discountPaise) + parcelPaise + taxPaise;
 
   const handleCreateOrder = async () => {
+    if (!navigator.onLine) {
+      showToast('You are offline. Reconnect to the internet before creating a bill.', 'error');
+      return;
+    }
     if (!cart.length) {
       showToast('Add items to the bill first.', 'warning');
       return;
@@ -207,7 +221,17 @@ export default function PosPage() {
       });
       if (error) throw error;
 
-      setLastBill({ ...data, items: [...cart], orderType, tableNumber, createdAt: new Date().toISOString() });
+      const billData = {
+        ...data,
+        items: [...cart],
+        orderType,
+        tableNumber,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        payMode,
+        createdAt: new Date().toISOString(),
+      };
+      setLastBill(billData);
       setCart([]);
       setDiscountRupees('');
       setNotes('');
@@ -218,6 +242,13 @@ export default function PosPage() {
       setSplitCard('');
       setIdempotencyKey(randomIdempotencyKey('pos'));
       showToast(`Bill ${data.order_number} created!`, 'success');
+
+      if (autoWhatsApp && billData.customerPhone) {
+        const waUrl = buildPosOrderWhatsAppUrl(billData, window.location.origin);
+        if (waUrl) {
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+      }
     } catch (err) {
       showToast(err?.message || 'Could not create POS order.', 'error');
     } finally {
@@ -291,7 +322,7 @@ export default function PosPage() {
         </div>
 
         <div className="adm-pos-order-types">
-          {['counter', 'dine_in', 'takeaway'].map((t) => (
+          {['dine_in', 'takeaway'].map((t) => (
             <button
               key={t}
               type="button"
@@ -342,7 +373,14 @@ export default function PosPage() {
 
         <div className="adm-pos-meta-grid">
           <input className="adm-input" placeholder="Customer name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+          <input className="adm-input" placeholder="WhatsApp / Phone" type="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+        </div>
+        <div className="adm-pos-meta-grid">
           <input className="adm-input" placeholder="Discount (₹)" type="number" min="0" value={discountRupees} onChange={(e) => setDiscountRupees(e.target.value)} />
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: 'var(--adm-text-2)', cursor: 'pointer', paddingLeft: 4 }}>
+            <input type="checkbox" checked={autoWhatsApp} onChange={toggleAutoWhatsApp} />
+            Auto-open WhatsApp
+          </label>
         </div>
         <input className="adm-input" style={{ width: '100%', marginBottom: 8 }} placeholder="Order notes / instructions" value={notes} onChange={(e) => setNotes(e.target.value)} />
 
@@ -392,13 +430,28 @@ export default function PosPage() {
         </button>
 
         {lastBill && (
-          <div style={{ marginTop: 12, padding: 10, borderRadius: 10, background: 'var(--adm-success-soft)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: '0.82rem' }}>
-              <strong>{lastBill.order_number}</strong> • {formatINR(lastBill.total_paise)}
+          <div style={{ marginTop: 12, padding: 10, borderRadius: 10, background: 'var(--adm-success-soft)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ fontSize: '0.82rem' }}>
+                <strong>{lastBill.order_number}</strong> • {formatINR(lastBill.total_paise)}
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {buildPosOrderWhatsAppUrl(lastBill, window.location.origin) && (
+                  <a
+                    href={buildPosOrderWhatsAppUrl(lastBill, window.location.origin)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="adm-btn adm-btn-sm adm-btn-success"
+                    style={{ textDecoration: 'none', background: '#25D366', borderColor: '#25D366' }}
+                  >
+                    <MessageCircle size={13} /> WhatsApp
+                  </a>
+                )}
+                <button type="button" className="adm-btn adm-btn-sm" onClick={() => window.print()}>
+                  <Printer size={13} /> Print
+                </button>
+              </div>
             </div>
-            <button type="button" className="adm-btn adm-btn-sm" onClick={() => window.print()}>
-              <Printer size={13} /> Print
-            </button>
           </div>
         )}
       </aside>
