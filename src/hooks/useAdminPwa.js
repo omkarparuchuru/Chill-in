@@ -1,18 +1,16 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 
-const ADMIN_PWA_TAGS = [
-  { tag: 'link', attrs: { rel: 'manifest', href: '/admin-manifest.webmanifest' } },
-  { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/images/admin-icon-192.png' } },
-  { tag: 'meta', attrs: { name: 'theme-color', content: '#1F1715' } },
-  { tag: 'meta', attrs: { name: 'mobile-web-app-capable', content: 'yes' } },
-  { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' } },
-  { tag: 'meta', attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' } },
-  { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: 'Chill-In' } },
+const ADMIN_META_UPDATES = [
+  { selector: 'link[rel="manifest"]', attr: 'href', value: '/admin-manifest.webmanifest' },
+  { selector: 'link[rel="apple-touch-icon"]', attr: 'href', value: '/images/admin-apple-touch-icon.png' },
+  { selector: 'meta[name="theme-color"]', attr: 'content', value: '#1F1715' },
+  { selector: 'meta[name="apple-mobile-web-app-status-bar-style"]', attr: 'content', value: 'black-translucent' },
+  { selector: 'meta[name="apple-mobile-web-app-title"]', attr: 'content', value: 'Chill-In Admin' },
 ];
 
 /**
- * Enables installable PWA behavior ONLY on /admin* routes.
- * The public customer site (/) never loads the admin manifest or service worker.
+ * Cleanly swaps <head> manifest & icons to the Chill-In Admin PWA ONLY on /admin* routes
+ * (avoiding duplicate <link rel="manifest"> tags!) and registers /admin/sw.js (scope: /admin/).
  */
 export function useAdminPwa() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -35,14 +33,21 @@ export function useAdminPwa() {
     !window.MSStream;
 
   useEffect(() => {
-    const added = [];
-    for (const def of ADMIN_PWA_TAGS) {
-      const el = document.createElement(def.tag);
-      el.setAttribute('data-admin-pwa', 'true');
-      Object.entries(def.attrs).forEach(([k, v]) => el.setAttribute(k, v));
-      document.head.appendChild(el);
-      added.push(el);
-    }
+    const snapshots = ADMIN_META_UPDATES.map((spec) => {
+      const el = document.head.querySelector(spec.selector);
+      if (el) {
+        const prev = el.getAttribute(spec.attr);
+        el.setAttribute(spec.attr, spec.value);
+        return { el, attr: spec.attr, prev, created: false };
+      }
+      const tag = spec.selector.startsWith('link') ? 'link' : 'meta';
+      const createdEl = document.createElement(tag);
+      const match = spec.selector.match(/\[(rel|name)="([^"]+)"\]/);
+      if (match) createdEl.setAttribute(match[1], match[2]);
+      createdEl.setAttribute(spec.attr, spec.value);
+      document.head.appendChild(createdEl);
+      return { el: createdEl, attr: spec.attr, prev: null, created: true };
+    });
 
     const prevTitle = document.title;
     document.title = 'Chill-In Admin';
@@ -51,7 +56,9 @@ export function useAdminPwa() {
     const canRegisterSw =
       typeof navigator !== 'undefined' &&
       'serviceWorker' in navigator &&
-      (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+      (window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1');
 
     if (canRegisterSw) {
       const onControllerChange = () => {
@@ -79,7 +86,6 @@ export function useAdminPwa() {
               }
             });
           });
-          // Periodically check for updates while admin stays open
           reg.update().catch(() => {});
         })
         .catch((err) => {
@@ -110,7 +116,10 @@ export function useAdminPwa() {
 
     return () => {
       document.title = prevTitle;
-      added.forEach((el) => el.remove());
+      for (const s of snapshots) {
+        if (s.created) s.el.remove();
+        else if (s.prev !== null) s.el.setAttribute(s.attr, s.prev);
+      }
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('appinstalled', onAppInstalled);
       mq?.removeEventListener?.('change', onDisplayChange);

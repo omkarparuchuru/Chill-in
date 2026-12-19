@@ -11,8 +11,10 @@ import {
   Bell,
   BellRing,
   Volume2,
+  WifiOff,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import {
   formatINR,
   formatISTDateTime,
@@ -37,6 +39,7 @@ export default function OrderTracking() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const isOnline = useOnlineStatus();
   const [notifPerm, setNotifPerm] = useState(() =>
     typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
   );
@@ -131,6 +134,12 @@ export default function OrderTracking() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-cream)', padding: '24px 16px 60px' }}>
       <div style={{ maxWidth: 620, margin: '0 auto' }}>
+        {!isOnline && (
+          <div className="cust-status-bar offline" style={{ borderRadius: 12, marginBottom: 14 }} role="status">
+            <WifiOff size={15} />
+            <span>You are offline — showing last loaded order status. Reconnect to refresh.</span>
+          </div>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
           <Link
             to="/"

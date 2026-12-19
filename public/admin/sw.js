@@ -6,7 +6,7 @@
    - Handles app updates (SKIP_WAITING) and standards-compliant Web Push.
    ============================================================================ */
 
-const CACHE_NAME = 'chillin-admin-static-v2';
+const CACHE_NAME = 'chillin-admin-static-v3';
 
 const PRECACHE_URLS = [
   '/admin-manifest.webmanifest',
@@ -14,6 +14,7 @@ const PRECACHE_URLS = [
   '/images/admin-icon-512.png',
   '/images/admin-icon-maskable-192.png',
   '/images/admin-icon-maskable-512.png',
+  '/images/admin-apple-touch-icon.png',
   '/images/logo.jpg',
 ];
 

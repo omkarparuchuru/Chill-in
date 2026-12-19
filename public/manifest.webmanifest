@@ -1,0 +1,39 @@
+{
+  "id": "/?app=chillin-customer",
+  "name": "Chill-In",
+  "short_name": "Chill-In",
+  "description": "Order fresh ice cream rolls, stick waffles, cookies, shakes, pizzas & more from Chill-In Tenali.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#E63965",
+  "background_color": "#FFFBF6",
+  "categories": ["food", "shopping"],
+  "icons": [
+    {
+      "src": "/images/customer-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/customer-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/customer-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/images/customer-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

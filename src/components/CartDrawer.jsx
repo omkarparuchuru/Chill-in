@@ -13,6 +13,7 @@ import {
 import { BRAND_INFO } from '../data/menuData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { formatINR, randomIdempotencyKey } from '../lib/format';
+import { addGuestOrder } from '../lib/guestOrders';
 import { useToast } from '../context/ToastContext';
 
 export default function CartDrawer({
@@ -86,6 +87,10 @@ export default function CartDrawer({
 
   const handlePlaceOrder = async () => {
     setOrderError('');
+    if (!navigator.onLine) {
+      setOrderError('You are offline. Reconnect to the internet before placing your order so live prices and availability can be verified.');
+      return;
+    }
     if (!isSupabaseConfigured || !supabase) {
       setOrderError('Online order submission is not connected yet. You can still order via WhatsApp below.');
       return;
@@ -136,19 +141,14 @@ export default function CartDrawer({
       });
 
       if (error) throw error;
-      try {
-        localStorage.setItem(
-          'chillin_last_order',
-          JSON.stringify({
-            order_number: data.order_number,
-            order_token: data.order_token,
-            placed_at: Date.now(),
-          })
-        );
-        window.dispatchEvent(new Event('chillin-order-placed'));
-      } catch {
-        // Ignore storage quota / private mode errors
-      }
+      addGuestOrder({
+        order_number: data.order_number,
+        order_token: data.order_token,
+        total_paise: data.total_paise,
+        order_type: orderMode === 'parcel' ? 'takeaway' : 'dine_in',
+        table_number: qrTable?.table_number || null,
+        placed_at: Date.now(),
+      });
       setConfirmation(data);
       onClearCart();
       setInstructions('');

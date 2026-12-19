@@ -22,13 +22,18 @@ import {
   Tag,
   AlertTriangle,
   Star,
+  WifiOff,
+  RefreshCw,
 } from 'lucide-react';
 import { BRAND_INFO } from './data/menuData';
 import { usePublicMenu } from './hooks/usePublicMenu';
+import { useCustomerPwa } from './hooks/useCustomerPwa';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import MenuCard from './components/MenuCard';
 import CartDrawer from './components/CartDrawer';
 import FeedbackModal from './components/FeedbackModal';
+import CustomerBottomNav from './components/CustomerBottomNav';
 
 export default function App() {
   const {
@@ -37,6 +42,15 @@ export default function App() {
     storeSettings,
     activeOffers,
   } = usePublicMenu();
+  const isOnline = useOnlineStatus();
+  const {
+    canPromptInstall,
+    isStandalone,
+    isIos,
+    updateAvailable,
+    promptInstall,
+    applyUpdate,
+  } = useCustomerPwa();
   const [activeSectionId, setActiveSectionId] = useState('front');
   const [activeRollSubCat, setActiveRollSubCat] = useState('all');
   const [pizzaSubFilter, setPizzaSubFilter] = useState('all');
@@ -284,6 +298,23 @@ export default function App() {
           </>
         )}
       </div>
+
+      {/* Offline / App Update Status Banners (strictly informational, zero admin links) */}
+      {!isOnline && (
+        <div className="cust-status-bar offline" role="status">
+          <WifiOff size={15} />
+          <span>You are offline — showing saved menu. Reconnect to place orders with live prices.</span>
+        </div>
+      )}
+      {updateAvailable && (
+        <div className="cust-status-bar update" role="status">
+          <RefreshCw size={15} />
+          <span>A newer version of Chill-In is available!</span>
+          <button type="button" className="cust-status-btn" onClick={applyUpdate}>
+            Update Now
+          </button>
+        </div>
+      )}
 
       {/* Subtle Active DB Offers Bar (only shown when configured in admin) */}
       {activeOffers.length > 0 && (
@@ -913,6 +944,25 @@ export default function App() {
             <span>
               Minimum Prep Time: {BRAND_INFO.prepTimeStandard} (Pizza &amp; Burger: {BRAND_INFO.prepTimePizzaBurger})
             </span>
+            {!isStandalone && canPromptInstall && (
+              <button
+                type="button"
+                onClick={promptInstall}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  padding: '6px 12px',
+                  borderRadius: 999,
+                  background: '#E63965',
+                  color: '#FFFFFF',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                }}
+              >
+                <span>Install Chill-In App</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setIsFeedbackOpen(true)}
@@ -959,28 +1009,44 @@ export default function App() {
       {lastOrder?.order_token && (
         <Link
           to={`/order/${lastOrder.order_token}`}
-          style={{
-            position: 'fixed',
-            bottom: 18,
-            right: 18,
-            zIndex: 45,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '10px 16px',
-            borderRadius: 999,
-            background: '#241917',
-            color: '#FFFFFF',
-            fontWeight: 700,
-            fontSize: '0.84rem',
-            textDecoration: 'none',
-            boxShadow: '0 10px 26px rgba(36, 25, 23, 0.28)',
-          }}
+          className="cust-track-float"
         >
           <Clock size={15} color="#FCE29C" />
           <span>Track {lastOrder.order_number}</span>
         </Link>
       )}
+
+      <CustomerBottomNav
+        activeTab={activeSectionId === 'front' ? 'home' : 'menu'}
+        cartCount={totalBagCount}
+        storeSettings={storeSettings}
+        isStoreClosed={storeSettings?.is_store_open === false || Boolean(storeSettings?.orders_paused)}
+        onGoHome={() => {
+          setActiveSectionId('front');
+          setActiveRollSubCat('all');
+          setPizzaSubFilter('all');
+          setSearchQuery('');
+          setFilterPopular(false);
+          setFilterWeekend(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onGoMenu={() => {
+          setActiveSectionId('all');
+          setSearchQuery('');
+          setFilterPopular(false);
+          setFilterWeekend(false);
+          window.requestAnimationFrame(() => {
+            const el = document.querySelector('.menu-sections') || document.getElementById('front-menu-hub');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          });
+        }}
+        onOpenCart={() => setIsCartOpen(true)}
+        onOpenFeedback={() => setIsFeedbackOpen(true)}
+        canPromptInstall={canPromptInstall}
+        isStandalone={isStandalone}
+        isIos={isIos}
+        onPromptInstall={promptInstall}
+      />
     </div>
   );
 }

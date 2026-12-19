@@ -1,7 +1,7 @@
 {
-  "id": "/admin/",
+  "id": "/admin/?app=chillin-admin",
   "name": "Chill-In Admin",
-  "short_name": "Chill-In",
+  "short_name": "Chill-In Admin",
   "description": "Private staff dashboard, POS billing, live orders, menu & kitchen display for Chill-In Tenali.",
   "start_url": "/admin/",
   "scope": "/admin/",
