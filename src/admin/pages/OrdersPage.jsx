@@ -178,7 +178,7 @@ export default function OrdersPage() {
   return (
     <div>
       <div className="adm-toolbar">
-        <div className="adm-toolbar-group" style={{ overflowX: 'auto' }}>
+        <div className="adm-tabs-scroll">
           {STATUS_TABS.map((t) => (
             <button
               key={t}
@@ -191,11 +191,10 @@ export default function OrdersPage() {
           ))}
         </div>
         <div className="adm-toolbar-group">
-          <div style={{ position: 'relative' }}>
+          <div className="adm-search-wrap">
             <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--adm-muted)' }} />
             <input
-              className="adm-input"
-              style={{ paddingLeft: 30, width: 190 }}
+              className="adm-input adm-search-input"
               placeholder="Order #, table, name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -387,29 +386,31 @@ export default function OrdersPage() {
                   <strong>Note:</strong> {selectedOrder.special_instructions}
                 </div>
               )}
-              <table className="adm-table">
-                <thead>
-                  <tr><th>Item</th><th>Qty</th><th>Unit</th><th style={{ textAlign: 'right' }}>Total</th></tr>
-                </thead>
-                <tbody>
-                  {(itemsByOrder[selectedOrder.id] || []).map((it) => (
-                    <tr key={it.id}>
-                      <td>
-                        <strong>{it.item_name_snapshot}</strong>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--adm-muted)' }}>
-                          {it.variant_label_snapshot}
-                          {it.waffle_base ? ` • ${it.waffle_base}` : ''}
-                          {it.selected_scoops?.length ? ` • ${it.selected_scoops.join(' + ')}` : ''}
-                          {it.addons_snapshot?.length ? ` • +${it.addons_snapshot.map((a) => a.name).join(', ')}` : ''}
-                        </div>
-                      </td>
-                      <td>{it.quantity}</td>
-                      <td>{formatINR(it.unit_price_paise)}</td>
-                      <td style={{ textAlign: 'right' }}>{formatINR(it.line_total_paise)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead>
+                    <tr><th>Item</th><th>Qty</th><th>Unit</th><th style={{ textAlign: 'right' }}>Total</th></tr>
+                  </thead>
+                  <tbody>
+                    {(itemsByOrder[selectedOrder.id] || []).map((it) => (
+                      <tr key={it.id}>
+                        <td>
+                          <strong>{it.item_name_snapshot}</strong>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--adm-muted)' }}>
+                            {it.variant_label_snapshot}
+                            {it.waffle_base ? ` • ${it.waffle_base}` : ''}
+                            {it.selected_scoops?.length ? ` • ${it.selected_scoops.join(' + ')}` : ''}
+                            {it.addons_snapshot?.length ? ` • +${it.addons_snapshot.map((a) => a.name).join(', ')}` : ''}
+                          </div>
+                        </td>
+                        <td>{it.quantity}</td>
+                        <td>{formatINR(it.unit_price_paise)}</td>
+                        <td style={{ textAlign: 'right' }}>{formatINR(it.line_total_paise)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--adm-border)', paddingTop: 10, fontSize: '0.9rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>{formatINR(selectedOrder.subtotal_paise)}</span></div>
                 {selectedOrder.parcel_paise > 0 && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Parcel</span><span>{formatINR(selectedOrder.parcel_paise)}</span></div>}

@@ -153,8 +153,8 @@ export default function StaffPage() {
                       <td><strong>{l.actor_email || 'System'}</strong><div style={{ fontSize: '0.73rem', color: 'var(--adm-muted)' }}>{l.actor_role}</div></td>
                       <td><span className="adm-badge info">{l.action}</span></td>
                       <td>{l.entity_type}</td>
-                      <td style={{ maxWidth: 280, fontSize: '0.76rem', color: 'var(--adm-text-2)' }}>
-                        <code>{JSON.stringify(l.new_data || l.old_data || {})}</code>
+                      <td style={{ maxWidth: 300, fontSize: '0.76rem', color: 'var(--adm-text-2)' }}>
+                        <code className="adm-code-wrap">{JSON.stringify(l.new_data || l.old_data || {})}</code>
                       </td>
                     </tr>
                   ))}

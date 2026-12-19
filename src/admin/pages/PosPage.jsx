@@ -230,7 +230,7 @@ export default function PosPage() {
       {/* Left: Catalogue */}
       <div>
         <div className="adm-toolbar">
-          <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
+          <div style={{ position: 'relative', flex: '1 1 180px', minWidth: 0 }}>
             <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--adm-muted)' }} />
             <input
               className="adm-input"
@@ -290,7 +290,7 @@ export default function PosPage() {
           )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 10 }}>
+        <div className="adm-pos-order-types">
           {['counter', 'dine_in', 'takeaway'].map((t) => (
             <button
               key={t}
@@ -340,7 +340,7 @@ export default function PosPage() {
           )}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 8 }}>
+        <div className="adm-pos-meta-grid">
           <input className="adm-input" placeholder="Customer name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
           <input className="adm-input" placeholder="Discount (₹)" type="number" min="0" value={discountRupees} onChange={(e) => setDiscountRupees(e.target.value)} />
         </div>
@@ -348,7 +348,7 @@ export default function PosPage() {
 
         <div style={{ marginBottom: 10 }}>
           <label className="adm-label">Payment Mode</label>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4 }}>
+          <div className="adm-pos-pay-grid">
             {['cash', 'upi', 'card', 'split', 'pending'].map((m) => (
               <button
                 key={m}
@@ -362,7 +362,7 @@ export default function PosPage() {
             ))}
           </div>
           {payMode === 'split' && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: 6 }}>
+            <div className="adm-pos-split-grid">
               <input className="adm-input" type="number" min="0" placeholder="Cash ₹" value={splitCash} onChange={(e) => setSplitCash(e.target.value)} />
               <input className="adm-input" type="number" min="0" placeholder="UPI ₹" value={splitUpi} onChange={(e) => setSplitUpi(e.target.value)} />
               <input className="adm-input" type="number" min="0" placeholder="Card ₹" value={splitCard} onChange={(e) => setSplitCard(e.target.value)} />

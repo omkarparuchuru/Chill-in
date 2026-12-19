@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -82,6 +82,32 @@ export default function AdminLayout() {
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('chillin-adm-sound') !== 'off');
   const [notifications, setNotifications] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifWrapRef = useRef(null);
+
+  useEffect(() => {
+    setNotifOpen(false);
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    if (!notifOpen) return undefined;
+    const onDocClick = (e) => {
+      if (notifWrapRef.current && !notifWrapRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [notifOpen]);
 
   const toggleTheme = () => {
     setDarkMode((prev) => {
@@ -189,7 +215,7 @@ export default function AdminLayout() {
           </button>
         </div>
 
-        <nav style={{ flex: 1, overflowY: 'auto', paddingBottom: 12 }}>
+        <nav className="adm-sidebar-nav">
           {NAV_GROUPS.map((group) => {
             const visibleItems = group.items.filter((i) => hasPermission(i.perm));
             if (visibleItems.length === 0) return null;
@@ -217,8 +243,8 @@ export default function AdminLayout() {
         </nav>
 
         <div className="adm-sidebar-footer">
-          <div style={{ padding: '6px 10px 10px', fontSize: '0.8rem', color: 'rgba(255,255,255,0.7)' }}>
-            <strong style={{ display: 'block', color: '#fff' }}>{profile?.full_name}</strong>
+          <div className="adm-sidebar-user">
+            <strong>{profile?.full_name}</strong>
             <span>{profile?.email}</span>
           </div>
           <button
@@ -270,7 +296,7 @@ export default function AdminLayout() {
               {darkMode ? <Sun size={16} /> : <Moon size={16} />}
             </button>
 
-            <div style={{ position: 'relative' }}>
+            <div ref={notifWrapRef} style={{ position: 'relative' }}>
               <button
                 type="button"
                 className="adm-icon-btn"

@@ -427,11 +427,10 @@ export default function MenuManagement() {
     <div>
       <div className="adm-toolbar">
         <div className="adm-toolbar-group">
-          <div style={{ position: 'relative' }}>
+          <div className="adm-search-wrap">
             <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--adm-muted)' }} />
             <input
-              className="adm-input"
-              style={{ paddingLeft: 32, width: 220 }}
+              className="adm-input adm-search-input"
               placeholder="Search items..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -716,7 +715,7 @@ export default function MenuManagement() {
                     </button>
                   </div>
                   {form.variants.map((v, idx) => (
-                    <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr auto', gap: 6, marginBottom: 6 }}>
+                    <div key={idx} className="adm-variant-row">
                       <input
                         className="adm-input"
                         placeholder="Label (Small/Large)"
@@ -790,7 +789,7 @@ export default function MenuManagement() {
                     </button>
                   </div>
                   {form.addons.map((a, idx) => (
-                    <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 120px auto', gap: 6, marginBottom: 6 }}>
+                    <div key={idx} className="adm-addon-row">
                       <input
                         className="adm-input"
                         placeholder="Add-on name (e.g. Extra Cheese)"

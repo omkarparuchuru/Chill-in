@@ -71,7 +71,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Live Store Open / Pause Toggles */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 18 }}>
+      <div className="adm-settings-toggles">
         <div style={{ padding: 12, borderRadius: 12, border: '1px solid var(--adm-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div><strong>Store Open</strong><div style={{ fontSize: '0.75rem', color: 'var(--adm-muted)' }}>Blocks checkout when closed</div></div>
           <button type="button" className={`adm-switch ${form.is_store_open ? 'on' : ''}`} onClick={() => setForm({ ...form, is_store_open: !form.is_store_open })} />

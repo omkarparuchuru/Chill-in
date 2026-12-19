@@ -302,8 +302,8 @@ export default function AdminDashboard() {
               {(preset === 'today' || preset === 'yesterday' ? metrics.hourlyChart : metrics.dailyChart).length === 0 ? (
                 <div className="adm-empty"><p>No sales recorded for this period yet.</p></div>
               ) : (
-                <div style={{ width: '100%', height: 260 }}>
-                  <ResponsiveContainer>
+                <div className="adm-chart-box">
+                  <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={preset === 'today' || preset === 'yesterday' ? metrics.hourlyChart : metrics.dailyChart}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--adm-border)" />
                       <XAxis dataKey={preset === 'today' || preset === 'yesterday' ? 'hour' : 'day'} fontSize={12} />
@@ -321,8 +321,8 @@ export default function AdminDashboard() {
               {metrics.paymentPie.length === 0 ? (
                 <div className="adm-empty"><p>No confirmed payments in this range.</p></div>
               ) : (
-                <div style={{ width: '100%', height: 260 }}>
-                  <ResponsiveContainer>
+                <div className="adm-chart-box">
+                  <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie data={metrics.paymentPie} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={86} label>
                         {metrics.paymentPie.map((entry, idx) => (
@@ -341,12 +341,12 @@ export default function AdminDashboard() {
               {metrics.catChart.length === 0 ? (
                 <div className="adm-empty"><p>No category sales data yet.</p></div>
               ) : (
-                <div style={{ width: '100%', height: 260 }}>
-                  <ResponsiveContainer>
-                    <BarChart data={metrics.catChart} layout="vertical" margin={{ left: 20 }}>
+                <div className="adm-chart-box">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={metrics.catChart} layout="vertical" margin={{ left: 10, right: 12 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--adm-border)" />
                       <XAxis type="number" fontSize={12} />
-                      <YAxis dataKey="name" type="category" width={110} fontSize={11} />
+                      <YAxis dataKey="name" type="category" width={96} fontSize={11} />
                       <Tooltip formatter={(v) => `₹${Number(v).toLocaleString('en-IN')}`} />
                       <Bar dataKey="revenue" fill="#241917" radius={[0, 6, 6, 0]} />
                     </BarChart>
@@ -364,18 +364,18 @@ export default function AdminDashboard() {
                   <div>
                     <div className="adm-label" style={{ color: 'var(--adm-success)' }}>Top Sellers</div>
                     {metrics.bestSelling.map((p) => (
-                      <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid var(--adm-border)', fontSize: '0.82rem' }}>
-                        <span>{p.name}</span>
-                        <strong>{p.qty} sold</strong>
+                      <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '5px 0', borderBottom: '1px solid var(--adm-border)', fontSize: '0.82rem' }}>
+                        <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{p.name}</span>
+                        <strong style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>{p.qty} sold</strong>
                       </div>
                     ))}
                   </div>
                   <div>
                     <div className="adm-label" style={{ color: 'var(--adm-muted)' }}>Slowest Movers</div>
                     {metrics.leastSelling.map((p) => (
-                      <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid var(--adm-border)', fontSize: '0.82rem' }}>
-                        <span>{p.name}</span>
-                        <strong>{p.qty} sold</strong>
+                      <div key={p.name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '5px 0', borderBottom: '1px solid var(--adm-border)', fontSize: '0.82rem' }}>
+                        <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{p.name}</span>
+                        <strong style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>{p.qty} sold</strong>
                       </div>
                     ))}
                   </div>

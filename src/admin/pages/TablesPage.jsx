@@ -63,9 +63,9 @@ export default function TablesPage() {
     <div>
       <form className="adm-card" onSubmit={addTable} style={{ marginBottom: 16 }}>
         <div className="adm-toolbar" style={{ marginBottom: 0 }}>
-          <div className="adm-toolbar-group">
-            <input className="adm-input" placeholder="Table # (e.g. T1, 1)" required value={newNumber} onChange={(e) => setNewNumber(e.target.value)} style={{ width: 150 }} />
-            <input className="adm-input" placeholder="Label (e.g. Window Booth)" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} style={{ width: 190 }} />
+          <div className="adm-toolbar-group" style={{ flex: 1 }}>
+            <input className="adm-input" placeholder="Table # (e.g. T1, 1)" required value={newNumber} onChange={(e) => setNewNumber(e.target.value)} style={{ flex: '1 1 130px', maxWidth: 180 }} />
+            <input className="adm-input" placeholder="Label (e.g. Window Booth)" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} style={{ flex: '1 1 170px', maxWidth: 240 }} />
             <input className="adm-input" type="number" min="1" value={newSeats} onChange={(e) => setNewSeats(e.target.value)} style={{ width: 85 }} title="Seats" />
             <button type="submit" className="adm-btn adm-btn-primary"><Plus size={15} /> Add Table</button>
           </div>
@@ -76,7 +76,7 @@ export default function TablesPage() {
       {tables.length === 0 ? (
         <div className="adm-card adm-empty"><QrCode size={36} style={{ margin: '0 auto 8px' }} /><h3>No restaurant tables yet</h3><p>Add tables to generate printable QR codes for guest dine-in ordering.</p></div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 14 }}>
+        <div className="adm-tables-grid">
           {tables.map((t) => (
             <div key={t.id} className="adm-card" style={{ textAlign: 'center', opacity: t.is_active ? 1 : 0.6 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>

@@ -176,7 +176,7 @@ export default function InventoryPage() {
           <p style={{ fontSize: '0.86rem', color: 'var(--adm-text-2)', marginBottom: 14 }}>
             Map menu products to ingredients. When an order reaches the configured deduction stage, ingredients are deducted exactly once.
           </p>
-          <form onSubmit={addRecipe} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.5fr 130px auto', gap: 8, marginBottom: 16 }}>
+          <form onSubmit={addRecipe} className="adm-recipe-grid">
             <select className="adm-select" required value={recipeForm.menu_item_id} onChange={(e) => setRecipeForm({ ...recipeForm, menu_item_id: e.target.value })}>
               <option value="">Select Menu Item</option>
               {menuItems.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -188,20 +188,22 @@ export default function InventoryPage() {
             <input className="adm-input" type="number" step="0.001" min="0.001" placeholder="Qty per unit" required value={recipeForm.qty_required} onChange={(e) => setRecipeForm({ ...recipeForm, qty_required: e.target.value })} />
             <button type="submit" className="adm-btn adm-btn-primary">Link</button>
           </form>
-          <table className="adm-table">
-            <thead><tr><th>Menu Item</th><th>Ingredient</th><th>Qty Required</th><th>Est. Cost</th><th /></tr></thead>
-            <tbody>
-              {recipes.map((r) => (
-                <tr key={r.id}>
-                  <td><strong>{r.menu_items?.name || r.menu_item_id}</strong></td>
-                  <td>{r.inventory_items?.name}</td>
-                  <td>{r.qty_required} {r.inventory_items?.unit}</td>
-                  <td>{formatINR(Math.round(Number(r.qty_required) * Number(r.inventory_items?.purchase_price_paise || 0)))}</td>
-                  <td><button type="button" className="adm-btn adm-btn-danger adm-btn-sm" onClick={() => deleteRecipe(r.id)}>Remove</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="adm-table-wrap">
+            <table className="adm-table">
+              <thead><tr><th>Menu Item</th><th>Ingredient</th><th>Qty Required</th><th>Est. Cost</th><th /></tr></thead>
+              <tbody>
+                {recipes.map((r) => (
+                  <tr key={r.id}>
+                    <td><strong>{r.menu_items?.name || r.menu_item_id}</strong></td>
+                    <td>{r.inventory_items?.name}</td>
+                    <td>{r.qty_required} {r.inventory_items?.unit}</td>
+                    <td>{formatINR(Math.round(Number(r.qty_required) * Number(r.inventory_items?.purchase_price_paise || 0)))}</td>
+                    <td><button type="button" className="adm-btn adm-btn-danger adm-btn-sm" onClick={() => deleteRecipe(r.id)}>Remove</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
