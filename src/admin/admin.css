@@ -1502,14 +1502,93 @@
   }
 }
 
+.pos-mobile-fab,
+.pos-drawer-backdrop,
+.pos-drawer-close {
+  display: none;
+}
+
+@keyframes posFabPop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.16) rotate(-3deg); }
+  65%  { transform: scale(0.95) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+
 @media (max-width: 1150px) {
   .pos-grid {
     grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 84px;
+  }
+  .pos-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 10, 9, 0.56);
+    backdrop-filter: blur(3px);
+    z-index: 90;
   }
   .pos-cart-panel {
-    position: static;
-    max-height: none;
-    overflow-y: visible;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 100;
+    max-height: 88dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 22px 22px 0 0;
+    padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28);
+    transform: translateY(105%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease;
+  }
+  .pos-cart-panel.drawer-open {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .pos-drawer-close {
+    display: inline-flex;
+  }
+  .pos-mobile-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 80;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 20px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #E63965 0%, #CC2953 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(230, 57, 101, 0.42);
+    cursor: pointer;
+  }
+  .pos-mobile-fab.is-empty {
+    background: #1F1715;
+    box-shadow: 0 10px 24px rgba(31, 23, 21, 0.36);
+  }
+  .pos-mobile-fab.is-popping {
+    animation: posFabPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (max-width: 820px) {
+  .pos-mobile-fab {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    right: 12px;
+    padding: 12px 17px;
+    font-size: 0.88rem;
   }
 }
 
@@ -1722,29 +1801,68 @@
   }
 }
 
-/* Printable Receipt */
+/* Printable Receipt (single clean page — never repeats across pages!) */
 .print-only {
   display: none;
 }
 
 @media print {
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body:has(.printable-area) .adm-sidebar,
+  body:has(.printable-area) .adm-topbar,
+  body:has(.printable-area) .adm-bottom-nav,
+  body:has(.printable-area) .adm-backdrop,
+  body:has(.printable-area) .adm-more-backdrop,
+  body:has(.printable-area) .adm-modal-backdrop,
+  body:has(.printable-area) .pos-mobile-fab,
+  body:has(.printable-area) .pos-drawer-backdrop,
+  body:has(.printable-area) .rms-toast-stack,
+  body:has(.printable-area) .adm-status-banner,
+  body:has(.printable-area) .adm-alarm-banner,
+  body:has(.printable-area) .adm-ringing-banner,
+  body:has(.printable-area) .adm-content > * > *:not(.printable-area) {
+    display: none !important;
+  }
+
+  body:has(.printable-area) .admin-app,
+  body:has(.printable-area) .adm-main,
+  body:has(.printable-area) .adm-content,
+  body:has(.printable-area) .pos-grid {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
   .print-only {
     display: block !important;
   }
-  body * {
-    visibility: hidden;
-  }
-  .printable-area,
-  .printable-area * {
-    visibility: visible;
-  }
+
   .printable-area {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 340px !important;
+    margin: 0 auto !important;
     background: #fff !important;
     color: #000 !important;
-    padding: 12px;
+    padding: 12px !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 }

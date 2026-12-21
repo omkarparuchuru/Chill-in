@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   X,
   MessageCircle,
+  ShoppingBag,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { formatINR, formatISTDateTime, formatOrderType, randomIdempotencyKey, buildPosOrderWhatsAppUrl, normalizeIndianPhone } from '../../lib/format';
@@ -44,7 +45,18 @@ export default function PosPage() {
   const [idempotencyKey, setIdempotencyKey] = useState(() => randomIdempotencyKey('pos'));
   const [submitting, setSubmitting] = useState(false);
   const [lastBill, setLastBill] = useState(null);
+  const [billDrawerOpen, setBillDrawerOpen] = useState(false);
+  const [bagPulse, setBagPulse] = useState(0);
   const [autoWhatsApp, setAutoWhatsApp] = useState(() => localStorage.getItem('chillin-pos-auto-wa') !== 'off');
+
+  useEffect(() => {
+    if (!billDrawerOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [billDrawerOpen]);
 
   const toggleAutoWhatsApp = () => {
     setAutoWhatsApp((prev) => {
@@ -148,6 +160,7 @@ export default function PosPage() {
       ];
     });
     setPickItem(null);
+    setBagPulse((p) => p + 1);
   };
 
   const handleTileClick = (item) => {
@@ -172,6 +185,7 @@ export default function PosPage() {
     }
   };
 
+  const totalQty = cart.reduce((s, c) => s + c.qty, 0);
   const subtotalPaise = cart.reduce((s, c) => s + c.unit_paise * c.qty, 0);
   const parcelPaise = orderType === 'takeaway' ? cart.reduce((s, c) => s + c.parcel_paise * c.qty, 0) : 0;
   const discountPaise = Math.min(subtotalPaise, Math.round(Number(discountRupees || 0) * 100));
@@ -327,15 +341,34 @@ export default function PosPage() {
         )}
       </div>
 
-      {/* Right: Bill Panel */}
-      <aside className="pos-cart-panel">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h2 className="adm-card-title">Current Bill</h2>
-          {cart.length > 0 && (
-            <button type="button" className="adm-btn adm-btn-sm" onClick={() => setCart([])}>
-              <Trash2 size={13} /> Clear
+      {/* Mobile/Tablet Backdrop when Bill Drawer is open */}
+      {billDrawerOpen && (
+        <div
+          className="pos-drawer-backdrop"
+          onClick={() => setBillDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Right: Bill Panel (sticky sidebar on desktop, slide-up drawer on mobile/tablet) */}
+      <aside className={`pos-cart-panel ${billDrawerOpen ? 'drawer-open' : ''}`}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+          <h2 className="adm-card-title">Current Bill {totalQty > 0 ? `(${totalQty})` : ''}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {cart.length > 0 && (
+              <button type="button" className="adm-btn adm-btn-sm" onClick={() => setCart([])}>
+                <Trash2 size={13} /> Clear
+              </button>
+            )}
+            <button
+              type="button"
+              className="adm-btn adm-btn-sm pos-drawer-close"
+              onClick={() => setBillDrawerOpen(false)}
+              aria-label="Close bill"
+            >
+              <X size={16} />
             </button>
-          )}
+          </div>
         </div>
 
         <div className="adm-pos-order-types">
@@ -489,6 +522,20 @@ export default function PosPage() {
           </div>
         )}
       </aside>
+
+      {/* Mobile/Tablet Floating Bag Button (always easy to tap without scrolling!) */}
+      <button
+        key={`pos-fab-${bagPulse}`}
+        type="button"
+        className={`pos-mobile-fab ${bagPulse > 0 ? 'is-popping' : ''} ${totalQty === 0 ? 'is-empty' : ''}`}
+        onClick={() => setBillDrawerOpen(true)}
+        aria-label={`Open current bill (${totalQty} items)`}
+      >
+        <ShoppingBag size={20} />
+        <span>
+          {totalQty > 0 ? `${totalQty} • ${formatINR(totalPaise)}` : 'Bill'}
+        </span>
+      </button>
 
       {/* Variant & Add-on Picker Modal */}
       {pickItem && (
