@@ -38,6 +38,8 @@ import {
   formatISTDateTime,
   playNotificationChime,
   playNewOrderAlarm,
+  startOrderRingtone,
+  stopOrderRingtone,
   unlockOrderAudio,
   isOrderAudioReady,
   sendBrowserNotification,
@@ -107,6 +109,7 @@ export default function AdminLayout() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [newOrderCount, setNewOrderCount] = useState(0);
+  const [ringingOrder, setRingingOrder] = useState(null);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [pushSubscribed, setPushSubscribed] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
@@ -282,8 +285,9 @@ export default function AdminLayout() {
       }
       showToast(`${title}: ${message}`, 'warning');
       sendBrowserNotification(title, message, orderId ? `order-${orderId}` : 'chillin-new-order');
+      setRingingOrder({ id: orderId, title, message });
       if (soundEnabled) {
-        playNewOrderAlarm();
+        startOrderRingtone();
       }
     };
 
@@ -329,6 +333,7 @@ export default function AdminLayout() {
       .subscribe();
 
     return () => {
+      stopOrderRingtone();
       supabase.removeChannel(channel);
     };
   }, [profile, role, soundEnabled, showToast, loadNewOrderCount]);
@@ -354,7 +359,14 @@ export default function AdminLayout() {
     return 'Admin Dashboard';
   }, [location.pathname]);
 
+  const silenceRingtone = () => {
+    stopOrderRingtone();
+    setRingingOrder(null);
+  };
+
   const handleSignOut = async () => {
+    stopOrderRingtone();
+    setRingingOrder(null);
     setNotifications([]);
     setNewOrderCount(0);
     setMoreOpen(false);
@@ -574,6 +586,39 @@ export default function AdminLayout() {
         </header>
 
         <main className="adm-content">
+          {ringingOrder && (
+            <div className="adm-ringing-banner" role="alert">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <BellRing size={22} className="adm-ring-icon" />
+                <div>
+                  <strong style={{ display: 'block', fontSize: '0.96rem' }}>{ringingOrder.title}</strong>
+                  <span style={{ fontSize: '0.82rem', opacity: 0.92 }}>{ringingOrder.message}</span>
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn-sm"
+                  style={{ background: '#fff', color: '#B91C1C', borderColor: '#fff', fontWeight: 700 }}
+                  onClick={() => {
+                    silenceRingtone();
+                    navigate('/admin/orders');
+                  }}
+                >
+                  View Orders
+                </button>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn-sm"
+                  style={{ background: 'rgba(255,255,255,0.18)', color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}
+                  onClick={silenceRingtone}
+                >
+                  Silence Ringtone
+                </button>
+              </div>
+            </div>
+          )}
+
           {!isOnline && (
             <div className="adm-status-banner offline" role="status">
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -701,12 +746,27 @@ export default function AdminLayout() {
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
                     <BellRing size={18} color="var(--adm-primary)" />
-                    Test Loud Order Alarm
+                    Test Loud Order Ringtone
                   </span>
                   <span style={{ fontSize: '0.78rem', color: 'var(--adm-muted)' }}>
                     {soundEnabled ? 'Armed' : 'Muted'}
                   </span>
                 </button>
+
+                <a
+                  href="/sounds/chillin-order-ringtone.wav"
+                  download="chillin-order-ringtone.wav"
+                  className="adm-more-action-btn"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    <Download size={18} color="var(--adm-primary)" />
+                    Download Ringtone (.wav)
+                  </span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--adm-muted)' }}>
+                    For Phone Sound
+                  </span>
+                </a>
 
                 {isPushSupported() && (
                   <button

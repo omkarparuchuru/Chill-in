@@ -91,7 +91,9 @@ export function isWithinScheduleIST(fromTime, untilTime) {
 }
 
 export function usePublicMenu() {
-  const [categories, setCategories] = useState(normalizeStaticCategories);
+  const [categories, setCategories] = useState(() =>
+    isSupabaseConfigured ? [] : normalizeStaticCategories()
+  );
   const [storeSettings, setStoreSettings] = useState(DEFAULT_STORE_SETTINGS);
   const [activeOffers, setActiveOffers] = useState([]);
   const [loading, setLoading] = useState(isSupabaseConfigured);
@@ -285,23 +287,33 @@ export function usePublicMenu() {
   }, [fetchFromDatabase]);
 
   // Real-time synchronization for menu availability, prices, store status, offers
+  // Debounced (400ms) so bulk updates or rapid changes trigger only ONE fetch.
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
 
+    let timer = null;
+    const scheduleRefresh = () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        fetchFromDatabase();
+      }, 400);
+    };
+
     const channel = supabase
       .channel('public-menu-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, fetchFromDatabase)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_items' }, fetchFromDatabase)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_variants' }, fetchFromDatabase)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_addons' }, fetchFromDatabase)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'store_settings' }, fetchFromDatabase)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'offers' }, fetchFromDatabase)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_items' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_variants' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_addons' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'store_settings' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'offers' }, scheduleRefresh)
       .subscribe();
 
-    const onFocus = () => fetchFromDatabase();
+    const onFocus = () => scheduleRefresh();
     window.addEventListener('focus', onFocus);
 
     return () => {
+      if (timer) window.clearTimeout(timer);
       window.removeEventListener('focus', onFocus);
       supabase.removeChannel(channel);
     };

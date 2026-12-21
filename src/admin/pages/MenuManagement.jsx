@@ -15,6 +15,7 @@ import { supabase } from '../../lib/supabase';
 import { formatINR, rupeesToPaise, paiseToRupees } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 
 const EMPTY_FORM = {
   id: '',
@@ -57,6 +58,7 @@ export default function MenuManagement() {
   const [error, setError] = useState('');
 
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 400);
   const [catFilter, setCatFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('active'); // active | paused | archived
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -116,7 +118,7 @@ export default function MenuManagement() {
   }, [categories]);
 
   const filteredItems = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return items.filter((item) => {
       if (statusFilter === 'active' && item.is_archived) return false;
       if (statusFilter === 'paused' && (item.is_archived || item.is_available)) return false;
@@ -129,7 +131,7 @@ export default function MenuManagement() {
         (catMap[item.category_id]?.title || '').toLowerCase().includes(q)
       );
     });
-  }, [items, search, catFilter, statusFilter, catMap]);
+  }, [items, debouncedSearch, catFilter, statusFilter, catMap]);
 
   const toggleItemAvailability = async (item) => {
     const next = !item.is_available;

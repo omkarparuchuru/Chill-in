@@ -5,7 +5,7 @@
      or any /admin* route (handled separately by /admin/sw.js).
    ============================================================================ */
 
-const STATIC_CACHE = 'chillin-customer-static-v1';
+const STATIC_CACHE = 'chillin-customer-static-v2';
 const MENU_CACHE = 'chillin-customer-menu-v1';
 
 const PRECACHE_URLS = [
@@ -16,9 +16,10 @@ const PRECACHE_URLS = [
   '/images/customer-icon-maskable-512.png',
   '/images/customer-apple-touch-icon.png',
   '/images/logo.jpg',
+  '/sounds/chillin-order-ringtone.wav',
 ];
 
-const STATIC_EXT_RE = /\.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|json|webmanifest)$/i;
+const STATIC_EXT_RE = /\.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|wav|mp3|json|webmanifest)$/i;
 const PUBLIC_MENU_TABLES = [
   '/rest/v1/categories',
   '/rest/v1/public_menu_items',

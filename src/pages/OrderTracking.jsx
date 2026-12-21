@@ -21,6 +21,9 @@ import {
   formatOrderType,
   formatStatusLabel,
   playOrderReadyChime,
+  startOrderRingtone,
+  stopOrderRingtone,
+  unlockOrderAudio,
   sendBrowserNotification,
 } from '../lib/format';
 import { useToast } from '../context/ToastContext';
@@ -43,10 +46,28 @@ export default function OrderTracking() {
   const [notifPerm, setNotifPerm] = useState(() =>
     typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
   );
+  const [readyRinging, setReadyRinging] = useState(false);
   const prevStatusRef = useRef(null);
 
+  // Unlock loud WAV ringtone on first tap anywhere on tracking page
+  useEffect(() => {
+    const onGesture = () => {
+      unlockOrderAudio();
+    };
+    window.addEventListener('pointerdown', onGesture, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', onGesture);
+      stopOrderRingtone();
+    };
+  }, []);
+
+  const stopReadyAlarm = () => {
+    stopOrderRingtone();
+    setReadyRinging(false);
+  };
+
   const enableAlerts = async () => {
-    // Unlock audio chime with user gesture
+    await unlockOrderAudio();
     playOrderReadyChime();
     if (typeof window === 'undefined' || !('Notification' in window)) {
       showToast('In-page sound alerts enabled (browser notifications unsupported on this device).', 'info');
@@ -88,7 +109,8 @@ export default function OrderTracking() {
         const prev = prevStatusRef.current;
         if (prev && prev !== data.order_status) {
           if (data.order_status === 'ready') {
-            playOrderReadyChime();
+            startOrderRingtone();
+            setReadyRinging(true);
             sendBrowserNotification(
               `Order ${data.order_number} is READY!`,
               data.table_number
@@ -96,8 +118,12 @@ export default function OrderTracking() {
                 : 'Please collect your fresh order at the Chill-In counter!',
               `chillin-ready-${data.order_number}`
             );
-            showToast(`Your order ${data.order_number} is READY!`, 'success', 8000);
+            showToast(`Your order ${data.order_number} is READY!`, 'success', 10000);
           } else {
+            if (['completed', 'served', 'cancelled', 'rejected'].includes(data.order_status)) {
+              stopOrderRingtone();
+              setReadyRinging(false);
+            }
             const label = formatStatusLabel(data.order_status);
             sendBrowserNotification(
               `Order ${data.order_number}: ${label}`,
@@ -244,37 +270,58 @@ export default function OrderTracking() {
 
           {isReady && (
             <div
+              className={readyRinging ? 'cust-ready-ringing' : ''}
               style={{
-                background: '#ECFDF5',
+                background: readyRinging ? 'linear-gradient(135deg, #059669 0%, #10B981 100%)' : '#ECFDF5',
                 border: '2px solid #10B981',
                 borderRadius: 16,
                 padding: '14px 16px',
                 marginBottom: 18,
                 display: 'flex',
                 alignItems: 'center',
+                flexWrap: 'wrap',
                 gap: 12,
-                color: '#065F46',
+                color: readyRinging ? '#FFFFFF' : '#065F46',
               }}
             >
-              <BellRing size={26} color="#10B981" style={{ flexShrink: 0 }} />
-              <div style={{ flex: 1 }}>
+              <BellRing size={26} color={readyRinging ? '#FFFFFF' : '#10B981'} style={{ flexShrink: 0 }} />
+              <div style={{ flex: 1, minWidth: 160 }}>
                 <strong style={{ display: 'block', fontSize: '1.02rem' }}>
                   Your order is READY!
                 </strong>
-                <span style={{ fontSize: '0.86rem' }}>
-                  {order.table_number
-                    ? `We will bring it to Table ${order.table_number} shortly.`
-                    : 'Please collect your fresh order at the Chill-In counter.'}
+                <span style={{ fontSize: '0.86rem', opacity: readyRinging ? 0.94 : 1 }}>
+                  Please collect your fresh order at the Chill-In counter.
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={playOrderReadyChime}
-                title="Replay sound"
-                style={{ color: '#065F46', padding: 6 }}
-              >
-                <Volume2 size={18} />
-              </button>
+              {readyRinging ? (
+                <button
+                  type="button"
+                  onClick={stopReadyAlarm}
+                  style={{
+                    padding: '9px 16px',
+                    borderRadius: 999,
+                    background: '#FFFFFF',
+                    color: '#065F46',
+                    fontWeight: 700,
+                    fontSize: '0.84rem',
+                    boxShadow: '0 4px 14px rgba(0,0,0,0.16)',
+                  }}
+                >
+                  Got It — Stop Sound
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    startOrderRingtone();
+                    setReadyRinging(true);
+                  }}
+                  title="Replay loud alert"
+                  style={{ color: '#065F46', padding: 6 }}
+                >
+                  <Volume2 size={18} />
+                </button>
+              )}
             </div>
           )}
 

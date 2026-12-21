@@ -10,8 +10,9 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { formatINR, formatISTDateTime, formatOrderType, randomIdempotencyKey, buildPosOrderWhatsAppUrl } from '../../lib/format';
+import { formatINR, formatISTDateTime, formatOrderType, randomIdempotencyKey, buildPosOrderWhatsAppUrl, normalizeIndianPhone } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 
 export default function PosPage() {
   const { showToast } = useToast();
@@ -25,6 +26,7 @@ export default function PosPage() {
 
   const [catFilter, setCatFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 400);
   const [pickItem, setPickItem] = useState(null); // Variant/addon picker modal
 
   // Cart & order metadata
@@ -42,7 +44,7 @@ export default function PosPage() {
   const [idempotencyKey, setIdempotencyKey] = useState(() => randomIdempotencyKey('pos'));
   const [submitting, setSubmitting] = useState(false);
   const [lastBill, setLastBill] = useState(null);
-  const [autoWhatsApp, setAutoWhatsApp] = useState(() => localStorage.getItem('chillin-pos-auto-wa') === 'on');
+  const [autoWhatsApp, setAutoWhatsApp] = useState(() => localStorage.getItem('chillin-pos-auto-wa') !== 'off');
 
   const toggleAutoWhatsApp = () => {
     setAutoWhatsApp((prev) => {
@@ -96,13 +98,13 @@ export default function PosPage() {
   }, [categories]);
 
   const filteredItems = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return items.filter((i) => {
       if (catFilter !== 'all' && i.category_id !== catFilter) return false;
       if (!q) return true;
       return i.name.toLowerCase().includes(q);
     });
-  }, [items, catFilter, search]);
+  }, [items, catFilter, debouncedSearch]);
 
   const PLAIN_WAFFLE_IDS = ['waffle-plain-dark', 'waffle-plain-milk', 'waffle-plain-white'];
   const WAFFLE_BASES = ['Vanilla', 'Chocolate'];
@@ -186,6 +188,17 @@ export default function PosPage() {
       showToast('Add items to the bill first.', 'warning');
       return;
     }
+    const cleanName = customerName.trim();
+    const cleanPhone = customerPhone.trim();
+    const normalizedPhone = normalizeIndianPhone(cleanPhone);
+    if (!cleanName) {
+      showToast('Customer Name is required to create a POS bill.', 'error');
+      return;
+    }
+    if (!normalizedPhone || normalizedPhone.length < 12) {
+      showToast('Enter a valid 10-digit WhatsApp mobile number.', 'error');
+      return;
+    }
 
     let payments = [];
     if (payMode === 'cash' || payMode === 'upi' || payMode === 'card') {
@@ -210,9 +223,9 @@ export default function PosPage() {
           addon_keys: c.addon_keys,
         })),
         p_order_type: orderType,
-        p_table_number: orderType === 'dine_in' ? tableNumber || null : null,
-        p_customer_name: customerName.trim() || null,
-        p_customer_phone: customerPhone.trim() || null,
+        p_table_number: null,
+        p_customer_name: cleanName,
+        p_customer_phone: cleanPhone,
         p_special_instructions: notes.trim() || null,
         p_manual_discount_paise: discountPaise,
         p_coupon_code: null,
@@ -225,9 +238,13 @@ export default function PosPage() {
         ...data,
         items: [...cart],
         orderType,
-        tableNumber,
-        customerName: customerName.trim(),
-        customerPhone: customerPhone.trim(),
+        tableNumber: '',
+        customerName: cleanName,
+        customerPhone: cleanPhone,
+        subtotalPaise,
+        parcelPaise,
+        discountPaise,
+        taxPaise,
         payMode,
         createdAt: new Date().toISOString(),
       };
@@ -334,13 +351,6 @@ export default function PosPage() {
           ))}
         </div>
 
-        {orderType === 'dine_in' && (
-          <select className="adm-select" style={{ width: '100%', marginBottom: 8 }} value={tableNumber} onChange={(e) => setTableNumber(e.target.value)}>
-            <option value="">Select Table (optional)</option>
-            {tables.map((t) => <option key={t.id} value={t.table_number}>Table {t.table_number}</option>)}
-          </select>
-        )}
-
         <div style={{ maxHeight: 230, overflowY: 'auto', borderTop: '1px solid var(--adm-border)', borderBottom: '1px solid var(--adm-border)', padding: '8px 0', marginBottom: 10 }}>
           {cart.length === 0 ? (
             <p style={{ textAlign: 'center', color: 'var(--adm-muted)', padding: '24px 0', fontSize: '0.85rem' }}>
@@ -372,14 +382,35 @@ export default function PosPage() {
         </div>
 
         <div className="adm-pos-meta-grid">
-          <input className="adm-input" placeholder="Customer name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-          <input className="adm-input" placeholder="WhatsApp / Phone" type="tel" inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+          <div className="adm-field">
+            <label className="adm-label">Customer Name *</label>
+            <input
+              className="adm-input"
+              required
+              placeholder="Enter customer name"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+            />
+          </div>
+          <div className="adm-field">
+            <label className="adm-label">WhatsApp Number *</label>
+            <input
+              className="adm-input"
+              required
+              placeholder="10-digit mobile number"
+              type="tel"
+              inputMode="tel"
+              maxLength={13}
+              value={customerPhone}
+              onChange={(e) => setCustomerPhone(e.target.value)}
+            />
+          </div>
         </div>
         <div className="adm-pos-meta-grid">
           <input className="adm-input" placeholder="Discount (₹)" type="number" min="0" value={discountRupees} onChange={(e) => setDiscountRupees(e.target.value)} />
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: 'var(--adm-text-2)', cursor: 'pointer', paddingLeft: 4 }}>
             <input type="checkbox" checked={autoWhatsApp} onChange={toggleAutoWhatsApp} />
-            Auto-open WhatsApp
+            Auto-send WhatsApp bill
           </label>
         </div>
         <input className="adm-input" style={{ width: '100%', marginBottom: 8 }} placeholder="Order notes / instructions" value={notes} onChange={(e) => setNotes(e.target.value)} />
@@ -434,6 +465,9 @@ export default function PosPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <div style={{ fontSize: '0.82rem' }}>
                 <strong>{lastBill.order_number}</strong> • {formatINR(lastBill.total_paise)}
+                <div style={{ fontSize: '0.75rem', color: 'var(--adm-text-2)' }}>
+                  {lastBill.customerName} • {lastBill.customerPhone} • {formatOrderType(lastBill.orderType)}
+                </div>
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {buildPosOrderWhatsAppUrl(lastBill, window.location.origin) && (
@@ -577,7 +611,9 @@ export default function PosPage() {
             <p style={{ textAlign: 'center' }}>Tenali • 6305544902</p>
             <hr />
             <div>Bill: {lastBill.order_number}</div>
-            <div>Type: {formatOrderType(lastBill.orderType)} {lastBill.tableNumber ? `T-${lastBill.tableNumber}` : ''}</div>
+            <div>Type: {formatOrderType(lastBill.orderType)}</div>
+            <div>Customer: {lastBill.customerName}</div>
+            <div>Phone: {lastBill.customerPhone}</div>
             <div>Date: {formatISTDateTime(lastBill.createdAt)}</div>
             <hr />
             {lastBill.items.map((it) => (

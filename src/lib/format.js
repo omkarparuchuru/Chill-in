@@ -149,29 +149,270 @@ export function isOrderAudioReady() {
   return Boolean(sharedAudioCtx && sharedAudioCtx.state === 'running');
 }
 
-export async function unlockOrderAudio() {
+export const RINGTONE_OPTIONS = [
+  { id: 'swiggy', label: 'Swiggy / Zomato Style Bell (Default)' },
+  { id: 'siren', label: 'Urgent Double Siren' },
+  { id: 'kitchen', label: 'Classic Kitchen Service Bell' },
+  { id: 'custom', label: 'Custom Uploaded Ringtone' },
+];
+
+const RINGTONE_URL = '/sounds/chillin-order-ringtone.wav';
+const RINGTONE_ID_KEY = 'chillin-adm-ringtone';
+const RINGTONE_VOL_KEY = 'chillin-adm-ringtone-vol';
+const RINGTONE_LOOP_KEY = 'chillin-adm-ringtone-loop';
+const RINGTONE_CUSTOM_KEY = 'chillin-adm-custom-ringtone';
+const RINGTONE_CUSTOM_NAME_KEY = 'chillin-adm-custom-ringtone-name';
+
+let sharedRingtoneAudio = null;
+let lastAudioSrc = '';
+let ringtoneLoopActive = false;
+let ringtoneVibrateTimer = null;
+let ringtoneSynthTimer = null;
+let ringtoneAutoStopTimer = null;
+
+export function getRingtoneSettings() {
+  try {
+    const id = localStorage.getItem(RINGTONE_ID_KEY) || 'swiggy';
+    const rawVol = Number(localStorage.getItem(RINGTONE_VOL_KEY));
+    const volume = Number.isFinite(rawVol) && rawVol >= 0.2 && rawVol <= 1 ? rawVol : 1;
+    const loop = localStorage.getItem(RINGTONE_LOOP_KEY) !== 'off';
+    const customName = localStorage.getItem(RINGTONE_CUSTOM_NAME_KEY) || '';
+    const hasCustom = Boolean(localStorage.getItem(RINGTONE_CUSTOM_KEY));
+    return { id, volume, loop, customName, hasCustom };
+  } catch {
+    return { id: 'swiggy', volume: 1, loop: true, customName: '', hasCustom: false };
+  }
+}
+
+export function saveRingtoneSettings({ id, volume, loop }) {
+  try {
+    if (id) localStorage.setItem(RINGTONE_ID_KEY, id);
+    if (volume !== undefined) localStorage.setItem(RINGTONE_VOL_KEY, String(volume));
+    if (loop !== undefined) localStorage.setItem(RINGTONE_LOOP_KEY, loop ? 'on' : 'off');
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function saveCustomRingtone(dataUrl, fileName) {
+  localStorage.setItem(RINGTONE_CUSTOM_KEY, dataUrl);
+  localStorage.setItem(RINGTONE_CUSTOM_NAME_KEY, fileName || 'Custom Sound');
+  localStorage.setItem(RINGTONE_ID_KEY, 'custom');
+  sharedRingtoneAudio = null;
+  lastAudioSrc = '';
+}
+
+export function clearCustomRingtone() {
+  try {
+    localStorage.removeItem(RINGTONE_CUSTOM_KEY);
+    localStorage.removeItem(RINGTONE_CUSTOM_NAME_KEY);
+    if (localStorage.getItem(RINGTONE_ID_KEY) === 'custom') {
+      localStorage.setItem(RINGTONE_ID_KEY, 'swiggy');
+    }
+    sharedRingtoneAudio = null;
+    lastAudioSrc = '';
+  } catch {
+    // ignore
+  }
+}
+
+function getRingtoneAudio() {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  const { id, volume } = getRingtoneSettings();
+  let targetSrc = RINGTONE_URL;
+  if (id === 'custom') {
+    const customData = localStorage.getItem(RINGTONE_CUSTOM_KEY);
+    if (customData) targetSrc = customData;
+  }
+  if (!sharedRingtoneAudio || lastAudioSrc !== targetSrc) {
+    if (sharedRingtoneAudio) {
+      try { sharedRingtoneAudio.pause(); } catch { /* ignore */ }
+    }
+    sharedRingtoneAudio = new Audio(targetSrc);
+    sharedRingtoneAudio.preload = 'auto';
+    lastAudioSrc = targetSrc;
+  }
+  sharedRingtoneAudio.volume = volume;
+  return sharedRingtoneAudio;
+}
+
+function playSynthPattern(patternId, volume = 1) {
   try {
     const ctx = getSharedAudioContext();
     if (!ctx) return false;
-    if (ctx.state === 'suspended') {
-      await ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.setValueAtTime(-12, ctx.currentTime);
+    compressor.knee.setValueAtTime(10, ctx.currentTime);
+    compressor.ratio.setValueAtTime(10, ctx.currentTime);
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(Math.max(0.2, Math.min(1, volume)), ctx.currentTime);
+    compressor.connect(master);
+    master.connect(ctx.destination);
+
+    if (patternId === 'siren') {
+      // Urgent alternating high-low double siren
+      const freqs = [960, 1440, 960, 1440, 1080, 1620];
+      freqs.forEach((f, idx) => {
+        const start = ctx.currentTime + idx * 0.28;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, start);
+        g.gain.setValueAtTime(0.001, start);
+        g.gain.exponentialRampToValueAtTime(0.75, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+        osc.connect(g);
+        g.connect(compressor);
+        osc.start(start);
+        osc.stop(start + 0.27);
+      });
+      return true;
     }
-    return ctx.state === 'running';
+
+    if (patternId === 'kitchen') {
+      // Classic metallic counter service bell: 3 sharp resonant dings
+      [0, 0.55, 1.1].forEach((offset) => {
+        const start = ctx.currentTime + offset;
+        [1396.9, 2793.8, 4186.0].forEach((f, hIdx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, start);
+          const peak = hIdx === 0 ? 0.9 : hIdx === 1 ? 0.4 : 0.18;
+          g.gain.setValueAtTime(peak, start);
+          g.gain.exponentialRampToValueAtTime(0.001, start + (hIdx === 0 ? 0.7 : 0.38));
+          osc.connect(g);
+          g.connect(compressor);
+          osc.start(start);
+          osc.stop(start + 0.72);
+        });
+      });
+      return true;
+    }
+
+    return playWebAudioAlarmBurst();
   } catch {
     return false;
   }
 }
 
+export async function unlockOrderAudio() {
+  let ok = false;
+  try {
+    const ctx = getSharedAudioContext();
+    if (ctx) {
+      if (ctx.state === 'suspended') await ctx.resume();
+      ok = ctx.state === 'running';
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    const audio = getRingtoneAudio();
+    if (audio && !ringtoneLoopActive) {
+      audio.muted = true;
+      await audio.play().catch(() => {});
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+      ok = true;
+    }
+  } catch {
+    // ignore
+  }
+  return ok;
+}
+
 /**
- * Loud multi-burst kitchen/order alarm (~2.8s) with compressor + harmonics
- * and mobile vibration so staff immediately hear incoming orders.
+ * Starts the selected order ringtone (loops continuously when enabled in Settings).
  */
-export function playNewOrderAlarm() {
+export function startOrderRingtone() {
+  if (ringtoneLoopActive) return true;
+  ringtoneLoopActive = true;
+
+  const { id, volume, loop } = getRingtoneSettings();
+
+  const vibrateNow = () => {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate([450, 180, 450, 180, 650]);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  vibrateNow();
+  if (typeof window !== 'undefined') {
+    if (loop) ringtoneVibrateTimer = window.setInterval(vibrateNow, 2400);
+    ringtoneAutoStopTimer = window.setTimeout(() => stopOrderRingtone(), 120000);
+  }
+
+  if (id === 'siren' || id === 'kitchen') {
+    playSynthPattern(id, volume);
+    if (loop && typeof window !== 'undefined') {
+      ringtoneSynthTimer = window.setInterval(() => playSynthPattern(id, volume), id === 'siren' ? 1900 : 2100);
+    }
+    return true;
+  }
+
+  try {
+    const audio = getRingtoneAudio();
+    if (audio) {
+      audio.muted = false;
+      audio.loop = loop;
+      audio.volume = volume;
+      audio.currentTime = 0;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => playWebAudioAlarmBurst());
+      }
+      return true;
+    }
+  } catch {
+    // fallback below
+  }
+
+  playWebAudioAlarmBurst();
+  return true;
+}
+
+export function stopOrderRingtone() {
+  ringtoneLoopActive = false;
+  if (ringtoneVibrateTimer) {
+    window.clearInterval(ringtoneVibrateTimer);
+    ringtoneVibrateTimer = null;
+  }
+  if (ringtoneSynthTimer) {
+    window.clearInterval(ringtoneSynthTimer);
+    ringtoneSynthTimer = null;
+  }
+  if (ringtoneAutoStopTimer) {
+    window.clearTimeout(ringtoneAutoStopTimer);
+    ringtoneAutoStopTimer = null;
+  }
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate([260, 120, 260, 120, 380]);
+      navigator.vibrate(0);
     }
+  } catch {
+    // ignore
+  }
+  try {
+    if (sharedRingtoneAudio) {
+      sharedRingtoneAudio.pause();
+      sharedRingtoneAudio.loop = false;
+      sharedRingtoneAudio.currentTime = 0;
+    }
+  } catch {
+    // ignore
+  }
+}
 
+function playWebAudioAlarmBurst() {
+  try {
     const ctx = getSharedAudioContext();
     if (!ctx) return false;
     if (ctx.state === 'suspended') {
@@ -179,64 +420,82 @@ export function playNewOrderAlarm() {
     }
 
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-10, ctx.currentTime);
-    compressor.knee.setValueAtTime(12, ctx.currentTime);
-    compressor.ratio.setValueAtTime(8, ctx.currentTime);
-    compressor.attack.setValueAtTime(0.003, ctx.currentTime);
-    compressor.release.setValueAtTime(0.18, ctx.currentTime);
+    compressor.threshold.setValueAtTime(-12, ctx.currentTime);
+    compressor.knee.setValueAtTime(10, ctx.currentTime);
+    compressor.ratio.setValueAtTime(10, ctx.currentTime);
+    compressor.attack.setValueAtTime(0.002, ctx.currentTime);
+    compressor.release.setValueAtTime(0.16, ctx.currentTime);
 
     const master = ctx.createGain();
-    master.gain.setValueAtTime(0.95, ctx.currentTime);
+    master.gain.setValueAtTime(1.0, ctx.currentTime);
     compressor.connect(master);
     master.connect(ctx.destination);
 
-    // 3 loud unmistakable bell-ring bursts: urgent kitchen/counter alert
-    const bursts = [
-      { offset: 0.0, f1: 880, f2: 1174.66 },   // A5 -> D6
-      { offset: 0.85, f1: 987.77, f2: 1318.51 }, // B5 -> E6
-      { offset: 1.7, f1: 1046.5, f2: 1567.98 },  // C6 -> G6
+    // Swiggy/Zomato-style rising partner-bell double burst
+    const notes = [
+      { t: 0.0, f: 987.77 },
+      { t: 0.14, f: 1318.51 },
+      { t: 0.28, f: 1567.98 },
+      { t: 0.5, f: 1318.51 },
+      { t: 0.64, f: 1760.0 },
+      { t: 1.15, f: 987.77 },
+      { t: 1.29, f: 1318.51 },
+      { t: 1.43, f: 1567.98 },
+      { t: 1.65, f: 1318.51 },
+      { t: 1.79, f: 1760.0 },
     ];
 
-    bursts.forEach(({ offset, f1, f2 }) => {
-      const start = ctx.currentTime + offset;
-      const playTone = (freq, t0, dur, type, peak) => {
-        const osc = ctx.createOscillator();
-        const over = ctx.createOscillator();
-        const g = ctx.createGain();
-        const og = ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, t0);
-        over.type = 'square';
-        over.frequency.setValueAtTime(freq * 2, t0);
-
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-
-        og.gain.setValueAtTime(0.0001, t0);
-        og.gain.exponentialRampToValueAtTime(peak * 0.22, t0 + 0.015);
-        og.gain.exponentialRampToValueAtTime(0.001, t0 + dur * 0.7);
-
-        osc.connect(g);
-        over.connect(og);
-        g.connect(compressor);
-        og.connect(compressor);
-
-        osc.start(t0);
-        over.start(t0);
-        osc.stop(t0 + dur + 0.02);
-        over.stop(t0 + dur + 0.02);
-      };
-
-      playTone(f1, start, 0.24, 'triangle', 0.82);
-      playTone(f2, start + 0.2, 0.36, 'sawtooth', 0.65);
+    notes.forEach(({ t, f }) => {
+      const start = ctx.currentTime + t;
+      const osc = ctx.createOscillator();
+      const over = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, start);
+      over.type = 'sawtooth';
+      over.frequency.setValueAtTime(f * 2, start);
+      g.gain.setValueAtTime(0.001, start);
+      g.gain.exponentialRampToValueAtTime(0.85, start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+      osc.connect(g);
+      over.connect(g);
+      g.connect(compressor);
+      osc.start(start);
+      over.start(start);
+      osc.stop(start + 0.3);
+      over.stop(start + 0.3);
     });
 
     return ctx.state === 'running';
   } catch {
     return false;
   }
+}
+
+/**
+ * Plays ONE loud cycle of the Swiggy/Zomato-style order ringtone (great for Test button).
+ */
+export function playNewOrderAlarm() {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate([320, 140, 320, 140, 480]);
+    }
+    const audio = getRingtoneAudio();
+    if (audio && !ringtoneLoopActive) {
+      audio.muted = false;
+      audio.loop = false;
+      audio.volume = 1.0;
+      audio.currentTime = 0;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => playWebAudioAlarmBurst());
+      }
+      return true;
+    }
+  } catch {
+    // fallback below
+  }
+  return playWebAudioAlarmBurst();
 }
 
 export function playNotificationChime() {
@@ -331,23 +590,57 @@ export function normalizeIndianPhone(phone) {
   return digits.length >= 10 ? digits : '';
 }
 
+export function getISTGreeting() {
+  const hourStr = new Intl.DateTimeFormat('en-GB', {
+    timeZone: BUSINESS_TZ,
+    hour: '2-digit',
+    hour12: false,
+  }).format(new Date());
+  const hour = Number(hourStr);
+  if (hour < 12) return 'Good Morning';
+  if (hour < 17) return 'Good Afternoon';
+  return 'Good Evening';
+}
+
 export function buildPosOrderWhatsAppUrl(bill, origin = '') {
   const waPhone = normalizeIndianPhone(bill?.customerPhone || bill?.customer_phone);
   if (!waPhone) return null;
-  const greeting = bill.customerName || bill.customer_name
-    ? `Hi ${bill.customerName || bill.customer_name}! `
-    : 'Hi! ';
+  const name = (bill.customerName || bill.customer_name || '').trim();
+  const greeting = `${getISTGreeting()}${name ? ` ${name}` : ''}! 👋`;
   const orderTypeLabel = formatOrderType(bill.orderType || bill.order_type);
-  const tableText = bill.tableNumber || bill.table_number
-    ? ` (Table ${bill.tableNumber || bill.table_number})`
-    : '';
+  const whenText = formatISTDateTime(bill.createdAt || bill.created_at || new Date().toISOString());
   const itemLines = (bill.items || [])
-    .map((it) => `• ${it.qty || it.quantity}× ${it.name || it.item_name_snapshot} — ${formatINR((it.unit_paise ?? it.unit_price_paise ?? 0) * (it.qty || it.quantity || 1))}`)
+    .map((it) => {
+      const qty = it.qty || it.quantity || 1;
+      const label = it.variant_label || it.variant_label_snapshot;
+      const extras = [
+        label && label !== 'Standard' ? `(${label})` : '',
+        it.waffle_base ? `[${it.waffle_base}]` : '',
+        it.addon_names?.length ? `+ ${it.addon_names.join(', ')}` : '',
+      ].filter(Boolean).join(' ');
+      const lineTotal = (it.unit_paise ?? it.unit_price_paise ?? 0) * qty;
+      return `• ${qty}× ${it.name || it.item_name_snapshot}${extras ? ` ${extras}` : ''} — ${formatINR(lineTotal)}`;
+    })
     .join('\n');
+
+  const subtotalPaise = bill.subtotal_paise ?? bill.subtotalPaise;
+  const parcelPaise = bill.parcel_paise ?? bill.parcelPaise ?? 0;
+  const discountPaise = bill.discount_paise ?? bill.discountPaise ?? 0;
+  const taxPaise = bill.tax_paise ?? bill.taxPaise ?? 0;
   const totalText = formatINR(bill.total_paise ?? bill.totalPaise ?? 0);
-  const paymentText = bill.payMode ? `\nPayment: ${String(bill.payMode).toUpperCase()}` : '';
-  const trackingUrl = origin && bill.order_token ? `\nTrack Live Status: ${origin}/order/${bill.order_token}` : '';
-  const text = `${greeting}Thank you for ordering at *Chill-In Tenali*! 🍦\n\n*Order:* ${bill.order_number}\n*Type:* ${orderTypeLabel}${tableText}${itemLines ? `\n\n${itemLines}` : ''}\n\n*Total:* ${totalText}${paymentText}${trackingUrl}\n\nWe'll notify you as soon as it's ready!`;
+
+  const costLines = [
+    subtotalPaise !== undefined ? `Subtotal: ${formatINR(subtotalPaise)}` : null,
+    parcelPaise > 0 ? `Parcel Charge: ${formatINR(parcelPaise)}` : null,
+    discountPaise > 0 ? `Discount: −${formatINR(discountPaise)}` : null,
+    taxPaise > 0 ? `GST: ${formatINR(taxPaise)}` : null,
+    `*Total Amount: ${totalText}*`,
+  ].filter(Boolean).join('\n');
+
+  const paymentText = bill.payMode ? `\n*Payment:* ${String(bill.payMode).toUpperCase()}` : '';
+  const trackingUrl = origin && bill.order_token ? `\n\nTrack Live Status: ${origin}/order/${bill.order_token}` : '';
+
+  const text = `${greeting}\nThank you for ordering at *Chill-In Tenali*! 🍦\n\n*Order No:* ${bill.order_number}\n*Order Type:* ${orderTypeLabel}\n*Date & Time:* ${whenText}\n\n*Your Order:*\n${itemLines || 'Order confirmed'}\n\n${costLines}${paymentText}${trackingUrl}\n\nWe're preparing your order fresh and will notify you as soon as it's ready! 😊`;
   return `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
 }
 

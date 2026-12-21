@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { RefreshCw, Clock, ChefHat, CheckCircle2, AlertTriangle, BellRing } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { elapsedMinutes, formatOrderType, playNewOrderAlarm, unlockOrderAudio, sendBrowserNotification } from '../../lib/format';
+import { elapsedMinutes, formatOrderType, startOrderRingtone, stopOrderRingtone, unlockOrderAudio, sendBrowserNotification } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 
 const COLUMNS = [
@@ -39,7 +39,7 @@ export default function KitchenDisplay() {
       if (!firstLoadRef.current) {
         const newArrivals = list.filter((o) => !knownIdsRef.current.has(o.id) && o.order_status === 'new');
         if (newArrivals.length > 0) {
-          playNewOrderAlarm();
+          startOrderRingtone();
           const summary = newArrivals.map((n) => n.order_number).join(', ');
           showToast(`NEW ORDER: ${summary}`, 'warning');
           sendBrowserNotification('New Kitchen Order!', summary, `kds-${newArrivals[0].id}`);
@@ -117,6 +117,7 @@ export default function KitchenDisplay() {
           : `Order moved to ${nextStatus.toUpperCase()}`,
         'success'
       );
+      if (nextStatus === 'accepted') stopOrderRingtone();
       await loadKitchenOrders({ silent: true });
     } catch (err) {
       showToast(err?.message || 'Failed to update order status.', 'error');

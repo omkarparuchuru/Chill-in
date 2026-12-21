@@ -20,7 +20,7 @@ VALUES (
   'American Chocochip Cookies • 100% Veg',
   '100% Veg • Fresh Baked',
   '/images/items/cookie-choc-stuffed.jpg',
-  500,
+  0,
   '10 to 15 mins',
   NULL,
   10,
@@ -60,7 +60,7 @@ VALUES
     'Mini Chocochip Cookies with Chocolate Dip (6 Pcs)',
     'Bite-sized warm American chocochip cookies (6 pcs) served with rich melted chocolate dip.',
     '/images/items/cookie-mini-dip.jpg',
-    8000, 500, FALSE, 12,
+    8000, 0, FALSE, 12,
     TRUE, FALSE, FALSE, TRUE,
     0, FALSE, TRUE
   ),
@@ -69,7 +69,7 @@ VALUES
     'Chocolate Stuffed Cookies',
     'Warm soft-baked American chocochip cookie bursting with gooey molten chocolate filling.',
     '/images/items/cookie-choc-stuffed.jpg',
-    3000, 500, FALSE, 12,
+    3000, 0, FALSE, 12,
     TRUE, FALSE, FALSE, TRUE,
     1, FALSE, TRUE
   ),
@@ -78,7 +78,7 @@ VALUES
     'Chocochip Cookies Regular',
     'Freshly baked golden American-style cookie generously loaded with chocolate chips.',
     '/images/items/cookie-regular.jpg',
-    2500, 500, FALSE, 10,
+    2500, 0, FALSE, 10,
     FALSE, FALSE, FALSE, FALSE,
     2, FALSE, TRUE
   ),
@@ -87,7 +87,7 @@ VALUES
     'Chocochip Cookie with Ice Cream (1 Pc)',
     'Warm chocochip cookie topped with a creamy vanilla ice cream scoop and chocolate drizzle.',
     '/images/items/cookie-with-icecream.jpg',
-    6000, 500, FALSE, 12,
+    6000, 0, FALSE, 12,
     TRUE, FALSE, FALSE, FALSE,
     3, FALSE, TRUE
   ),
@@ -96,7 +96,7 @@ VALUES
     'Chocochip Cookie Sandwich with Ice Cream',
     'Two chunky American chocochip cookies sandwiching a thick scoop of chilled ice cream.',
     '/images/items/cookie-sandwich-icecream.jpg',
-    7000, 500, FALSE, 12,
+    7000, 0, FALSE, 12,
     TRUE, FALSE, FALSE, FALSE,
     4, FALSE, TRUE
   ),
@@ -105,7 +105,7 @@ VALUES
     'Mini Scoopable Cookie Bowl - Dark Chocolate',
     'Warm, gooey scoopable dark chocolate cookie bowl. Limited bowls available per day!',
     '/images/items/cookie-bowl-dark.jpg',
-    8000, 500, FALSE, 15,
+    8000, 0, FALSE, 15,
     TRUE, FALSE, FALSE, TRUE,
     5, FALSE, TRUE
   ),
@@ -114,7 +114,7 @@ VALUES
     'Mini Scoopable Cookie Bowl - Nutella',
     'Warm, gooey scoopable cookie bowl topped generously with creamy Nutella. Limited bowls available per day!',
     '/images/items/cookie-bowl-nutella.jpg',
-    10000, 500, FALSE, 15,
+    10000, 0, FALSE, 15,
     TRUE, FALSE, FALSE, TRUE,
     6, FALSE, TRUE
   ),
@@ -123,7 +123,7 @@ VALUES
     'Mini Scoopable Cookie Bowl - Peanut Butter',
     'Warm, gooey scoopable cookie bowl swirled with roasted peanut butter. Limited bowls available per day!',
     '/images/items/cookie-bowl-peanut-butter.jpg',
-    10000, 500, FALSE, 15,
+    10000, 0, FALSE, 15,
     FALSE, FALSE, FALSE, FALSE,
     7, FALSE, TRUE
   )

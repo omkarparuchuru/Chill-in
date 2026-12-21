@@ -1261,6 +1261,36 @@
 .rms-toast.error { background: #991B1B; }
 .rms-toast.warning { background: #92400E; }
 
+@keyframes admRingPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+  50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+}
+
+@keyframes admBellShake {
+  0%, 100% { transform: rotate(0deg); }
+  15%, 45%, 75% { transform: rotate(-16deg); }
+  30%, 60% { transform: rotate(16deg); }
+}
+
+.adm-ringing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #DC2626 0%, #E63965 100%);
+  color: #FFFFFF;
+  animation: admRingPulse 1.2s ease-in-out infinite;
+}
+
+.adm-ring-icon {
+  flex-shrink: 0;
+  animation: admBellShake 0.8s ease-in-out infinite;
+}
+
 .adm-alarm-banner {
   display: flex;
   align-items: center;

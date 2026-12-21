@@ -17,11 +17,13 @@ import {
   formatOrderType,
   formatStatusLabel,
   elapsedMinutes,
+  stopOrderRingtone,
   randomIdempotencyKey,
   buildOrderReadyWhatsAppUrl,
 } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 
 const STATUS_TABS = ['active', 'new', 'accepted', 'preparing', 'ready', 'completed', 'cancelled', 'all'];
 
@@ -36,6 +38,7 @@ export default function OrdersPage() {
 
   const [statusTab, setStatusTab] = useState('active');
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 400);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [cancelModal, setCancelModal] = useState(null); // { order, action: 'cancelled'|'rejected' }
   const [cancelReason, setCancelReason] = useState('');
@@ -85,23 +88,27 @@ export default function OrdersPage() {
 
   useEffect(() => {
     if (!supabase) return;
+    let timer = null;
+    const scheduleReload = () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        loadOrders();
+      }, 400);
+    };
     const channel = supabase
       .channel('admin-orders-live')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, () => {
-        loadOrders();
-      })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => {
-        loadOrders();
-      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'orders' }, scheduleReload)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, scheduleReload)
       .subscribe();
 
     return () => {
+      if (timer) window.clearTimeout(timer);
       supabase.removeChannel(channel);
     };
-  }, [loadOrders, showToast]);
+  }, [loadOrders]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return orders.filter((o) => {
       if (statusTab === 'active' && ['completed', 'cancelled', 'rejected'].includes(o.order_status)) return false;
       else if (statusTab === 'cancelled' && !['cancelled', 'rejected'].includes(o.order_status)) return false;
@@ -115,7 +122,7 @@ export default function OrdersPage() {
         (o.customer_phone || '').toLowerCase().includes(q)
       );
     });
-  }, [orders, statusTab, search]);
+  }, [orders, statusTab, debouncedSearch]);
 
   const transitionStatus = async (order, nextStatus, reason = null, prepMins = null) => {
     if (!navigator.onLine) {
@@ -131,6 +138,9 @@ export default function OrdersPage() {
     if (err) {
       showToast(err.message, 'error');
       return;
+    }
+    if (['accepted', 'rejected', 'cancelled'].includes(nextStatus)) {
+      stopOrderRingtone();
     }
     showToast(
       nextStatus === 'ready'
@@ -229,6 +239,7 @@ export default function OrdersPage() {
               <thead>
                 <tr>
                   <th>Order</th>
+                  <th>Customer</th>
                   <th>Type / Source</th>
                   <th>Items</th>
                   <th>Total</th>
@@ -258,11 +269,24 @@ export default function OrdersPage() {
                         </div>
                       </td>
                       <td>
+                        <div style={{ fontWeight: 700, fontSize: '0.86rem' }}>
+                          {o.customer_name || 'Guest'}
+                        </div>
+                        {o.customer_phone ? (
+                          <a
+                            href={`tel:${o.customer_phone}`}
+                            style={{ fontSize: '0.76rem', color: 'var(--adm-primary)', textDecoration: 'none', fontWeight: 600 }}
+                          >
+                            {o.customer_phone}
+                          </a>
+                        ) : (
+                          <div style={{ fontSize: '0.73rem', color: 'var(--adm-muted)' }}>No phone</div>
+                        )}
+                      </td>
+                      <td>
                         <strong>{formatOrderType(o.order_type)}</strong>
-                        {o.table_number && <span style={{ fontSize: '0.78rem' }}> • T-{o.table_number}</span>}
                         <div style={{ fontSize: '0.72rem', color: 'var(--adm-muted)', textTransform: 'uppercase' }}>
                           {o.source}
-                          {o.customer_name ? ` • ${o.customer_name}` : ''}
                         </div>
                       </td>
                       <td style={{ maxWidth: 220, fontSize: '0.8rem' }}>
@@ -376,14 +400,17 @@ export default function OrdersPage() {
               <div>
                 <h3 className="adm-card-title">{selectedOrder.order_number}</h3>
                 <span style={{ fontSize: '0.78rem', color: 'var(--adm-muted)' }}>
-                  {formatOrderType(selectedOrder.order_type)}
-                  {selectedOrder.table_number ? ` • Table ${selectedOrder.table_number}` : ''} • {formatISTDateTime(selectedOrder.created_at)}
+                  {formatOrderType(selectedOrder.order_type)} • {formatISTDateTime(selectedOrder.created_at)}
                 </span>
               </div>
               <button type="button" onClick={() => setSelectedOrder(null)}><X size={20} /></button>
             </div>
             <div className="adm-modal-body">
-              {selectedOrder.customer_name && <div><strong>Customer:</strong> {selectedOrder.customer_name} {selectedOrder.customer_phone || ''}</div>}
+              <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--adm-surface-2)', border: '1px solid var(--adm-border)', fontSize: '0.88rem' }}>
+                <div><strong>Customer:</strong> {selectedOrder.customer_name || 'Guest'}</div>
+                <div><strong>Mobile / WhatsApp:</strong> {selectedOrder.customer_phone || 'Not provided'}</div>
+                <div><strong>Order Type:</strong> {formatOrderType(selectedOrder.order_type)}</div>
+              </div>
               {selectedOrder.special_instructions && (
                 <div className="adm-alert warn" style={{ marginBottom: 0 }}>
                   <strong>Note:</strong> {selectedOrder.special_instructions}
@@ -528,7 +555,9 @@ export default function OrdersPage() {
             <p style={{ textAlign: 'center', marginBottom: 8 }}>Tenali • 6305544902</p>
             <hr />
             <div>Order: {printOrder.order_number}</div>
-            <div>Type: {formatOrderType(printOrder.order_type)} {printOrder.table_number ? `T-${printOrder.table_number}` : ''}</div>
+            <div>Type: {formatOrderType(printOrder.order_type)}</div>
+            <div>Customer: {printOrder.customer_name || 'Guest'}</div>
+            {printOrder.customer_phone && <div>Phone: {printOrder.customer_phone}</div>}
             <div>Date: {formatISTDateTime(printOrder.created_at)}</div>
             <hr />
             {(itemsByOrder[printOrder.id] || []).map((it) => (

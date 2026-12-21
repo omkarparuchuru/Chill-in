@@ -12,7 +12,14 @@ import {
 } from 'lucide-react';
 import { BRAND_INFO } from '../data/menuData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { formatINR, randomIdempotencyKey } from '../lib/format';
+import {
+  formatINR,
+  randomIdempotencyKey,
+  normalizeIndianPhone,
+  buildPosOrderWhatsAppUrl,
+  playOrderReadyChime,
+  sendBrowserNotification,
+} from '../lib/format';
 import { addGuestOrder } from '../lib/guestOrders';
 import { useToast } from '../context/ToastContext';
 
@@ -111,6 +118,17 @@ export default function CartDrawer({
       setOrderError('Your bag contains a Dine-In only item that cannot be packed for takeaway.');
       return;
     }
+    const cleanName = customerName.trim();
+    const cleanPhone = customerPhone.trim();
+    const normalizedPhone = normalizeIndianPhone(cleanPhone);
+    if (!cleanName) {
+      setOrderError('Please enter your Name so we can send order updates.');
+      return;
+    }
+    if (!normalizedPhone || normalizedPhone.length < 12) {
+      setOrderError('Please enter a valid 10-digit WhatsApp mobile number for order details.');
+      return;
+    }
 
     setPlacing(true);
     try {
@@ -141,19 +159,54 @@ export default function CartDrawer({
       });
 
       if (error) throw error;
+      const fullConfirm = {
+        ...data,
+        items: cartItems.map((it) => ({
+          name: it.name,
+          variant_label: it.variantLabel,
+          qty: it.quantity,
+          unit_paise: Math.round(Number(it.unitPrice || 0) * 100),
+          waffle_base: it.waffleBase ? (it.chocolateDip ? `${it.waffleBase} • ${it.chocolateDip}` : it.waffleBase) : null,
+          addon_names: (it.addOns || []).map((a) => a.name),
+        })),
+        orderType: orderMode === 'parcel' ? 'takeaway' : 'dine_in',
+        customerName: cleanName,
+        customerPhone: cleanPhone,
+        subtotalPaise: Math.round(itemsSubtotal * 100),
+        parcelPaise: Math.round(parcelTotal * 100),
+        taxPaise: Math.round(taxRupees * 100),
+        createdAt: new Date().toISOString(),
+      };
       addGuestOrder({
         order_number: data.order_number,
         order_token: data.order_token,
         total_paise: data.total_paise,
-        order_type: orderMode === 'parcel' ? 'takeaway' : 'dine_in',
+        order_type: fullConfirm.orderType,
         table_number: qrTable?.table_number || null,
         placed_at: Date.now(),
       });
-      setConfirmation(data);
+      setConfirmation(fullConfirm);
       onClearCart();
       setInstructions('');
       setIdempotencyKey(randomIdempotencyKey('guest'));
       showToast(`Order ${data.order_number} placed!`, 'success');
+      // Immediate automatic in-app chime + native phone/browser notification (if permitted)
+      playOrderReadyChime();
+      const orderTitle = `Order ${data.order_number} Placed!`;
+      const orderBody = `Hi ${cleanName}! Your order (${formatINR(data.total_paise)}) is sent to Chill-In. We'll alert you as soon as it's ready!`;
+      if (typeof window !== 'undefined' && 'Notification' in window) {
+        if (Notification.permission === 'granted') {
+          sendBrowserNotification(orderTitle, orderBody, `order-placed-${data.order_number}`);
+        } else if (Notification.permission === 'default') {
+          Notification.requestPermission()
+            .then((perm) => {
+              if (perm === 'granted') {
+                sendBrowserNotification(orderTitle, orderBody, `order-placed-${data.order_number}`);
+              }
+            })
+            .catch(() => {});
+        }
+      }
     } catch (err) {
       setOrderError(err?.message || 'Could not place your order. Please try again.');
     } finally {
@@ -164,6 +217,8 @@ export default function CartDrawer({
   const buildWhatsAppLink = () => {
     const lines = [
       `Hi ${storeName}! I'd like to place an order (${orderMode === 'parcel' ? 'Takeaway / Parcel' : 'Dine-In'}${qrTable?.table_number ? ` • Table ${qrTable.table_number}` : ''}):`,
+      customerName.trim() ? `Customer: ${customerName.trim()}` : null,
+      customerPhone.trim() ? `WhatsApp: ${customerPhone.trim()}` : null,
       '',
       ...cartItems.map((item, idx) => {
         const extras = [
@@ -246,6 +301,25 @@ export default function CartDrawer({
                 Payment: Pay at counter via Cash, UPI, or Card.
               </div>
             </div>
+            {buildPosOrderWhatsAppUrl(confirmation, window.location.origin) && (
+              <a
+                href={buildPosOrderWhatsAppUrl(confirmation, window.location.origin)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+                style={{
+                  justifyContent: 'center',
+                  width: '100%',
+                  marginBottom: 10,
+                  textDecoration: 'none',
+                  background: '#25D366',
+                  boxShadow: '0 8px 20px rgba(37, 211, 102, 0.3)',
+                }}
+              >
+                <MessageCircle size={17} />
+                <span>Send Order Details on WhatsApp</span>
+              </a>
+            )}
             <Link
               to={`/order/${confirmation.order_token}`}
               onClick={() => {
@@ -412,15 +486,16 @@ export default function CartDrawer({
                         fontWeight: 700,
                         textTransform: 'uppercase',
                         letterSpacing: '0.06em',
-                        color: 'var(--text-muted)',
+                        color: 'var(--text-primary)',
                       }}
                     >
-                      Guest Details (Optional)
+                      Customer Details (Required for Order Updates) <span style={{ color: '#DC2626' }}>*</span>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8 }}>
                       <input
                         type="text"
-                        placeholder="Your name"
+                        required
+                        placeholder="Your name *"
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         maxLength={80}
@@ -438,7 +513,9 @@ export default function CartDrawer({
                       />
                       <input
                         type="tel"
-                        placeholder="WhatsApp number"
+                        required
+                        inputMode="tel"
+                        placeholder="WhatsApp number *"
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         maxLength={15}
@@ -529,7 +606,7 @@ export default function CartDrawer({
                     <span>
                       {placing
                         ? 'Placing Order...'
-                        : `Place Guest Order • ₹${grandTotal}/-`}
+                        : `Place Order • ₹${grandTotal}/-`}
                     </span>
                   </button>
                 )}
@@ -560,6 +637,21 @@ export default function CartDrawer({
                     rel="noopener noreferrer"
                     className="whatsapp-order-btn"
                     style={{ height: 48, padding: '0 18px', flex: 1 }}
+                    onClick={(e) => {
+                      const cleanName = customerName.trim();
+                      const normalizedPhone = normalizeIndianPhone(customerPhone.trim());
+                      if (!cleanName) {
+                        e.preventDefault();
+                        setOrderError('Please enter your Name before ordering via WhatsApp.');
+                        return;
+                      }
+                      if (!normalizedPhone || normalizedPhone.length < 12) {
+                        e.preventDefault();
+                        setOrderError('Please enter a valid 10-digit WhatsApp mobile number before ordering.');
+                        return;
+                      }
+                      setOrderError('');
+                    }}
                   >
                     <MessageCircle size={18} />
                     <span>Order via WhatsApp</span>

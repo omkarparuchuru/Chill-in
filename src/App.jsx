@@ -29,6 +29,7 @@ import { BRAND_INFO } from './data/menuData';
 import { usePublicMenu } from './hooks/usePublicMenu';
 import { useCustomerPwa } from './hooks/useCustomerPwa';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useDebouncedValue } from './hooks/useDebouncedValue';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import MenuCard from './components/MenuCard';
 import CartDrawer from './components/CartDrawer';
@@ -41,6 +42,7 @@ export default function App() {
     frontSections: liveFrontSections,
     storeSettings,
     activeOffers,
+    loading: menuLoading,
   } = usePublicMenu();
   const isOnline = useOnlineStatus();
   const {
@@ -55,6 +57,7 @@ export default function App() {
   const [activeRollSubCat, setActiveRollSubCat] = useState('all');
   const [pizzaSubFilter, setPizzaSubFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 400);
   const [filterPopular, setFilterPopular] = useState(false);
   const [filterWeekend, setFilterWeekend] = useState(false);
   const [cartItems, setCartItems] = useState([]);
@@ -62,6 +65,10 @@ export default function App() {
   const [orderMode, setOrderMode] = useState('dine-in');
   const [qrTable, setQrTable] = useState(null);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [bagPulse, setBagPulse] = useState(0);
+  const [addedToast, setAddedToast] = useState(null);
   const [lastOrder, setLastOrder] = useState(() => {
     try {
       const raw = localStorage.getItem('chillin_last_order');
@@ -125,7 +132,7 @@ export default function App() {
   }, []);
 
   const isSearchingOrFiltering =
-    searchQuery.trim().length > 0 || filterPopular || filterWeekend;
+    debouncedSearchQuery.trim().length > 0 || filterPopular || filterWeekend;
   const showFrontPage = activeSectionId === 'front' && !isSearchingOrFiltering;
 
   const clearFiltersOnly = () => {
@@ -160,6 +167,43 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Auto-hide sticky header on scroll down to maximize menu visibility; reappear on scroll up
+  useEffect(() => {
+    let lastY = window.scrollY || 0;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const currentY = window.scrollY || 0;
+        const delta = currentY - lastY;
+        if (currentY < 90 || searchFocused || isCartOpen) {
+          setHeaderHidden(false);
+        } else if (delta > 12) {
+          setHeaderHidden(true);
+        } else if (delta < -10) {
+          setHeaderHidden(false);
+        }
+        lastY = currentY;
+        ticking = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [searchFocused, isCartOpen]);
+
+  // Auto-clear mini "Added to Bag" toast pill
+  useEffect(() => {
+    if (!addedToast) return undefined;
+    const t = window.setTimeout(() => setAddedToast(null), 1900);
+    return () => window.clearTimeout(t);
+  }, [addedToast]);
+
+  const triggerBagFeedback = (itemName) => {
+    setBagPulse((p) => p + 1);
+    setAddedToast({ id: Date.now(), name: itemName });
+  };
+
   const handleAddToCart = (newItem) => {
     setCartItems((prev) => {
       const existing = prev.find((i) => i.configKey === newItem.configKey);
@@ -170,10 +214,15 @@ export default function App() {
       }
       return [...prev, { ...newItem, quantity: 1 }];
     });
+    triggerBagFeedback(newItem.name);
   };
 
   const handleUpdateQuantity = (configKey, nextQty) => {
     setCartItems((prev) => {
+      const target = prev.find((i) => i.configKey === configKey);
+      if (target && nextQty > target.quantity) {
+        triggerBagFeedback(target.name);
+      }
       if (nextQty <= 0) {
         return prev.filter((i) => i.configKey !== configKey);
       }
@@ -191,7 +240,7 @@ export default function App() {
   );
 
   const visibleCategories = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearchQuery.trim().toLowerCase();
 
     return liveCategories.filter((cat) => {
       // When no specific section is selected (Front Page or All Menu), search/filter across all sections
@@ -224,7 +273,7 @@ export default function App() {
       .filter((cat) => cat.items.length > 0);
   }, [
     liveCategories,
-    searchQuery,
+    debouncedSearchQuery,
     filterPopular,
     filterWeekend,
     activeSectionId,
@@ -345,8 +394,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Sticky Header */}
-      <header className="site-header">
+      {/* Sticky Header (auto-hides smoothly on scroll down to free screen space) */}
+      <header className={`site-header ${headerHidden ? 'is-hidden' : ''}`}>
         <div className="container header-inner">
           <button type="button" className="brand-logo" onClick={goToFrontPage}>
             <img
@@ -374,6 +423,11 @@ export default function App() {
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => {
+                setSearchFocused(true);
+                setHeaderHidden(false);
+              }}
+              onBlur={() => setSearchFocused(false)}
               aria-label="Search menu items"
             />
             {searchQuery && (
@@ -541,29 +595,35 @@ export default function App() {
 
               {/* Visual Illustrated Front Page Menu Grid */}
               <div className="front-sections-grid">
-                {liveFrontSections.map((sec) => (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    className="front-section-card"
-                    onClick={() => openSection(sec.id)}
-                  >
-                    <div className="front-card-media">
-                      <img src={sec.image} alt={sec.title} loading="lazy" />
-                      <span className="front-card-badge">{sec.isPaused ? 'Paused' : sec.badge}</span>
-                      <span className="front-card-price">{sec.priceRange}</span>
-                    </div>
-
-                    <div className="front-card-body">
-                      <h3>{sec.title}</h3>
-                      <p>{sec.tagline}</p>
-                      <div className="front-card-cta">
-                        <span>Open {sec.title}</span>
-                        <ArrowRight size={16} />
+                {menuLoading && liveFrontSections.length === 0 ? (
+                  <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '36px 16px', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                    Loading live menu…
+                  </div>
+                ) : (
+                  liveFrontSections.map((sec) => (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      className="front-section-card"
+                      onClick={() => openSection(sec.id)}
+                    >
+                      <div className="front-card-media">
+                        <img src={sec.image} alt={sec.title} loading="lazy" />
+                        <span className="front-card-badge">{sec.isPaused ? 'Paused' : sec.badge}</span>
+                        <span className="front-card-price">{sec.priceRange}</span>
                       </div>
-                    </div>
-                  </button>
-                ))}
+
+                      <div className="front-card-body">
+                        <h3>{sec.title}</h3>
+                        <p>{sec.tagline}</p>
+                        <div className="front-card-cta">
+                          <span>Open {sec.title}</span>
+                          <ArrowRight size={16} />
+                        </div>
+                      </div>
+                    </button>
+                  ))
+                )}
               </div>
 
               {/* Ice Cream Rolls Direct Sub-Menu Shortcuts */}
@@ -664,10 +724,10 @@ export default function App() {
               <div className="active-filter-bar">
                 <div>
                   <strong>
-                    {searchQuery.trim()
+                    {debouncedSearchQuery.trim()
                       ? activeFrontSection
-                        ? `Search results for "${searchQuery.trim()}" in ${activeFrontSection.title}`
-                        : `Search results for "${searchQuery.trim()}" across all sections`
+                        ? `Search results for "${debouncedSearchQuery.trim()}" in ${activeFrontSection.title}`
+                        : `Search results for "${debouncedSearchQuery.trim()}" across all sections`
                       : filterPopular
                         ? 'Showing Bestsellers across all sections'
                         : 'Showing Sat & Sun Weekend Specials'}
@@ -1005,6 +1065,28 @@ export default function App() {
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}
       />
+
+      {addedToast && (
+        <div key={addedToast.id} className="cust-added-toast" role="status" aria-live="polite">
+          <Sparkles size={14} />
+          <span>Added <strong>{addedToast.name}</strong></span>
+        </div>
+      )}
+
+      {/* Floating Bottom-Right Bag Button (always easy to reach while scrolling!) */}
+      <button
+        key={`fab-${bagPulse}`}
+        type="button"
+        className={`cust-fab-bag ${bagPulse > 0 ? 'is-popping' : ''} ${totalBagCount === 0 ? 'is-empty' : ''}`}
+        onClick={() => setIsCartOpen(true)}
+        aria-label={`Open order bag (${totalBagCount} items)`}
+      >
+        {bagPulse > 0 && <span className="cust-fab-ripple" aria-hidden="true" />}
+        <ShoppingBag size={20} />
+        <span className="cust-fab-text">
+          {totalBagCount > 0 ? `${totalBagCount} • ₹${totalBagAmount}` : 'Bag'}
+        </span>
+      </button>
 
       {lastOrder?.order_token && (
         <Link

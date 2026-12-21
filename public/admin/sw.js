@@ -6,7 +6,7 @@
    - Handles app updates (SKIP_WAITING) and standards-compliant Web Push.
    ============================================================================ */
 
-const CACHE_NAME = 'chillin-admin-static-v3';
+const CACHE_NAME = 'chillin-admin-static-v4';
 
 const PRECACHE_URLS = [
   '/admin-manifest.webmanifest',
@@ -16,9 +16,10 @@ const PRECACHE_URLS = [
   '/images/admin-icon-maskable-512.png',
   '/images/admin-apple-touch-icon.png',
   '/images/logo.jpg',
+  '/sounds/chillin-order-ringtone.wav',
 ];
 
-const STATIC_EXT_RE = /\.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|json|webmanifest)$/i;
+const STATIC_EXT_RE = /\.(?:js|css|png|jpe?g|webp|svg|ico|woff2?|wav|mp3|json|webmanifest)$/i;
 
 function isSensitiveOrDynamic(url) {
   // Never cache cross-origin APIs (Supabase REST/Auth/Realtime/Storage/Functions)
@@ -121,10 +122,12 @@ self.addEventListener('push', (event) => {
       body: payload.body,
       icon: '/images/admin-icon-192.png',
       badge: '/images/admin-icon-maskable-192.png',
+      sound: '/sounds/chillin-order-ringtone.wav',
       tag: payload.tag || 'chillin-new-order',
       renotify: true,
       requireInteraction: true,
-      vibrate: [260, 120, 260, 120, 380],
+      vibrate: [500, 150, 500, 150, 500, 150, 800],
+      actions: [{ action: 'open', title: 'Open Orders' }],
       data: { url: payload.url || '/admin/orders' },
     })
   );

@@ -1,12 +1,67 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Save, RefreshCw } from 'lucide-react';
+import { Save, RefreshCw, BellRing, Square, Upload, Trash2, Download } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import {
+  RINGTONE_OPTIONS,
+  getRingtoneSettings,
+  saveRingtoneSettings,
+  saveCustomRingtone,
+  clearCustomRingtone,
+  playNewOrderAlarm,
+  startOrderRingtone,
+  stopOrderRingtone,
+  unlockOrderAudio,
+} from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 
 export default function SettingsPage() {
   const { showToast } = useToast();
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [ringtone, setRingtone] = useState(() => getRingtoneSettings());
+
+  const updateRingtone = (patch) => {
+    saveRingtoneSettings(patch);
+    setRingtone(getRingtoneSettings());
+  };
+
+  const handleUploadRingtone = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('audio/')) {
+      showToast('Please select a valid audio file (.mp3, .wav, .ogg).', 'error');
+      return;
+    }
+    if (file.size > 1.5 * 1024 * 1024) {
+      showToast('Ringtone file must be under 1.5 MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        saveCustomRingtone(String(reader.result), file.name);
+        setRingtone(getRingtoneSettings());
+        showToast(`Custom ringtone "${file.name}" saved!`, 'success');
+      } catch {
+        showToast('Could not save ringtone in browser storage (file too large).', 'error');
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleTestRingtone = async () => {
+    stopOrderRingtone();
+    await unlockOrderAudio();
+    const { id, volume } = getRingtoneSettings();
+    if (id === 'siren' || id === 'kitchen') {
+      startOrderRingtone();
+      window.setTimeout(() => stopOrderRingtone(), 2400);
+    } else {
+      playNewOrderAlarm();
+    }
+    showToast(`Testing ringtone (${Math.round(volume * 100)}% volume)`, 'info');
+  };
 
   const loadSettings = useCallback(async () => {
     if (!supabase) return;
@@ -147,6 +202,106 @@ export default function SettingsPage() {
       <button type="submit" disabled={saving} className="adm-btn adm-btn-primary">
         <Save size={16} /> {saving ? 'Saving...' : 'Save Settings'}
       </button>
+
+      {/* Order Ringtone & Sound Alerts (Device-level) */}
+      <div style={{ marginTop: 26, paddingTop: 20, borderTop: '1px solid var(--adm-border)' }}>
+        <div className="adm-card-header" style={{ marginBottom: 12 }}>
+          <h3 className="adm-card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <BellRing size={18} color="var(--adm-primary)" />
+            Order Ringtone &amp; Sound Alerts
+          </h3>
+          <span style={{ fontSize: '0.76rem', color: 'var(--adm-muted)' }}>Saved on this device</span>
+        </div>
+
+        <div className="adm-form-grid" style={{ marginBottom: 14 }}>
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="ringtone-select">Choose Order Ringtone</label>
+            <select
+              id="ringtone-select"
+              className="adm-select"
+              value={ringtone.id}
+              onChange={(e) => updateRingtone({ id: e.target.value })}
+            >
+              {RINGTONE_OPTIONS.map((opt) => (
+                <option
+                  key={opt.id}
+                  value={opt.id}
+                  disabled={opt.id === 'custom' && !ringtone.hasCustom}
+                >
+                  {opt.id === 'custom' && ringtone.customName
+                    ? `Custom: ${ringtone.customName}`
+                    : opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="ringtone-vol">
+              Volume: {Math.round(ringtone.volume * 100)}%
+            </label>
+            <input
+              id="ringtone-vol"
+              type="range"
+              min="0.2"
+              max="1"
+              step="0.05"
+              value={ringtone.volume}
+              onChange={(e) => updateRingtone({ volume: Number(e.target.value) })}
+              style={{ width: '100%', accentColor: 'var(--adm-primary)', marginTop: 8 }}
+            />
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 14, padding: 12, borderRadius: 12, border: '1px solid var(--adm-border)', background: 'var(--adm-surface-2)' }}>
+          <div>
+            <strong style={{ fontSize: '0.88rem' }}>Repeat Continuously Like Swiggy / Zomato</strong>
+            <div style={{ fontSize: '0.75rem', color: 'var(--adm-muted)' }}>
+              Keeps ringing until you tap Accept or Silence Ringtone.
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`adm-switch ${ringtone.loop ? 'on' : ''}`}
+            onClick={() => updateRingtone({ loop: !ringtone.loop })}
+            aria-label="Toggle continuous ringtone loop"
+          />
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+          <button type="button" className="adm-btn adm-btn-primary" onClick={handleTestRingtone}>
+            <BellRing size={15} /> Test Ringtone
+          </button>
+          <button type="button" className="adm-btn" onClick={stopOrderRingtone}>
+            <Square size={14} /> Stop
+          </button>
+          <label className="adm-btn" style={{ cursor: 'pointer' }}>
+            <Upload size={15} /> Upload Custom Audio
+            <input type="file" accept="audio/*" hidden onChange={handleUploadRingtone} />
+          </label>
+          {ringtone.hasCustom && (
+            <button
+              type="button"
+              className="adm-btn adm-btn-danger"
+              onClick={() => {
+                clearCustomRingtone();
+                setRingtone(getRingtoneSettings());
+                showToast('Custom ringtone removed.', 'info');
+              }}
+            >
+              <Trash2 size={14} /> Remove Custom
+            </button>
+          )}
+          <a
+            href="/sounds/chillin-order-ringtone.wav"
+            download="chillin-order-ringtone.wav"
+            className="adm-btn"
+            style={{ textDecoration: 'none' }}
+          >
+            <Download size={15} /> Download .wav
+          </a>
+        </div>
+      </div>
     </form>
   );
 }

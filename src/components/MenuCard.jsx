@@ -14,6 +14,7 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
       return item.scoopOptions[idx % item.scoopOptions.length];
     });
   });
+  const [justAdded, setJustAdded] = useState(false);
 
   const activeVariant = item.variants[selectedVariantIdx] || item.variants[0];
   const availableAddOns = activeVariant.addOns || item.addOns || [];
@@ -72,6 +73,8 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
       noParcel: Boolean(item.noParcel),
       image: cardImage,
     });
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 680);
   };
 
   return (
@@ -263,7 +266,7 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
             </button>
           ) : finalPrice !== null ? (
             existingCartItem ? (
-              <div className="qty-stepper">
+              <div className={`qty-stepper ${justAdded ? 'is-popping' : ''}`}>
                 <button
                   type="button"
                   aria-label="Decrease quantity"
@@ -275,15 +278,23 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  onClick={() => onUpdateQuantity(configKey, existingCartItem.quantity + 1)}
+                  onClick={() => {
+                    onUpdateQuantity(configKey, existingCartItem.quantity + 1);
+                    setJustAdded(true);
+                    window.setTimeout(() => setJustAdded(false), 450);
+                  }}
                 >
                   <Plus size={14} />
                 </button>
               </div>
             ) : (
-              <button type="button" className="add-btn" onClick={handleAdd}>
-                <ShoppingBag size={15} />
-                <span>Add</span>
+              <button
+                type="button"
+                className={`add-btn ${justAdded ? 'is-added' : ''}`}
+                onClick={handleAdd}
+              >
+                {justAdded ? <Check size={15} /> : <ShoppingBag size={15} />}
+                <span>{justAdded ? 'Added!' : 'Add'}</span>
               </button>
             )
           ) : (
