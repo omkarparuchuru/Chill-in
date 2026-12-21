@@ -273,14 +273,26 @@ export default function OrdersPage() {
                           {o.customer_name || 'Guest'}
                         </div>
                         {o.customer_phone ? (
-                          <a
-                            href={`tel:${o.customer_phone}`}
-                            style={{ fontSize: '0.76rem', color: 'var(--adm-primary)', textDecoration: 'none', fontWeight: 600 }}
-                          >
-                            {o.customer_phone}
-                          </a>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+                            <a
+                              href={`tel:${o.customer_phone}`}
+                              style={{ fontSize: '0.77rem', color: 'var(--adm-primary)', textDecoration: 'none', fontWeight: 600 }}
+                            >
+                              {o.customer_phone}
+                            </a>
+                            <a
+                              href={buildOrderReadyWhatsAppUrl(o, window.location.origin) || '#'}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ display: 'inline-flex', alignItems: 'center', color: '#16A34A' }}
+                              title="Message on WhatsApp"
+                              aria-label="Message on WhatsApp"
+                            >
+                              <MessageCircle size={13} />
+                            </a>
+                          </div>
                         ) : (
-                          <div style={{ fontSize: '0.73rem', color: 'var(--adm-muted)' }}>No phone</div>
+                          <div style={{ fontSize: '0.73rem', color: 'var(--adm-muted)' }}>No WhatsApp #</div>
                         )}
                       </td>
                       <td>
@@ -557,7 +569,7 @@ export default function OrdersPage() {
             <div>Order: {printOrder.order_number}</div>
             <div>Type: {formatOrderType(printOrder.order_type)}</div>
             <div>Customer: {printOrder.customer_name || 'Guest'}</div>
-            {printOrder.customer_phone && <div>Phone: {printOrder.customer_phone}</div>}
+            <div>Mobile / WA: {printOrder.customer_phone || '—'}</div>
             <div>Date: {formatISTDateTime(printOrder.created_at)}</div>
             <hr />
             {(itemsByOrder[printOrder.id] || []).map((it) => (

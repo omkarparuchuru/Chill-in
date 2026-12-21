@@ -613,7 +613,7 @@ export default function PosPage() {
             <div>Bill: {lastBill.order_number}</div>
             <div>Type: {formatOrderType(lastBill.orderType)}</div>
             <div>Customer: {lastBill.customerName}</div>
-            <div>Phone: {lastBill.customerPhone}</div>
+            <div>Mobile / WA: {lastBill.customerPhone}</div>
             <div>Date: {formatISTDateTime(lastBill.createdAt)}</div>
             <hr />
             {lastBill.items.map((it) => (
@@ -623,7 +623,19 @@ export default function PosPage() {
               </div>
             ))}
             <hr />
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+            {lastBill.subtotalPaise !== undefined && (
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>{formatINR(lastBill.subtotalPaise)}</span></div>
+            )}
+            {lastBill.parcelPaise > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Parcel</span><span>{formatINR(lastBill.parcelPaise)}</span></div>
+            )}
+            {lastBill.discountPaise > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Discount</span><span>-{formatINR(lastBill.discountPaise)}</span></div>
+            )}
+            {lastBill.taxPaise > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>GST</span><span>{formatINR(lastBill.taxPaise)}</span></div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginTop: 4 }}>
               <span>TOTAL</span><span>{formatINR(lastBill.total_paise)}</span>
             </div>
             <div>Paid: {formatINR(lastBill.paid_paise)}</div>
