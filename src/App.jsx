@@ -24,6 +24,8 @@ import {
   Star,
   WifiOff,
   RefreshCw,
+  Bell,
+  Receipt,
 } from 'lucide-react';
 import { BRAND_INFO } from './data/menuData';
 import { usePublicMenu } from './hooks/usePublicMenu';
@@ -64,6 +66,8 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [orderMode, setOrderMode] = useState('dine-in');
   const [qrTable, setQrTable] = useState(null);
+  const [tableReqBusy, setTableReqBusy] = useState(false);
+  const [tableReqMsg, setTableReqMsg] = useState('');
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -202,6 +206,33 @@ export default function App() {
   const triggerBagFeedback = (itemName) => {
     setBagPulse((p) => p + 1);
     setAddedToast({ id: Date.now(), name: itemName });
+  };
+
+  const sendTableServiceRequest = async (requestType) => {
+    if (!qrTable?.table_token || !supabase) return;
+    setTableReqBusy(true);
+    setTableReqMsg('');
+    try {
+      const { error } = await supabase.rpc('create_table_service_request', {
+        p_table_token: qrTable.table_token,
+        p_request_type: requestType,
+        p_note: null,
+      });
+      if (error) {
+        setTableReqMsg(error.message || 'Could not send request. Please call our staff.');
+      } else {
+        setTableReqMsg(
+          requestType === 'bill'
+            ? `Bill requested for Table ${qrTable.table_number}!`
+            : `Waiter notified for Table ${qrTable.table_number}!`
+        );
+      }
+    } catch {
+      setTableReqMsg('Could not reach server. Please call our staff.');
+    } finally {
+      setTableReqBusy(false);
+      window.setTimeout(() => setTableReqMsg(''), 4500);
+    }
   };
 
   const handleAddToCart = (newItem) => {
@@ -463,6 +494,66 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {qrTable && (
+        <div
+          style={{
+            background: '#FFF7ED',
+            borderBottom: '1px solid #FED7AA',
+            padding: '8px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 8,
+            fontSize: '0.84rem',
+          }}
+        >
+          <strong style={{ color: '#9A3412' }}>
+            Dine-In • Table {qrTable.table_number}
+            {tableReqMsg ? ` — ${tableReqMsg}` : ''}
+          </strong>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              disabled={tableReqBusy}
+              onClick={() => sendTableServiceRequest('waiter')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '5px 11px',
+                borderRadius: 999,
+                background: '#FFFFFF',
+                border: '1px solid #FDBA74',
+                color: '#9A3412',
+                fontWeight: 700,
+                fontSize: '0.78rem',
+              }}
+            >
+              <Bell size={13} /> Call Waiter
+            </button>
+            <button
+              type="button"
+              disabled={tableReqBusy}
+              onClick={() => sendTableServiceRequest('bill')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '5px 11px',
+                borderRadius: 999,
+                background: '#EA580C',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '0.78rem',
+              }}
+            >
+              <Receipt size={13} /> Request Bill
+            </button>
+          </div>
+        </div>
+      )}
 
       {showFrontPage ? (
         <>

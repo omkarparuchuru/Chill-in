@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Save, RefreshCw, BellRing, Square, Upload, Trash2, Download } from 'lucide-react';
+import QRCode from 'qrcode';
+import { Save, RefreshCw, BellRing, Square, Upload, Trash2, Download, Star, MessageCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
   RINGTONE_OPTIONS,
@@ -19,6 +20,26 @@ export default function SettingsPage() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [ringtone, setRingtone] = useState(() => getRingtoneSettings());
+  const [reviewQrDataUrl, setReviewQrDataUrl] = useState('');
+
+  useEffect(() => {
+    const url = (form?.google_review_url || '').trim();
+    if (!url) {
+      setReviewQrDataUrl('');
+      return;
+    }
+    let active = true;
+    QRCode.toDataURL(url, { width: 220, margin: 2 })
+      .then((dataUrl) => {
+        if (active) setReviewQrDataUrl(dataUrl);
+      })
+      .catch(() => {
+        if (active) setReviewQrDataUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [form?.google_review_url]);
 
   const updateRingtone = (patch) => {
     saveRingtoneSettings(patch);
@@ -84,31 +105,41 @@ export default function SettingsPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
-    const { error } = await supabase
-      .from('store_settings')
-      .update({
-        restaurant_name: form.restaurant_name,
-        short_name: form.short_name,
-        phone: form.phone,
-        whatsapp_phone: form.whatsapp_phone,
-        address: form.address,
-        business_hours: form.business_hours,
-        is_store_open: form.is_store_open,
-        orders_paused: form.orders_paused,
-        scheduled_ordering_enabled: form.scheduled_ordering_enabled,
-        store_closed_message: form.store_closed_message,
-        accepted_order_types: form.accepted_order_types,
-        accepted_payment_methods: form.accepted_payment_methods,
-        gst_enabled: form.gst_enabled,
-        gst_percent: Number(form.gst_percent) || 0,
-        gstin: form.gstin || null,
-        prep_time_standard_mins: Number(form.prep_time_standard_mins) || 15,
-        prep_time_pizza_mins: Number(form.prep_time_pizza_mins) || 20,
-        inventory_deduction_stage: form.inventory_deduction_stage,
-        receipt_footer: form.receipt_footer,
-        sound_notifications_enabled: form.sound_notifications_enabled,
-      })
-      .eq('id', 1);
+    const basePayload = {
+      restaurant_name: form.restaurant_name,
+      short_name: form.short_name,
+      phone: form.phone,
+      whatsapp_phone: form.whatsapp_phone,
+      address: form.address,
+      business_hours: form.business_hours,
+      is_store_open: form.is_store_open,
+      orders_paused: form.orders_paused,
+      scheduled_ordering_enabled: form.scheduled_ordering_enabled,
+      store_closed_message: form.store_closed_message,
+      accepted_order_types: form.accepted_order_types,
+      accepted_payment_methods: form.accepted_payment_methods,
+      gst_enabled: form.gst_enabled,
+      gst_percent: Number(form.gst_percent) || 0,
+      gstin: form.gstin || null,
+      prep_time_standard_mins: Number(form.prep_time_standard_mins) || 15,
+      prep_time_pizza_mins: Number(form.prep_time_pizza_mins) || 20,
+      inventory_deduction_stage: form.inventory_deduction_stage,
+      receipt_footer: form.receipt_footer,
+      sound_notifications_enabled: form.sound_notifications_enabled,
+    };
+    const hasGrowthCols =
+      Object.prototype.hasOwnProperty.call(form, 'google_review_url') ||
+      Object.prototype.hasOwnProperty.call(form, 'wa_reports_enabled');
+    const payload = hasGrowthCols
+      ? {
+          ...basePayload,
+          google_review_url: (form.google_review_url || '').trim() || null,
+          wa_reports_enabled: Boolean(form.wa_reports_enabled),
+          wa_report_phone: (form.wa_report_phone || '').trim() || null,
+          wa_report_hour_ist: Math.min(23, Math.max(0, Number(form.wa_report_hour_ist ?? 22))),
+        }
+      : basePayload;
+    const { error } = await supabase.from('store_settings').update(payload).eq('id', 1);
     setSaving(false);
     if (error) { showToast(error.message, 'error'); return; }
     showToast('Store settings saved & synced live!', 'success');
@@ -175,6 +206,85 @@ export default function SettingsPage() {
         <label className="adm-label">Receipt Footer</label>
         <input className="adm-input" value={form.receipt_footer} onChange={(e) => setForm({ ...form, receipt_footer: e.target.value })} />
       </div>
+
+      {/* Google Reviews & Automated WhatsApp Reports (requires 0008 migration) */}
+      {(Object.prototype.hasOwnProperty.call(form, 'google_review_url') ||
+        Object.prototype.hasOwnProperty.call(form, 'wa_reports_enabled')) && (
+        <div style={{ marginBottom: 18, padding: 14, borderRadius: 12, border: '1px solid var(--adm-border)', background: 'var(--adm-surface-2)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+            <Star size={16} color="#D97706" />
+            <strong style={{ fontSize: '0.9rem' }}>Google Review Link &amp; Daily WhatsApp Reports</strong>
+          </div>
+          <div className="adm-form-grid" style={{ marginBottom: 12 }}>
+            <div className="adm-field">
+              <label className="adm-label">Google Review URL (no incentives allowed)</label>
+              <input
+                className="adm-input"
+                type="url"
+                placeholder="https://g.page/r/..."
+                value={form.google_review_url || ''}
+                onChange={(e) => setForm({ ...form, google_review_url: e.target.value })}
+              />
+            </div>
+            <div className="adm-field">
+              <label className="adm-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <MessageCircle size={13} color="#16A34A" /> Report Recipient WhatsApp (with 91)
+              </label>
+              <input
+                className="adm-input"
+                placeholder="916305544902"
+                value={form.wa_report_phone || ''}
+                onChange={(e) => setForm({ ...form, wa_report_phone: e.target.value })}
+              />
+            </div>
+            <div className="adm-field">
+              <label className="adm-label">Daily Report Hour (IST, 0–23)</label>
+              <input
+                className="adm-input"
+                type="number"
+                min="0"
+                max="23"
+                value={form.wa_report_hour_ist ?? 22}
+                onChange={(e) => setForm({ ...form, wa_report_hour_ist: e.target.value })}
+              />
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderRadius: 10, border: '1px solid var(--adm-border)', background: 'var(--adm-surface)' }}>
+              <div>
+                <strong style={{ fontSize: '0.84rem' }}>Auto Daily Report</strong>
+                <div style={{ fontSize: '0.72rem', color: 'var(--adm-muted)' }}>Requires Meta Cloud API</div>
+              </div>
+              <button
+                type="button"
+                className={`adm-switch ${form.wa_reports_enabled ? 'on' : ''}`}
+                onClick={() => setForm({ ...form, wa_reports_enabled: !form.wa_reports_enabled })}
+              />
+            </div>
+          </div>
+          {reviewQrDataUrl && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', paddingTop: 6 }}>
+              <img
+                src={reviewQrDataUrl}
+                alt="Google Review QR"
+                style={{ width: 92, height: 92, borderRadius: 10, border: '1px solid var(--adm-border)', background: '#fff' }}
+              />
+              <div>
+                <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Printable Google Review QR</div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--adm-muted)', marginBottom: 8 }}>
+                  Place on tables or counter — customers review honestly without incentives.
+                </div>
+                <a
+                  href={reviewQrDataUrl}
+                  download="chillin-google-review-qr.png"
+                  className="adm-btn adm-btn-sm"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <Download size={13} /> Download Review QR
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="adm-form-grid" style={{ marginBottom: 18 }}>
         <div>

@@ -12,6 +12,8 @@ import {
   BellRing,
   Volume2,
   WifiOff,
+  Star,
+  ExternalLink,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
@@ -47,7 +49,31 @@ export default function OrderTracking() {
     typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
   );
   const [readyRinging, setReadyRinging] = useState(false);
+  const [googleReviewUrl, setGoogleReviewUrl] = useState('');
   const prevStatusRef = useRef(null);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+    const loadReviewUrl = async () => {
+      try {
+        const { data } = await supabase
+          .from('public_store_settings')
+          .select('google_review_url')
+          .limit(1)
+          .maybeSingle();
+        if (active && data?.google_review_url) {
+          setGoogleReviewUrl(data.google_review_url);
+        }
+      } catch {
+        // Optional column before 0008 migration
+      }
+    };
+    loadReviewUrl();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Unlock loud WAV ringtone on first tap anywhere on tracking page
   useEffect(() => {
@@ -496,6 +522,46 @@ export default function OrderTracking() {
                     Payment Status: <strong>{formatStatusLabel(order.payment_status)}</strong>
                   </div>
                 </div>
+
+                {order.order_status === 'completed' && googleReviewUrl && (
+                  <div
+                    style={{
+                      marginTop: 20,
+                      padding: 16,
+                      borderRadius: 16,
+                      background: '#FFFBEB',
+                      border: '1px solid #FDE68A',
+                      textAlign: 'center',
+                    }}
+                  >
+                    <Star size={22} color="#D97706" style={{ margin: '0 auto 6px' }} />
+                    <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#78350F' }}>
+                      Enjoyed your order at Chill-In Tenali?
+                    </div>
+                    <p style={{ fontSize: '0.82rem', color: '#92400E', margin: '4px 0 12px' }}>
+                      Share an honest review on Google — every customer&apos;s feedback helps us improve.
+                    </p>
+                    <a
+                      href={googleReviewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '9px 18px',
+                        borderRadius: 999,
+                        background: '#D97706',
+                        color: '#FFFFFF',
+                        fontWeight: 700,
+                        fontSize: '0.85rem',
+                        textDecoration: 'none',
+                      }}
+                    >
+                      Write a Google Review <ExternalLink size={14} />
+                    </a>
+                  </div>
+                )}
               </>
             )
           )}

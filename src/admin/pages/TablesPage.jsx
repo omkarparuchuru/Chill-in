@@ -1,13 +1,17 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import QRCode from 'qrcode';
-import { Plus, Download, RefreshCw, QrCode } from 'lucide-react';
+import { Plus, Download, RefreshCw, QrCode, Bell, Receipt, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { formatISTDateTime } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
 
 export default function TablesPage() {
   const { showToast } = useToast();
   const [tables, setTables] = useState([]);
   const [qrImages, setQrImages] = useState({});
+  const [sessions, setSessions] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [schemaReady, setSchemaReady] = useState(true);
   const [newNumber, setNewNumber] = useState('');
   const [newLabel, setNewLabel] = useState('');
   const [newSeats, setNewSeats] = useState(4);
@@ -23,11 +27,65 @@ export default function TablesPage() {
       urls[t.id] = await QRCode.toDataURL(targetUrl, { width: 280, margin: 2 });
     }
     setQrImages(urls);
+
+    try {
+      const [sessRes, reqRes] = await Promise.all([
+        supabase
+          .from('table_sessions')
+          .select('id, table_id, status, opened_at, guest_count')
+          .in('status', ['open', 'bill_requested'])
+          .order('opened_at', { ascending: false }),
+        supabase
+          .from('table_service_requests')
+          .select('id, table_id, request_type, note, status, created_at')
+          .in('status', ['pending', 'acknowledged'])
+          .order('created_at', { ascending: false }),
+      ]);
+      if (sessRes.error || reqRes.error) {
+        setSchemaReady(false);
+      } else {
+        setSchemaReady(true);
+        setSessions(sessRes.data || []);
+        setRequests(reqRes.data || []);
+      }
+    } catch {
+      setSchemaReady(false);
+    }
   }, []);
 
   useEffect(() => {
     loadTables();
   }, [loadTables]);
+
+  const handleRequestAction = async (reqId, nextStatus) => {
+    try {
+      const payload =
+        nextStatus === 'resolved'
+          ? { status: 'resolved', resolved_at: new Date().toISOString() }
+          : { status: nextStatus };
+      const { error } = await supabase.from('table_service_requests').update(payload).eq('id', reqId);
+      if (error) showToast(error.message, 'error');
+      else {
+        showToast(nextStatus === 'resolved' ? 'Service request resolved.' : 'Request acknowledged.', 'success');
+        loadTables();
+      }
+    } catch (ex) {
+      showToast(ex?.message || 'Failed to update request', 'error');
+    }
+  };
+
+  const handleCloseSession = async (sessionId) => {
+    try {
+      const { error } = await supabase.rpc('close_table_session', { p_session_id: sessionId });
+      if (error) showToast(error.message, 'error');
+      else {
+        showToast('Table session closed.', 'success');
+        loadTables();
+      }
+    } catch (ex) {
+      showToast(ex?.message || 'Failed to close session', 'error');
+    }
+  };
 
   const addTable = async (e) => {
     e.preventDefault();
@@ -73,27 +131,130 @@ export default function TablesPage() {
         </div>
       </form>
 
+      {!schemaReady && (
+        <div className="adm-card" style={{ marginBottom: 16, borderColor: '#FDE68A', background: '#FFFBEB', fontSize: '0.84rem', color: '#92400E' }}>
+          Smart table sessions &amp; waiter/bill requests require running{' '}
+          <code>supabase/migrations/0008_smart_tables_loyalty_referrals_crm.sql</code> in Supabase SQL Editor.
+        </div>
+      )}
+
+      {schemaReady && requests.length > 0 && (
+        <div className="adm-card" style={{ marginBottom: 16, borderColor: '#F59E0B' }}>
+          <div className="adm-card-header" style={{ marginBottom: 10 }}>
+            <h3 className="adm-card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Bell size={17} color="#D97706" /> Live Table Requests ({requests.length})
+            </h3>
+          </div>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {requests.map((r) => {
+              const tbl = tables.find((t) => t.id === r.table_id);
+              return (
+                <div
+                  key={r.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 10,
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    border: '1px solid var(--adm-border)',
+                    background: r.request_type === 'bill' ? '#ECFDF5' : '#FFFBEB',
+                  }}
+                >
+                  <div>
+                    <strong>
+                      {tbl ? `Table ${tbl.table_number}` : 'Table'} •{' '}
+                      {r.request_type === 'bill' ? 'Bill Requested' : 'Waiter Called'}
+                    </strong>
+                    <div style={{ fontSize: '0.76rem', color: 'var(--adm-muted)' }}>
+                      {formatISTDateTime(r.created_at)}
+                      {r.note ? ` • ${r.note}` : ''}
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    {r.status === 'pending' && (
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-sm"
+                        onClick={() => handleRequestAction(r.id, 'acknowledged')}
+                      >
+                        Acknowledge
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-sm adm-btn-primary"
+                      onClick={() => handleRequestAction(r.id, 'resolved')}
+                    >
+                      <CheckCircle2 size={14} /> Resolve
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {tables.length === 0 ? (
         <div className="adm-card adm-empty"><QrCode size={36} style={{ margin: '0 auto 8px' }} /><h3>No restaurant tables yet</h3><p>Add tables to generate printable QR codes for guest dine-in ordering.</p></div>
       ) : (
         <div className="adm-tables-grid">
-          {tables.map((t) => (
-            <div key={t.id} className="adm-card" style={{ textAlign: 'center', opacity: t.is_active ? 1 : 0.6 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <strong style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.05rem' }}>Table {t.table_number}</strong>
-                <button type="button" className={`adm-switch ${t.is_active ? 'on' : ''}`} onClick={() => toggleActive(t)} />
+          {tables.map((t) => {
+            const activeSession = sessions.find((s) => s.table_id === t.id);
+            return (
+              <div key={t.id} className="adm-card" style={{ textAlign: 'center', opacity: t.is_active ? 1 : 0.6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <strong style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.05rem' }}>
+                    Table {t.table_number}
+                  </strong>
+                  <button type="button" className={`adm-switch ${t.is_active ? 'on' : ''}`} onClick={() => toggleActive(t)} />
+                </div>
+                {activeSession && (
+                  <div
+                    style={{
+                      marginBottom: 8,
+                      padding: '4px 8px',
+                      borderRadius: 999,
+                      fontSize: '0.73rem',
+                      fontWeight: 700,
+                      background: activeSession.status === 'bill_requested' ? '#FEE2E2' : '#D1FAE5',
+                      color: activeSession.status === 'bill_requested' ? '#991B1B' : '#065F46',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                  >
+                    <Receipt size={12} />
+                    {activeSession.status === 'bill_requested' ? 'Bill Requested' : 'Occupied'}
+                  </div>
+                )}
+                {qrImages[t.id] && (
+                  <img src={qrImages[t.id]} alt={`QR for Table ${t.table_number}`} style={{ width: 164, height: 164, margin: '0 auto 10px', borderRadius: 10, border: '1px solid var(--adm-border)' }} />
+                )}
+                <div style={{ fontSize: '0.78rem', color: 'var(--adm-muted)', marginBottom: 10 }}>
+                  {t.display_label} • {t.seating_capacity} seats
+                </div>
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <button type="button" className="adm-btn adm-btn-sm" style={{ width: '100%' }} onClick={() => downloadQr(t)}>
+                    <Download size={14} /> Download QR PNG
+                  </button>
+                  {activeSession && (
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-sm"
+                      style={{ width: '100%' }}
+                      onClick={() => handleCloseSession(activeSession.id)}
+                    >
+                      Close Table Session
+                    </button>
+                  )}
+                </div>
               </div>
-              {qrImages[t.id] && (
-                <img src={qrImages[t.id]} alt={`QR for Table ${t.table_number}`} style={{ width: 164, height: 164, margin: '0 auto 10px', borderRadius: 10, border: '1px solid var(--adm-border)' }} />
-              )}
-              <div style={{ fontSize: '0.78rem', color: 'var(--adm-muted)', marginBottom: 10 }}>
-                {t.display_label} • {t.seating_capacity} seats
-              </div>
-              <button type="button" className="adm-btn adm-btn-sm" style={{ width: '100%' }} onClick={() => downloadQr(t)}>
-                <Download size={14} /> Download QR PNG
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

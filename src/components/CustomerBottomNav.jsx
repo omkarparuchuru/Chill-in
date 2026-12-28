@@ -15,6 +15,7 @@ import {
   Smartphone,
   Download,
   ArrowRight,
+  Gift,
 } from 'lucide-react';
 import { BRAND_INFO } from '../data/menuData';
 import { formatINR, formatISTDateTime, formatOrderType } from '../lib/format';
@@ -229,6 +230,18 @@ export default function CustomerBottomNav({
                     <Download size={16} />
                   </button>
                 )}
+
+                <Link
+                  to="/rewards"
+                  className="cust-more-row"
+                  onClick={() => setMoreOpen(false)}
+                >
+                  <span className="cust-more-row-left">
+                    <Gift size={18} color="#BE185D" />
+                    Chill-In Rewards &amp; Refer
+                  </span>
+                  <ArrowRight size={15} />
+                </Link>
 
                 <button
                   type="button"

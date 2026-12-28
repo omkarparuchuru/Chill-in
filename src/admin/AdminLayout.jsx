@@ -15,6 +15,11 @@ import {
   QrCode,
   MessageSquareHeart,
   Users,
+  UserRound,
+  Gift,
+  Share2,
+  Megaphone,
+  TrendingUp,
   FileDown,
   Settings,
   LogOut,
@@ -82,6 +87,16 @@ const NAV_GROUPS = [
       { to: '/admin/expenses', label: 'Expenses', icon: Receipt, perm: 'expenses' },
       { to: '/admin/analytics', label: 'Analytics & Profit', icon: BarChart3, perm: 'analytics' },
       { to: '/admin/reports', label: 'Reports & Export', icon: FileDown, perm: 'reports' },
+    ],
+  },
+  {
+    label: 'Growth & CRM',
+    items: [
+      { to: '/admin/customers', label: 'Customers', icon: UserRound, perm: 'analytics' },
+      { to: '/admin/loyalty', label: 'Loyalty & Rewards', icon: Gift, perm: 'offers' },
+      { to: '/admin/referrals', label: 'Referrals & Coupons', icon: Share2, perm: 'offers' },
+      { to: '/admin/campaigns', label: 'Campaigns & Logs', icon: Megaphone, perm: 'offers' },
+      { to: '/admin/customer-analytics', label: 'Customer Analytics', icon: TrendingUp, perm: 'analytics' },
     ],
   },
   {
