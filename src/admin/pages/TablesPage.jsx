@@ -37,8 +37,8 @@ export default function TablesPage() {
           .order('opened_at', { ascending: false }),
         supabase
           .from('table_service_requests')
-          .select('id, table_id, request_type, note, status, created_at')
-          .in('status', ['pending', 'acknowledged'])
+          .select('id, table_id, table_number, request_type, note, status, created_at')
+          .in('status', ['open', 'acknowledged'])
           .order('created_at', { ascending: false }),
       ]);
       if (sessRes.error || reqRes.error) {
@@ -61,8 +61,8 @@ export default function TablesPage() {
     try {
       const payload =
         nextStatus === 'resolved'
-          ? { status: 'resolved', resolved_at: new Date().toISOString() }
-          : { status: nextStatus };
+          ? { status: 'resolved', handled_at: new Date().toISOString() }
+          : { status: nextStatus, handled_at: new Date().toISOString() };
       const { error } = await supabase.from('table_service_requests').update(payload).eq('id', reqId);
       if (error) showToast(error.message, 'error');
       else {
@@ -160,13 +160,13 @@ export default function TablesPage() {
                     padding: '10px 12px',
                     borderRadius: 10,
                     border: '1px solid var(--adm-border)',
-                    background: r.request_type === 'bill' ? '#ECFDF5' : '#FFFBEB',
+                    background: r.request_type === 'request_bill' ? '#ECFDF5' : '#FFFBEB',
                   }}
                 >
                   <div>
                     <strong>
-                      {tbl ? `Table ${tbl.table_number}` : 'Table'} •{' '}
-                      {r.request_type === 'bill' ? 'Bill Requested' : 'Waiter Called'}
+                      {tbl ? `Table ${tbl.table_number}` : `Table ${r.table_number || ''}`} •{' '}
+                      {r.request_type === 'request_bill' ? 'Bill Requested' : 'Waiter Called'}
                     </strong>
                     <div style={{ fontSize: '0.76rem', color: 'var(--adm-muted)' }}>
                       {formatISTDateTime(r.created_at)}
@@ -174,7 +174,7 @@ export default function TablesPage() {
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    {r.status === 'pending' && (
+                    {r.status === 'open' && (
                       <button
                         type="button"
                         className="adm-btn adm-btn-sm"

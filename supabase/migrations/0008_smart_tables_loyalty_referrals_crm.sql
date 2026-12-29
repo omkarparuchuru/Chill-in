@@ -440,7 +440,7 @@ DECLARE
 BEGIN
   SELECT * INTO v_table
   FROM public.restaurant_tables
-  WHERE qr_token = p_table_token AND is_active = TRUE;
+  WHERE table_token = p_table_token AND is_active = TRUE;
 
   IF NOT FOUND THEN
     RETURN jsonb_build_object('ok', FALSE, 'error', 'Invalid or inactive table QR code');

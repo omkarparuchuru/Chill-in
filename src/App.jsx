@@ -66,6 +66,7 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [orderMode, setOrderMode] = useState('dine-in');
   const [qrTable, setQrTable] = useState(null);
+  const [qrTableSession, setQrTableSession] = useState(null);
   const [tableReqBusy, setTableReqBusy] = useState(false);
   const [tableReqMsg, setTableReqMsg] = useState('');
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
@@ -123,6 +124,16 @@ export default function App() {
         if (active && row?.is_active) {
           setQrTable({ ...row, table_token: token });
           setOrderMode('dine-in');
+          try {
+            const { data: sess } = await supabase.rpc('open_or_get_table_session', {
+              p_table_token: token,
+            });
+            if (active && sess?.ok && sess?.session_token) {
+              setQrTableSession(sess);
+            }
+          } catch {
+            // Optional session RPC before 0008 migration is applied
+          }
         }
       } catch (err) {
         console.error('validate_table_token failed:', err);
@@ -213,16 +224,32 @@ export default function App() {
     setTableReqBusy(true);
     setTableReqMsg('');
     try {
-      const { error } = await supabase.rpc('create_table_service_request', {
-        p_table_token: qrTable.table_token,
+      let sessionToken = qrTableSession?.session_token || null;
+      if (!sessionToken) {
+        const { data: sess } = await supabase.rpc('open_or_get_table_session', {
+          p_table_token: qrTable.table_token,
+        });
+        if (sess?.ok && sess?.session_token) {
+          setQrTableSession(sess);
+          sessionToken = sess.session_token;
+        }
+      }
+      if (!sessionToken) {
+        setTableReqMsg('Table request unavailable — please call our staff.');
+        return;
+      }
+      const { data, error } = await supabase.rpc('create_table_service_request', {
+        p_session_token: sessionToken,
         p_request_type: requestType,
         p_note: null,
       });
       if (error) {
         setTableReqMsg(error.message || 'Could not send request. Please call our staff.');
+      } else if (data?.rate_limited) {
+        setTableReqMsg('Already sent — staff will be with you shortly!');
       } else {
         setTableReqMsg(
-          requestType === 'bill'
+          requestType === 'request_bill'
             ? `Bill requested for Table ${qrTable.table_number}!`
             : `Waiter notified for Table ${qrTable.table_number}!`
         );
@@ -517,7 +544,7 @@ export default function App() {
             <button
               type="button"
               disabled={tableReqBusy}
-              onClick={() => sendTableServiceRequest('waiter')}
+              onClick={() => sendTableServiceRequest('call_waiter')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -536,7 +563,7 @@ export default function App() {
             <button
               type="button"
               disabled={tableReqBusy}
-              onClick={() => sendTableServiceRequest('bill')}
+              onClick={() => sendTableServiceRequest('request_bill')}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
