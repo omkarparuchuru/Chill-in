@@ -38,10 +38,7 @@ export default function PosPage() {
   const [customerPhone, setCustomerPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [discountRupees, setDiscountRupees] = useState('');
-  const [payMode, setPayMode] = useState('cash'); // cash | upi | card | split | pending
-  const [splitCash, setSplitCash] = useState('');
-  const [splitUpi, setSplitUpi] = useState('');
-  const [splitCard, setSplitCard] = useState('');
+  const [payMode, setPayMode] = useState('cash'); // cash | upi | pending
   const [idempotencyKey, setIdempotencyKey] = useState(() => randomIdempotencyKey('pos'));
   const [submitting, setSubmitting] = useState(false);
   const [lastBill, setLastBill] = useState(null);
@@ -138,7 +135,14 @@ export default function PosPage() {
 
   useEffect(() => {
     if (orderType === 'dine_in' && tableNumber) {
-      setOpenTableOrders(occupiedByTable[String(tableNumber).trim()] || []);
+      const list = occupiedByTable[String(tableNumber).trim()] || [];
+      setOpenTableOrders(list);
+      // Auto-fill customer details from the active table so repeat orders don't re-ask!
+      if (list.length > 0) {
+        const latest = list[list.length - 1];
+        if (!customerName.trim() && latest.customer_name) setCustomerName(latest.customer_name);
+        if (!customerPhone.trim() && latest.customer_phone) setCustomerPhone(latest.customer_phone);
+      }
     } else {
       setOpenTableOrders([]);
     }
@@ -260,15 +264,8 @@ export default function PosPage() {
     }
 
     let payments = [];
-    if (payMode === 'cash' || payMode === 'upi' || payMode === 'card') {
+    if (payMode === 'cash' || payMode === 'upi') {
       payments = [{ method: payMode, amount_paise: totalPaise }];
-    } else if (payMode === 'split') {
-      const c = Math.round(Number(splitCash || 0) * 100);
-      const u = Math.round(Number(splitUpi || 0) * 100);
-      const k = Math.round(Number(splitCard || 0) * 100);
-      if (c > 0) payments.push({ method: 'cash', amount_paise: c });
-      if (u > 0) payments.push({ method: 'upi', amount_paise: u });
-      if (k > 0) payments.push({ method: 'card', amount_paise: k });
     }
 
     setSubmitting(true);
@@ -311,12 +308,12 @@ export default function PosPage() {
       setCart([]);
       setDiscountRupees('');
       setNotes('');
-      setCustomerName('');
-      setCustomerPhone('');
-      if (orderType === 'takeaway') setTableNumber('');
-      setSplitCash('');
-      setSplitUpi('');
-      setSplitCard('');
+      // Keep customer details & table filled for Dine-In repeat orders until table is closed!
+      if (orderType === 'takeaway') {
+        setCustomerName('');
+        setCustomerPhone('');
+        setTableNumber('');
+      }
       setIdempotencyKey(randomIdempotencyKey('pos'));
       showToast(`Order ${data.order_number} added${orderType === 'dine_in' && tableNumber ? ` to Table ${tableNumber}` : ''}!`, 'success');
       loadOpenTableSummary();
@@ -445,7 +442,18 @@ export default function PosPage() {
                   <button
                     key={num}
                     type="button"
-                    onClick={() => setTableNumber(num)}
+                    onClick={() => {
+                      setTableNumber(num);
+                      const existing = occupiedByTable[num] || [];
+                      if (existing.length > 0) {
+                        const latest = existing[existing.length - 1];
+                        setCustomerName(latest.customer_name || '');
+                        setCustomerPhone(latest.customer_phone || '');
+                      } else {
+                        setCustomerName('');
+                        setCustomerPhone('');
+                      }
+                    }}
                     className={`adm-btn adm-btn-sm ${active ? 'adm-btn-primary' : ''}`}
                     style={{
                       position: 'relative',
@@ -531,6 +539,8 @@ export default function PosPage() {
                       setCombinedReceipt(snapshot);
                       showToast(`Table ${tableNumber} completed! Combined bill generated.`, 'success');
                       setTableNumber('');
+                      setCustomerName('');
+                      setCustomerPhone('');
                       loadOpenTableSummary();
                     } catch (err) {
                       showToast(err?.message || 'Run migration 0009 to enable one-click table close.', 'error');
@@ -615,26 +625,19 @@ export default function PosPage() {
 
         <div style={{ marginBottom: 10 }}>
           <label className="adm-label">Payment Mode</label>
-          <div className="adm-pos-pay-grid">
-            {['cash', 'upi', 'card', 'split', 'pending'].map((m) => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+            {['cash', 'upi', 'pending'].map((m) => (
               <button
                 key={m}
                 type="button"
                 className={`adm-btn adm-btn-sm ${payMode === m ? 'adm-btn-primary' : ''}`}
-                style={{ padding: '5px 4px', fontSize: '0.73rem', textTransform: 'uppercase' }}
+                style={{ padding: '7px 4px', fontSize: '0.76rem', textTransform: 'uppercase' }}
                 onClick={() => setPayMode(m)}
               >
                 {m}
               </button>
             ))}
           </div>
-          {payMode === 'split' && (
-            <div className="adm-pos-split-grid">
-              <input className="adm-input" type="number" min="0" placeholder="Cash ₹" value={splitCash} onChange={(e) => setSplitCash(e.target.value)} />
-              <input className="adm-input" type="number" min="0" placeholder="UPI ₹" value={splitUpi} onChange={(e) => setSplitUpi(e.target.value)} />
-              <input className="adm-input" type="number" min="0" placeholder="Card ₹" value={splitCard} onChange={(e) => setSplitCard(e.target.value)} />
-            </div>
-          )}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.86rem', marginBottom: 12 }}>
