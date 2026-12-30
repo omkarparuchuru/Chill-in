@@ -3360,6 +3360,101 @@ img {
   100% { opacity: 1; transform: translateY(0); }
 }
 
+/* Layered Photorealistic Falling Rolls → Real Chill-In Cup (v5) */
+.ci-scene-wrap {
+  overflow: visible !important;
+  animation: none !important;
+}
+
+.ci-scene-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Front cup body visible immediately (rolls land right behind its pink rim!) */
+.ci-cup-base {
+  clip-path: inset(46% 0 0 0);
+  z-index: 4;
+  opacity: 0;
+  animation: ciCupAppear 0.55s ease-out 0.1s forwards;
+}
+
+/* Center Strawberry Pink Roll falls straight down from top */
+.ci-fall-berry {
+  clip-path: polygon(39% 14%, 64% 14%, 62% 52%, 40% 52%);
+  z-index: 1;
+  opacity: 0;
+  animation: ciRealDropTop 0.85s cubic-bezier(0.22, 1.15, 0.36, 1) 0.55s forwards;
+}
+
+/* Left Dark Chocolate Caramel Roll swoops in from top-left */
+.ci-fall-choco {
+  clip-path: polygon(16% 20%, 40% 20%, 50% 56%, 22% 56%);
+  z-index: 2;
+  opacity: 0;
+  animation: ciRealDropLeft 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 0.85s forwards;
+}
+
+/* Right Sky-Blue Blueberry Roll swoops in from top-right */
+.ci-fall-blue {
+  clip-path: polygon(59% 24%, 82% 24%, 76% 56%, 48% 56%);
+  z-index: 3;
+  opacity: 0;
+  animation: ciRealDropRight 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 1.15s forwards;
+}
+
+/* Smooth cross-fade to unclipped studio photo once all 3 rolls settle */
+.ci-final-merge {
+  z-index: 5;
+  opacity: 0;
+  animation: ciFinalMerge 0.55s ease-out 2.0s forwards;
+}
+
+.ci-real-vignette {
+  z-index: 6;
+}
+
+.ci-real-cup-label {
+  z-index: 7;
+  animation: ciLabelReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.1s forwards !important;
+}
+
+.ci-real-brand {
+  animation: ciFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.35s forwards !important;
+}
+
+@keyframes ciCupAppear {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ciRealDropTop {
+  0% { opacity: 0; transform: translate(0, -190px) scale(0.82) rotate(10deg); }
+  65% { opacity: 1; transform: translate(0, 10px) scale(1.03) rotate(-2deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes ciRealDropLeft {
+  0% { opacity: 0; transform: translate(-170px, -180px) scale(0.8) rotate(-32deg); }
+  65% { opacity: 1; transform: translate(4px, 10px) scale(1.03) rotate(3deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes ciRealDropRight {
+  0% { opacity: 0; transform: translate(170px, -180px) scale(0.8) rotate(32deg); }
+  65% { opacity: 1; transform: translate(-4px, 10px) scale(1.03) rotate(-3deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes ciFinalMerge {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (max-width: 480px) {
   .container {
     padding: 0 14px;
