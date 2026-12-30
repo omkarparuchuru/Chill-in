@@ -83,18 +83,34 @@ export default function RewardsPage() {
 
   const handleJoin = async (e) => {
     e.preventDefault();
-    if (!fullName.trim()) {
-      showToast('Please enter your name.', 'warning');
+    const cleanName = fullName.trim();
+    const digitsOnly = phone.replace(/\D/g, '');
+    const validPhone =
+      digitsOnly.length === 10 || (digitsOnly.length === 12 && digitsOnly.startsWith('91'));
+    if (cleanName.length < 2) {
+      showToast('Please enter your full name.', 'warning');
+      return;
+    }
+    if (!validPhone) {
+      showToast('Please enter a valid 10-digit WhatsApp number.', 'warning');
+      return;
+    }
+    if (!orderConsent) {
+      showToast('Please accept order status updates to continue.', 'warning');
+      return;
+    }
+    if (!marketingConsent) {
+      showToast('Please accept Chill-In offers & reward reminders to continue.', 'warning');
       return;
     }
     setJoining(true);
     setError('');
     try {
       const { data, error: err } = await supabase.rpc('create_guest_membership', {
-        p_full_name: fullName.trim(),
-        p_phone: phone.trim() || null,
-        p_order_updates_consent: orderConsent,
-        p_marketing_consent: marketingConsent,
+        p_full_name: cleanName,
+        p_phone: phone.trim(),
+        p_order_updates_consent: true,
+        p_marketing_consent: true,
       });
       if (err) throw err;
       if (data?.ownership_token) {
@@ -400,41 +416,66 @@ export default function RewardsPage() {
             )}
           </div>
         ) : (
-          <form onSubmit={handleJoin} style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 20, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.15rem' }}>Get Your Free Digital Stamp Card</h2>
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-              No password or OTP required. Your private membership card stays secured by an unguessable token on this device.
-            </p>
-            <input
-              className="search-input"
-              style={{ paddingLeft: 14, borderRadius: 12 }}
-              placeholder="Your Name *"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-            />
-            <input
-              className="search-input"
-              style={{ paddingLeft: 14, borderRadius: 12 }}
-              placeholder="WhatsApp Number (optional)"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              <input type="checkbox" checked={orderConsent} onChange={(e) => setOrderConsent(e.target.checked)} style={{ marginTop: 3 }} />
-              <span>Receive order status updates for my orders.</span>
-            </label>
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              <input type="checkbox" checked={marketingConsent} onChange={(e) => setMarketingConsent(e.target.checked)} style={{ marginTop: 3 }} />
-              <span>Receive optional Chill-In offers, new launches &amp; reward reminders.</span>
-            </label>
-            <button type="submit" disabled={joining} className="btn-primary" style={{ justifyContent: 'center', marginTop: 4 }}>
+          <form onSubmit={handleJoin} style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 22, padding: 24, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'var(--shadow-sm)' }}>
+            <div>
+              <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.2rem', color: 'var(--bg-cocoa)', marginBottom: 4 }}>
+                Create Your Digital Stamp Card
+              </h2>
+              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
+                All fields below are required to activate your card and referral code.
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <label htmlFor="rw-name" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--bg-cocoa)' }}>
+                Full Name *
+              </label>
+              <input
+                id="rw-name"
+                className="search-input"
+                style={{ paddingLeft: 14, borderRadius: 12 }}
+                placeholder="Enter your full name"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <label htmlFor="rw-phone" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--bg-cocoa)' }}>
+                WhatsApp Number *
+              </label>
+              <input
+                id="rw-phone"
+                className="search-input"
+                style={{ paddingLeft: 14, borderRadius: 12 }}
+                placeholder="10-digit WhatsApp number"
+                type="tel"
+                inputMode="tel"
+                maxLength={13}
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+
+            <div style={{ background: 'var(--bg-cream)', border: '1px solid var(--border-soft)', borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: '0.82rem', color: 'var(--bg-cocoa)', cursor: 'pointer' }}>
+                <input type="checkbox" required checked={orderConsent} onChange={(e) => setOrderConsent(e.target.checked)} style={{ marginTop: 3, accentColor: 'var(--accent-berry)' }} />
+                <span>Receive order status updates for my orders. <strong>*</strong></span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: '0.82rem', color: 'var(--bg-cocoa)', cursor: 'pointer' }}>
+                <input type="checkbox" required checked={marketingConsent} onChange={(e) => setMarketingConsent(e.target.checked)} style={{ marginTop: 3, accentColor: 'var(--accent-berry)' }} />
+                <span>Receive Chill-In offers, new launches &amp; reward reminders. <strong>*</strong></span>
+              </label>
+            </div>
+
+            <button type="submit" disabled={joining} className="btn-primary" style={{ justifyContent: 'center', marginTop: 2, padding: '12px 18px' }}>
               <CheckCircle2 size={16} />
               <span>{joining ? 'Creating Card...' : 'Create Digital Rewards Card'}</span>
             </button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.74rem', color: 'var(--text-muted)', justifyContent: 'center' }}>
-              <ShieldCheck size={14} /> Ordering works without joining Rewards.
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: 'var(--text-muted)', justifyContent: 'center' }}>
+              <ShieldCheck size={14} /> Ordering from the menu works without joining Rewards.
             </div>
           </form>
         )}

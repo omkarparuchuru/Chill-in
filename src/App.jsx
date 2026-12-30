@@ -408,11 +408,8 @@ export default function App() {
             </>
           ) : (
             <>
-              <span className="promo-pill">10% INSTANT DISCOUNT</span>
-              <span>{BRAND_INFO.socialPromoText}</span>
-              <span className="promo-pill" style={{ background: 'rgba(255,255,255,0.12)', color: '#FCE29C' }}>
-                Prep Time: {BRAND_INFO.prepTimeStandard}
-              </span>
+              <span className="promo-pill">10% OFF</span>
+              <span>Follow us on social media for 10% instant discount</span>
             </>
           )}
         </div>
