@@ -3455,6 +3455,36 @@ img {
   to { opacity: 1; }
 }
 
+/* Clean zero-seam single photorealistic cup reveal (v7) */
+.ci-clean-hero {
+  overflow: hidden !important;
+  animation: ciRealZoom 1.15s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.ci-clean-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(243, 217, 146, 0.28) 49%, transparent 68%);
+  transform: translateX(-110%);
+  animation: ciSheenPass 1.6s ease-out 0.45s forwards;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ci-real-cup-label {
+  animation: ciLabelReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards !important;
+}
+
+.ci-real-brand {
+  animation: ciFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards !important;
+}
+
+@keyframes ciSheenPass {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(130%); }
+}
+
 @media (max-width: 480px) {
   .container {
     padding: 0 14px;

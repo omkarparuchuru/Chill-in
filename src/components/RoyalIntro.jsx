@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const SESSION_KEY = 'chillin_royal_intro_done_v6';
+const SESSION_KEY = 'chillin_royal_intro_done_v7';
 
 export default function RoyalIntro() {
   const [visible, setVisible] = useState(() => {
@@ -17,7 +17,7 @@ export default function RoyalIntro() {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const t1 = window.setTimeout(() => setLeaving(true), 3400);
+    const t1 = window.setTimeout(() => setLeaving(true), 2550);
     const t2 = window.setTimeout(() => {
       try {
         sessionStorage.setItem(SESSION_KEY, '1');
@@ -25,7 +25,7 @@ export default function RoyalIntro() {
         // ignore storage limits
       }
       setVisible(false);
-    }, 4050);
+    }, 3200);
 
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -41,7 +41,7 @@ export default function RoyalIntro() {
       // ignore
     }
     setLeaving(true);
-    window.setTimeout(() => setVisible(false), 380);
+    window.setTimeout(() => setVisible(false), 360);
   };
 
   if (!visible) return null;
@@ -55,42 +55,13 @@ export default function RoyalIntro() {
       <div className="ci-real-glow" aria-hidden="true" />
 
       <div className="ci-real-stack">
-        <div className="ci-real-photo-wrap ci-scene-wrap">
-          {/* Layer 1: Falling Strawberry Pink Roll (from straight top) */}
-          <img
-            src="/images/intro-hero-cup.jpg"
-            alt=""
-            aria-hidden="true"
-            className="ci-scene-layer ci-fall-berry"
-          />
-          {/* Layer 2: Falling Dark Chocolate Caramel Roll (from top-left) */}
-          <img
-            src="/images/intro-hero-cup.jpg"
-            alt=""
-            aria-hidden="true"
-            className="ci-scene-layer ci-fall-choco"
-          />
-          {/* Layer 3: Falling Sky-Blue Blueberry Roll (from top-right) */}
-          <img
-            src="/images/intro-hero-cup.jpg"
-            alt=""
-            aria-hidden="true"
-            className="ci-scene-layer ci-fall-blue"
-          />
-          {/* Layer 4: The Empty Real Cocoa Cup (sits in front so rolls drop INSIDE) */}
+        <div className="ci-real-photo-wrap ci-clean-hero">
           <img
             src="/images/intro-hero-cup.jpg"
             alt="Chill-In signature dark chocolate, strawberry and blueberry ice cream rolls"
-            className="ci-scene-layer ci-cup-base"
+            className="ci-real-photo"
           />
-          {/* Layer 5: Seamless Final Full Image once all 3 rolls settle */}
-          <img
-            src="/images/intro-hero-cup.jpg"
-            alt=""
-            aria-hidden="true"
-            className="ci-scene-layer ci-final-merge"
-          />
-
+          <div className="ci-clean-sheen" aria-hidden="true" />
           <div className="ci-real-vignette" aria-hidden="true" />
           <div className="ci-real-cup-label" aria-hidden="true">
             Chill-<span>in</span>
