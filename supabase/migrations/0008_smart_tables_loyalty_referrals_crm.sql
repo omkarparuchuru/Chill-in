@@ -13,7 +13,7 @@
 --   * Timezone: Asia/Kolkata.
 -- ============================================================================
 
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
 
 -- ----------------------------------------------------------------------------
 -- 0. Safe additive columns on existing store_settings & orders
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS public.table_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   table_id UUID NOT NULL REFERENCES public.restaurant_tables(id) ON DELETE CASCADE,
   table_number TEXT NOT NULL,
-  session_token TEXT NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(24), 'hex'),
+  session_token TEXT NOT NULL UNIQUE DEFAULT encode(extensions.gen_random_bytes(24), 'hex'),
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'bill_requested', 'closed')),
   guest_count INTEGER NOT NULL DEFAULT 1 CHECK (guest_count >= 1 AND guest_count <= 30),
   bill_requested_at TIMESTAMPTZ,
@@ -108,7 +108,7 @@ CREATE INDEX IF NOT EXISTS idx_table_service_requests_open
 CREATE TABLE IF NOT EXISTS public.customer_memberships (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   member_code TEXT NOT NULL UNIQUE,
-  ownership_token TEXT NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(24), 'hex'),
+  ownership_token TEXT NOT NULL UNIQUE DEFAULT encode(extensions.gen_random_bytes(24), 'hex'),
   full_name TEXT NOT NULL,
   phone TEXT,
   phone_verified BOOLEAN NOT NULL DEFAULT FALSE,
@@ -433,7 +433,7 @@ CREATE OR REPLACE FUNCTION public.open_or_get_table_session(p_table_token TEXT)
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_table public.restaurant_tables%ROWTYPE;
@@ -479,7 +479,7 @@ CREATE OR REPLACE FUNCTION public.create_table_service_request(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_session public.table_sessions%ROWTYPE;
@@ -538,7 +538,7 @@ CREATE OR REPLACE FUNCTION public.close_table_session(p_session_id UUID)
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 BEGIN
   IF NOT public.has_staff_role(ARRAY['owner', 'manager', 'cashier']) THEN
@@ -567,7 +567,7 @@ CREATE OR REPLACE FUNCTION public.create_guest_membership(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_code TEXT;
@@ -578,8 +578,8 @@ BEGIN
     RAISE EXCEPTION 'Name is required';
   END IF;
 
-  v_code := 'CIR-' || UPPER(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
-  v_ref_code := 'CHILL-' || UPPER(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
+  v_code := 'CIR-' || UPPER(substr(encode(extensions.gen_random_bytes(4), 'hex'), 1, 6));
+  v_ref_code := 'CHILL-' || UPPER(substr(encode(extensions.gen_random_bytes(4), 'hex'), 1, 6));
 
   INSERT INTO public.customer_memberships (member_code, full_name, phone)
   VALUES (v_code, LEFT(TRIM(p_full_name), 80), NULLIF(LEFT(TRIM(COALESCE(p_phone, '')), 20), ''))
@@ -609,7 +609,7 @@ CREATE OR REPLACE FUNCTION public.get_membership_by_token(p_ownership_token TEXT
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_m public.customer_memberships%ROWTYPE;
@@ -673,7 +673,7 @@ CREATE OR REPLACE FUNCTION public.issue_loyalty_stamp_for_order(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_order public.orders%ROWTYPE;
@@ -721,7 +721,7 @@ BEGIN
 
   IF v_new_balance >= v_prog.stamps_required THEN
     v_new_balance := v_new_balance - v_prog.stamps_required;
-    v_reward_code := 'RWD-' || UPPER(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
+    v_reward_code := 'RWD-' || UPPER(substr(encode(extensions.gen_random_bytes(4), 'hex'), 1, 6));
     INSERT INTO public.loyalty_rewards (membership_id, program_id, reward_code, title, reward_item_id, discount_paise, expires_at)
     VALUES (p_membership_id, v_prog.id, v_reward_code, v_prog.reward_title, v_prog.reward_item_id, v_prog.reward_discount_paise, NOW() + make_interval(days => v_prog.reward_expiry_days));
 
@@ -750,7 +750,7 @@ CREATE OR REPLACE FUNCTION public.redeem_loyalty_reward(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_r public.loyalty_rewards%ROWTYPE;
