@@ -77,6 +77,7 @@ Deno.serve(async (req) => {
 
     let sent = 0;
     const expiredIds: string[] = [];
+    const failures: Array<{ status?: number; message: string }> = [];
 
     await Promise.all(
       subs.map(async (sub) => {
@@ -95,6 +96,9 @@ Deno.serve(async (req) => {
           sent += 1;
         } catch (err) {
           const status = (err as { statusCode?: number })?.statusCode;
+          const message = (err as { body?: string; message?: string })?.body || (err as Error)?.message || 'Push error';
+          failures.push({ status, message: String(message).slice(0, 180) });
+          console.error('webpush send failed:', status, message);
           if (status === 404 || status === 410) {
             expiredIds.push(sub.id);
           }
@@ -107,7 +111,7 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ sent, removedExpired: expiredIds.length, total: subs.length }),
+      JSON.stringify({ sent, removedExpired: expiredIds.length, total: subs.length, failures }),
       { headers: { ...CORS, 'Content-Type': 'application/json' } }
     );
   } catch (err) {

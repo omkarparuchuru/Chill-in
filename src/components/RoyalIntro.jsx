@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 
-const SESSION_KEY = 'chillin_royal_intro_done_v7';
+const INTRO_STORAGE_KEY = 'chillin_royal_intro_last_ts_v7';
+const INTRO_COOLDOWN_MS = 24 * 60 * 60 * 1000; // once per 24h so installed PWA opens straight to menu!
 
 export default function RoyalIntro() {
   const [visible, setVisible] = useState(() => {
     try {
-      return !sessionStorage.getItem(SESSION_KEY);
+      const last = Number(localStorage.getItem(INTRO_STORAGE_KEY) || 0);
+      return !last || Date.now() - last > INTRO_COOLDOWN_MS;
     } catch {
       return true;
     }
@@ -20,7 +22,7 @@ export default function RoyalIntro() {
     const t1 = window.setTimeout(() => setLeaving(true), 2550);
     const t2 = window.setTimeout(() => {
       try {
-        sessionStorage.setItem(SESSION_KEY, '1');
+        localStorage.setItem(INTRO_STORAGE_KEY, String(Date.now()));
       } catch {
         // ignore storage limits
       }
@@ -36,7 +38,7 @@ export default function RoyalIntro() {
 
   const dismissNow = () => {
     try {
-      sessionStorage.setItem(SESSION_KEY, '1');
+      localStorage.setItem(INTRO_STORAGE_KEY, String(Date.now()));
     } catch {
       // ignore
     }
