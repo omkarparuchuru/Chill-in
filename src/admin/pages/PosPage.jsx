@@ -44,6 +44,7 @@ export default function PosPage() {
   const [lastBill, setLastBill] = useState(null);
   const [openTableOrders, setOpenTableOrders] = useState([]);
   const [occupiedByTable, setOccupiedByTable] = useState({});
+  const [editingTableCustomer, setEditingTableCustomer] = useState(false);
   const [closingTable, setClosingTable] = useState(false);
   const [combinedReceipt, setCombinedReceipt] = useState(null);
   const [billDrawerOpen, setBillDrawerOpen] = useState(false);
@@ -247,8 +248,12 @@ export default function PosPage() {
       showToast('Add items to the bill first.', 'warning');
       return;
     }
-    const cleanName = customerName.trim();
-    const cleanPhone = customerPhone.trim();
+    const activeCustomer =
+      orderType === 'dine_in' && openTableOrders.length > 0
+        ? openTableOrders[openTableOrders.length - 1]
+        : null;
+    const cleanName = (customerName.trim() || activeCustomer?.customer_name || '').trim();
+    const cleanPhone = (customerPhone.trim() || activeCustomer?.customer_phone || '').trim();
     const normalizedPhone = normalizeIndianPhone(cleanPhone);
     if (!cleanName) {
       showToast('Customer Name is required to create a POS bill.', 'error');
@@ -444,6 +449,7 @@ export default function PosPage() {
                     type="button"
                     onClick={() => {
                       setTableNumber(num);
+                      setEditingTableCustomer(false);
                       const existing = occupiedByTable[num] || [];
                       if (existing.length > 0) {
                         const latest = existing[existing.length - 1];
@@ -589,31 +595,65 @@ export default function PosPage() {
           )}
         </div>
 
-        <div className="adm-pos-meta-grid">
-          <div className="adm-field">
-            <label className="adm-label">Customer Name *</label>
-            <input
-              className="adm-input"
-              required
-              placeholder="Enter customer name"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-            />
+        {orderType === 'dine_in' && tableNumber && openTableOrders.length > 0 && !editingTableCustomer ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '8px 10px',
+              marginBottom: 8,
+              borderRadius: 10,
+              background: '#F0FDF4',
+              border: '1px solid #BBF7D0',
+              fontSize: '0.8rem',
+            }}
+          >
+            <div style={{ color: '#166534' }}>
+              <strong>{customerName || openTableOrders[openTableOrders.length - 1]?.customer_name || 'Guest'}</strong>
+              {(customerPhone || openTableOrders[openTableOrders.length - 1]?.customer_phone)
+                ? ` • ${customerPhone || openTableOrders[openTableOrders.length - 1]?.customer_phone}`
+                : ''}
+              <div style={{ fontSize: '0.7rem', color: '#15803D' }}>
+                Linked to Table {tableNumber} — add items directly
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditingTableCustomer(true)}
+              style={{ fontSize: '0.74rem', fontWeight: 700, color: '#166534', textDecoration: 'underline' }}
+            >
+              Change
+            </button>
           </div>
-          <div className="adm-field">
-            <label className="adm-label">WhatsApp Number *</label>
-            <input
-              className="adm-input"
-              required
-              placeholder="10-digit mobile number"
-              type="tel"
-              inputMode="tel"
-              maxLength={13}
-              value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
-            />
+        ) : (
+          <div className="adm-pos-meta-grid">
+            <div className="adm-field">
+              <label className="adm-label">Customer Name *</label>
+              <input
+                className="adm-input"
+                required
+                placeholder="Enter customer name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
+            </div>
+            <div className="adm-field">
+              <label className="adm-label">WhatsApp Number *</label>
+              <input
+                className="adm-input"
+                required
+                placeholder="10-digit mobile number"
+                type="tel"
+                inputMode="tel"
+                maxLength={13}
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
+        )}
         <div className="adm-pos-meta-grid">
           <input className="adm-input" placeholder="Discount (₹)" type="number" min="0" value={discountRupees} onChange={(e) => setDiscountRupees(e.target.value)} />
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: 'var(--adm-text-2)', cursor: 'pointer', paddingLeft: 4 }}>
