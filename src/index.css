@@ -3485,6 +3485,125 @@ img {
   100% { transform: translateX(130%); }
 }
 
+/* ============================================================================
+   FULL-SITE ROYAL COLOR GRADING (MENU, CATEGORY BAR, CARDS, FOOTER)
+   ============================================================================ */
+body {
+  background: linear-gradient(180deg, #1B100E 0%, #241512 42%, #1A0F0D 100%) !important;
+  color: #F8EFE0 !important;
+}
+
+.front-hub-section {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(200, 155, 60, 0.14) 0%, transparent 50%),
+    linear-gradient(180deg, #1D1210 0%, #251513 55%, #1B100E 100%) !important;
+}
+
+.front-hub-title,
+.section-title,
+.category-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: #FFF8EC !important;
+}
+
+.front-hub-subtitle,
+.section-subtitle {
+  color: rgba(248, 239, 224, 0.78) !important;
+}
+
+.front-hub-eyebrow {
+  color: #F3D992 !important;
+}
+
+.front-pill-action {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.38) !important;
+  color: #FBF1DB !important;
+}
+
+.front-pill-action:hover,
+.front-pill-action.active {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 140%) !important;
+  color: #FFFFFF !important;
+  border-color: #E8C97A !important;
+}
+
+.filter-pill-btn {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.4) !important;
+  color: #F3D992 !important;
+}
+
+.front-section-card,
+.menu-card {
+  background: linear-gradient(165deg, #2A1916 0%, #1E1210 100%) !important;
+  border: 1.5px solid rgba(200, 155, 60, 0.35) !important;
+  color: #F8EFE0 !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+.front-section-card:hover,
+.menu-card:hover {
+  border-color: #E8C97A !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), 0 0 24px rgba(200, 155, 60, 0.2) !important;
+}
+
+.front-card-body h3,
+.menu-card-title,
+.menu-card h3 {
+  color: #FFF8EC !important;
+}
+
+.front-card-body p,
+.menu-card-desc,
+.menu-card p {
+  color: rgba(248, 239, 224, 0.72) !important;
+}
+
+.front-card-cta {
+  color: #F3D992 !important;
+}
+
+.menu-section,
+.menu-view-header,
+.category-tabs-wrap {
+  background: transparent !important;
+  color: #F8EFE0 !important;
+}
+
+.variant-chip,
+.addon-chip {
+  background: rgba(255, 248, 236, 0.07) !important;
+  border: 1px solid rgba(232, 201, 122, 0.3) !important;
+  color: #F8EFE0 !important;
+}
+
+.variant-chip.active,
+.addon-chip.active {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border-color: #F3D992 !important;
+  color: #FFFFFF !important;
+}
+
+.partners-section {
+  background: linear-gradient(180deg, #1B100E 0%, #140B09 100%) !important;
+  border-top: 1px solid rgba(200, 155, 60, 0.25) !important;
+}
+
+.cust-bottom-nav {
+  background: rgba(27, 16, 14, 0.96) !important;
+  border-top: 1px solid rgba(200, 155, 60, 0.38) !important;
+}
+
+.cust-bottom-item {
+  color: rgba(248, 239, 224, 0.65) !important;
+}
+
+.cust-bottom-item.active {
+  color: #F3D992 !important;
+  background: rgba(200, 155, 60, 0.16) !important;
+}
+
 @media (max-width: 480px) {
   .container {
     padding: 0 14px;
