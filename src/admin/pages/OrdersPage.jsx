@@ -302,14 +302,35 @@ export default function OrdersPage() {
                     </div>
                   </div>
                   {tbl !== 'Unassigned' && (
-                    <button
-                      type="button"
-                      className="adm-btn adm-btn-sm adm-btn-primary"
-                      style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }}
-                      onClick={() => openAddItems(tOrders[tOrders.length - 1])}
-                    >
-                      <Plus size={14} /> Add Extra Items to Table {tbl}
-                    </button>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 8 }}>
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-sm adm-btn-primary"
+                        style={{ justifyContent: 'center' }}
+                        onClick={() => openAddItems(tOrders[tOrders.length - 1])}
+                      >
+                        <Plus size={14} /> Add Items
+                      </button>
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-sm adm-btn-success"
+                        style={{ justifyContent: 'center' }}
+                        onClick={async () => {
+                          try {
+                            const { error: err } = await supabase.rpc('complete_table_orders', {
+                              p_table_number: tbl,
+                            });
+                            if (err) throw err;
+                            showToast(`Table ${tbl} completed and now empty!`, 'success');
+                            loadOrders();
+                          } catch (err) {
+                            showToast(err?.message || 'Run migration 0009_stamp_500_and_tables_1_to_10.sql first.', 'error');
+                          }
+                        }}
+                      >
+                        <Check size={14} /> Complete Table
+                      </button>
+                    </div>
                   )}
                   <div style={{ display: 'grid', gap: 8 }}>
                     {tOrders.map((o, idx) => (

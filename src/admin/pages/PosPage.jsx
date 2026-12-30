@@ -522,6 +522,11 @@ export default function PosPage() {
                   >
                     T{num}
                     {occCount > 0 && (
+                      <div style={{ fontSize: '0.58rem', lineHeight: 1, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>
+                        Reserved
+                      </div>
+                    )}
+                    {occCount > 0 && (
                       <span
                         style={{
                           position: 'absolute',
