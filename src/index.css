@@ -3661,6 +3661,220 @@ body {
   color: #F8EED8 !important;
 }
 
+/* ============================================================================
+   GLOBAL CONTRAST & COHESIVE ROYAL SURFACE FIXES (ALL PAGES & DRAWERS)
+   ============================================================================ */
+
+/* 1. White / Cream Drawers, Sheets & Modals -> Crisp Dark Espresso Text! */
+.cart-drawer,
+.cust-sheet,
+.feedback-modal,
+.adm-modal {
+  color: #1F1412 !important;
+}
+
+.cart-drawer h1,
+.cart-drawer h2,
+.cart-drawer h3,
+.cart-drawer h4,
+.cart-drawer .cart-header h2,
+.cart-drawer .cart-header h3,
+.cart-drawer .cart-item-price,
+.cart-drawer .cart-item-title,
+.cart-drawer strong,
+.cust-sheet h3,
+.cust-sheet strong,
+.feedback-modal h2,
+.feedback-modal h3,
+.feedback-modal strong {
+  color: #1F1412 !important;
+}
+
+.cart-drawer .btn-primary,
+.cart-drawer .qty-pill,
+.cart-drawer .qty-pill *,
+.cart-drawer .btn-primary *,
+.cart-drawer .whatsapp-btn,
+.cart-drawer .whatsapp-btn * {
+  color: #FFFFFF !important;
+}
+
+/* 2. Top Horizontal Category Nav Bar (seamless dark royal espresso!) */
+.section-nav-bar {
+  background: rgba(24, 14, 12, 0.96) !important;
+  border-bottom: 1px solid rgba(200, 155, 60, 0.32) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+}
+
+.section-nav-pill,
+.section-nav-btn,
+.cat-tab-btn,
+.sub-filter-pill,
+.pizza-filter-btn {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.32) !important;
+  color: #F4E9D6 !important;
+}
+
+.section-nav-pill.active,
+.section-nav-btn.active,
+.cat-tab-btn.active,
+.sub-filter-pill.active,
+.pizza-filter-btn.active {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border-color: #F3D992 !important;
+  color: #FFFFFF !important;
+}
+
+.section-nav-back {
+  background: #1F1412 !important;
+  border: 1px solid rgba(232, 201, 122, 0.55) !important;
+  color: #F3D992 !important;
+}
+
+/* 3. Category Banner Card (rich dark cocoa-to-burgundy card, crisp ivory title!) */
+.category-banner {
+  background: linear-gradient(135deg, #2A1916 0%, #3A1D24 60%, #1F1412 100%) !important;
+  border: 1.5px solid rgba(200, 155, 60, 0.42) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35) !important;
+  color: #F8EFE0 !important;
+}
+
+.category-banner h2,
+.category-banner h3,
+.category-banner .category-banner-title {
+  color: #FFF8EC !important;
+  font-family: 'Playfair Display', Georgia, serif !important;
+}
+
+.category-banner p,
+.category-banner-sub {
+  color: rgba(248, 239, 224, 0.8) !important;
+}
+
+.category-banner .badge-pill,
+.category-banner .meta-pill,
+.category-banner-top span {
+  background: rgba(255, 248, 236, 0.1) !important;
+  border: 1px solid rgba(232, 201, 122, 0.38) !important;
+  color: #F3D992 !important;
+}
+
+/* 4. Menu Card Variant / Price Buttons (refined dark royal gold pills!) */
+.variant-btn,
+.variant-pill,
+.size-btn,
+.menu-card .variant-list button {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.42) !important;
+  color: #F8EFE0 !important;
+}
+
+.variant-btn.active,
+.variant-pill.active,
+.size-btn.active,
+.menu-card .variant-list button.active {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border-color: #F3D992 !important;
+  color: #FFFFFF !important;
+}
+
+.variant-btn span,
+.variant-pill span {
+  color: #F3D992 !important;
+}
+
+/* Exact MenuCard & CartDrawer class fixes */
+.variant-pill.selected,
+.addon-chip.selected {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border-color: #F3D992 !important;
+  color: #FFFFFF !important;
+}
+
+.variant-pill.selected .v-price,
+.addon-chip.selected span {
+  color: #FFF8EC !important;
+}
+
+.menu-card .price-main {
+  color: #F3D992 !important;
+}
+
+.menu-card .price-parcel-hint {
+  color: rgba(248, 239, 224, 0.68) !important;
+}
+
+.menu-card .add-btn {
+  background: linear-gradient(135deg, #8B1E3F 0%, #B32E55 58%, #C89B3C 140%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(243, 217, 146, 0.35) !important;
+}
+
+.menu-card .mini-select {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.38) !important;
+  color: #FFF8EC !important;
+}
+
+.menu-card .mini-select option {
+  background: #1F1412 !important;
+  color: #FFF8EC !important;
+}
+
+.cart-drawer .cart-drawer-header,
+.cart-drawer .cart-drawer-header h2,
+.cart-drawer .cart-drawer-header h3,
+.cart-drawer .cart-drawer-title,
+.cart-drawer .cart-item-price,
+.cart-drawer .cart-item-subtotal,
+.cart-drawer .cart-row-price,
+.cart-drawer .cart-line-price,
+.cart-drawer .cart-item > div > strong,
+.cart-drawer .cart-summary,
+.cart-drawer .cart-summary * {
+  color: #1F1412 !important;
+}
+
+.cart-drawer .cart-item {
+  background: #FBF7F0 !important;
+  border-color: #E8DEC9 !important;
+}
+
+.cart-drawer .cart-drawer-footer button.place-order-btn,
+.cart-drawer .cart-drawer-footer button.place-order-btn * {
+  color: #FFFFFF !important;
+}
+
+.section-nav-bar a,
+.section-nav-bar button {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border-color: rgba(232, 201, 122, 0.36) !important;
+  color: #F8EFE0 !important;
+}
+
+.section-nav-bar button.active {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border-color: #F3D992 !important;
+  color: #FFFFFF !important;
+}
+
+.subcat-chip,
+.sub-nav-chip,
+.filter-chip {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.32) !important;
+  color: #F4E9D6 !important;
+}
+
+.subcat-chip.active,
+.sub-nav-chip.active,
+.filter-chip.active {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border-color: #F3D992 !important;
+  color: #FFFFFF !important;
+}
+
 @media (max-width: 480px) {
   .container {
     padding: 0 14px;
