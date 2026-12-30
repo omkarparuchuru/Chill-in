@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   RefreshCw,
   Search,
@@ -9,6 +10,7 @@ import {
   Clock,
   ChefHat,
   MessageCircle,
+  Plus,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
@@ -30,6 +32,16 @@ const STATUS_TABS = ['active', 'new', 'accepted', 'preparing', 'ready', 'complet
 export default function OrdersPage() {
   const { role } = useAuth();
   const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const openAddItems = (o) => {
+    const params = new URLSearchParams();
+    params.set('type', o.order_type === 'takeaway' ? 'takeaway' : 'dine_in');
+    if (o.table_number) params.set('table', String(o.table_number));
+    if (o.customer_name) params.set('name', o.customer_name);
+    if (o.customer_phone) params.set('phone', o.customer_phone);
+    navigate(`/admin/pos?${params.toString()}`);
+  };
 
   const [orders, setOrders] = useState([]);
   const [itemsByOrder, setItemsByOrder] = useState({});
@@ -289,6 +301,16 @@ export default function OrdersPage() {
                       {dueTotal > 0 && <div style={{ fontSize: '0.72rem', color: 'var(--adm-danger)', fontWeight: 700 }}>Due {formatINR(dueTotal)}</div>}
                     </div>
                   </div>
+                  {tbl !== 'Unassigned' && (
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-sm adm-btn-primary"
+                      style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }}
+                      onClick={() => openAddItems(tOrders[tOrders.length - 1])}
+                    >
+                      <Plus size={14} /> Add Extra Items to Table {tbl}
+                    </button>
+                  )}
                   <div style={{ display: 'grid', gap: 8 }}>
                     {tOrders.map((o, idx) => (
                       <div key={o.id} style={{ padding: 8, borderRadius: 10, background: 'var(--adm-surface-2)', border: '1px solid var(--adm-border)', fontSize: '0.8rem' }}>
@@ -479,6 +501,16 @@ export default function OrdersPage() {
                               title="Record Payment"
                             >
                               <Wallet size={13} /> Pay
+                            </button>
+                          )}
+                          {['owner', 'manager', 'cashier'].includes(role) && !['completed', 'cancelled', 'rejected'].includes(o.order_status) && (
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn-sm"
+                              onClick={() => openAddItems(o)}
+                              title="Add extra items for this customer/table"
+                            >
+                              <Plus size={13} /> Items
                             </button>
                           )}
                           <button type="button" className="adm-btn adm-btn-sm" onClick={() => handlePrint(o)} title="Print Receipt">

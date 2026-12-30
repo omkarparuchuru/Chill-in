@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Search,
   Plus,
@@ -17,6 +18,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 
 export default function PosPage() {
   const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [variantsByItem, setVariantsByItem] = useState({});
@@ -32,10 +34,12 @@ export default function PosPage() {
 
   // Cart & order metadata
   const [cart, setCart] = useState([]);
-  const [orderType, setOrderType] = useState('dine_in'); // dine_in | takeaway
-  const [tableNumber, setTableNumber] = useState('');
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
+  const [orderType, setOrderType] = useState(() =>
+    searchParams.get('type') === 'takeaway' ? 'takeaway' : 'dine_in'
+  ); // dine_in | takeaway
+  const [tableNumber, setTableNumber] = useState(() => searchParams.get('table') || '');
+  const [customerName, setCustomerName] = useState(() => searchParams.get('name') || '');
+  const [customerPhone, setCustomerPhone] = useState(() => searchParams.get('phone') || '');
   const [notes, setNotes] = useState('');
   const [discountRupees, setDiscountRupees] = useState('');
   const [payMode, setPayMode] = useState('cash'); // cash | upi | pending
@@ -133,6 +137,18 @@ export default function PosPage() {
     loadCatalogue();
     loadOpenTableSummary();
   }, [loadCatalogue, loadOpenTableSummary]);
+
+  // Realtime: whenever an order is completed/cancelled/inserted, immediately update T1-T10 empty/occupied badges!
+  useEffect(() => {
+    if (!supabase) return;
+    const ch = supabase
+      .channel('pos-open-tables-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, loadOpenTableSummary)
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [loadOpenTableSummary]);
 
   useEffect(() => {
     if (orderType === 'dine_in' && tableNumber) {
