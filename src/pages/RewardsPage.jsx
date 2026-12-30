@@ -149,7 +149,7 @@ export default function RewardsPage() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-cream)', padding: '22px 16px 80px' }}>
+    <div className="rewards-royal-page" style={{ minHeight: '100vh', padding: '22px 16px 80px' }}>
       <div style={{ maxWidth: 560, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
           <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', color: 'var(--bg-cocoa)', fontWeight: 700, fontSize: '0.9rem' }}>

@@ -121,7 +121,9 @@ export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('chillin-adm-theme') === 'dark');
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('chillin-adm-sound') !== 'off');
-  const [audioReady, setAudioReady] = useState(() => isOrderAudioReady());
+  const [audioReady, setAudioReady] = useState(
+    () => isOrderAudioReady() || localStorage.getItem('chillin-adm-audio-armed') === '1'
+  );
   const [notifications, setNotifications] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -195,7 +197,14 @@ export default function AdminLayout() {
 
   const armAudio = useCallback(async ({ test = false } = {}) => {
     const ok = await unlockOrderAudio();
-    setAudioReady(ok);
+    if (ok) {
+      setAudioReady(true);
+      try {
+        localStorage.setItem('chillin-adm-audio-armed', '1');
+      } catch {
+        // ignore
+      }
+    }
     if (test) {
       playNewOrderAlarm();
       if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
@@ -211,7 +220,14 @@ export default function AdminLayout() {
     if (!soundEnabled) return undefined;
     const onGesture = async () => {
       const ok = await unlockOrderAudio();
-      if (ok) setAudioReady(true);
+      if (ok) {
+        setAudioReady(true);
+        try {
+          localStorage.setItem('chillin-adm-audio-armed', '1');
+        } catch {
+          // ignore
+        }
+      }
     };
     window.addEventListener('pointerdown', onGesture, { once: true });
     window.addEventListener('keydown', onGesture, { once: true });
