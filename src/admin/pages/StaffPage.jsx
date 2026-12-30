@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { RefreshCw, ShieldCheck } from 'lucide-react';
+import { RefreshCw, ShieldCheck, UserPlus, Copy, X } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { formatISTDateTime } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
@@ -15,6 +15,14 @@ export default function StaffPage() {
   const [roles, setRoles] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [addOpen, setAddOpen] = useState(false);
+  const [savingStaff, setSavingStaff] = useState(false);
+  const [newStaff, setNewStaff] = useState({
+    id: '',
+    full_name: '',
+    email: '',
+    role_key: 'cashier',
+  });
 
   const loadData = useCallback(async () => {
     if (!supabase) return;
@@ -81,6 +89,64 @@ export default function StaffPage() {
     loadData();
   };
 
+  const handleAddStaff = async (e) => {
+    e.preventDefault();
+    const uid = newStaff.id.trim();
+    const name = newStaff.full_name.trim();
+    const email = newStaff.email.trim();
+    if (!uid || !name || !email) {
+      showToast('Enter Auth UUID, Full Name, and Email.', 'warning');
+      return;
+    }
+    setSavingStaff(true);
+    try {
+      const { error } = await supabase.from('profiles').upsert({
+        id: uid,
+        full_name: name,
+        email,
+        role_key: newStaff.role_key,
+        is_active: true,
+      });
+      if (error) throw error;
+      try {
+        await supabase.rpc('write_audit_log', {
+          p_action: 'staff_added',
+          p_entity_type: 'profiles',
+          p_entity_id: uid,
+          p_new_data: { email, role_key: newStaff.role_key },
+        });
+      } catch {
+        // ignore optional audit failure
+      }
+      showToast(`${name} added as ${newStaff.role_key}!`, 'success');
+      setNewStaff({ id: '', full_name: '', email: '', role_key: 'cashier' });
+      setAddOpen(false);
+      loadData();
+    } catch (err) {
+      showToast(err?.message || 'Could not add staff profile.', 'error');
+    } finally {
+      setSavingStaff(false);
+    }
+  };
+
+  const copyStaffSql = () => {
+    const sql = `INSERT INTO public.profiles (id, full_name, email, role_key, is_active)
+VALUES (
+  '${newStaff.id.trim() || 'PASTE-STAFF-AUTH-UUID-HERE'}'::uuid,
+  '${newStaff.full_name.trim() || 'Staff Full Name'}',
+  '${newStaff.email.trim() || 'staff@chillintenali.com'}',
+  '${newStaff.role_key}',
+  TRUE
+)
+ON CONFLICT (id) DO UPDATE SET
+  full_name = EXCLUDED.full_name,
+  email     = EXCLUDED.email,
+  role_key  = EXCLUDED.role_key,
+  is_active = TRUE;`;
+    navigator.clipboard?.writeText(sql);
+    showToast('Ready-to-run SQL copied!', 'success');
+  };
+
   return (
     <div>
       <div className="adm-toolbar">
@@ -92,7 +158,14 @@ export default function StaffPage() {
             </button>
           )}
         </div>
-        <button type="button" className="adm-btn" onClick={loadData}><RefreshCw size={15} /> Refresh</button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {isOwner && tab === 'staff' && (
+            <button type="button" className="adm-btn adm-btn-primary" onClick={() => setAddOpen(true)}>
+              <UserPlus size={15} /> Add New Staff
+            </button>
+          )}
+          <button type="button" className="adm-btn" onClick={loadData}><RefreshCw size={15} /> Refresh</button>
+        </div>
       </div>
 
       {tab === 'staff' ? (
@@ -162,6 +235,79 @@ export default function StaffPage() {
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {addOpen && (
+        <div className="adm-modal-backdrop" onClick={() => setAddOpen(false)}>
+          <form className="adm-modal" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()} onSubmit={handleAddStaff}>
+            <div className="adm-modal-header">
+              <h3 className="adm-card-title">Add New Staff Account</h3>
+              <button type="button" onClick={() => setAddOpen(false)}><X size={18} /></button>
+            </div>
+            <div className="adm-modal-body">
+              <div className="adm-alert info" style={{ marginBottom: 4, fontSize: '0.78rem' }}>
+                Step 1: In <strong>Supabase Dashboard → Authentication → Users</strong>, click <strong>Add User</strong> and copy their <strong>User UID</strong>.<br />
+                Step 2: Paste the UID below and save — zero SQL editing needed!
+              </div>
+              <div className="adm-field">
+                <label className="adm-label">Supabase Auth User UID *</label>
+                <input
+                  className="adm-input"
+                  required
+                  placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
+                  value={newStaff.id}
+                  onChange={(e) => setNewStaff({ ...newStaff, id: e.target.value })}
+                />
+              </div>
+              <div className="adm-form-grid">
+                <div className="adm-field">
+                  <label className="adm-label">Full Name *</label>
+                  <input
+                    className="adm-input"
+                    required
+                    placeholder="Staff Name"
+                    value={newStaff.full_name}
+                    onChange={(e) => setNewStaff({ ...newStaff, full_name: e.target.value })}
+                  />
+                </div>
+                <div className="adm-field">
+                  <label className="adm-label">Email *</label>
+                  <input
+                    className="adm-input"
+                    type="email"
+                    required
+                    placeholder="staff@chillintenali.com"
+                    value={newStaff.email}
+                    onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="adm-field">
+                <label className="adm-label">Role</label>
+                <select
+                  className="adm-select"
+                  value={newStaff.role_key}
+                  onChange={(e) => setNewStaff({ ...newStaff, role_key: e.target.value })}
+                >
+                  <option value="cashier">Cashier (POS &amp; Payments)</option>
+                  <option value="manager">Manager (Orders, Menu, Inventory, Reports)</option>
+                  <option value="kitchen">Kitchen Staff (Kitchen Display Only)</option>
+                </select>
+              </div>
+            </div>
+            <div className="adm-modal-footer" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+              <button type="button" className="adm-btn" onClick={copyStaffSql}>
+                <Copy size={14} /> Copy SQL
+              </button>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="button" className="adm-btn" onClick={() => setAddOpen(false)}>Cancel</button>
+                <button type="submit" disabled={savingStaff} className="adm-btn adm-btn-primary">
+                  <UserPlus size={14} /> {savingStaff ? 'Saving...' : 'Save Staff Account'}
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       )}
     </div>
