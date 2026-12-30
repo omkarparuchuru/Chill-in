@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const SESSION_KEY = 'chillin_royal_intro_done_v2';
+const SESSION_KEY = 'chillin_royal_intro_done_v3';
 
 export default function RoyalIntro() {
   const [visible, setVisible] = useState(() => {
@@ -17,7 +17,7 @@ export default function RoyalIntro() {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const t1 = window.setTimeout(() => setLeaving(true), 2900);
+    const t1 = window.setTimeout(() => setLeaving(true), 3200);
     const t2 = window.setTimeout(() => {
       try {
         sessionStorage.setItem(SESSION_KEY, '1');
@@ -25,7 +25,7 @@ export default function RoyalIntro() {
         // ignore storage limits
       }
       setVisible(false);
-    }, 3550);
+    }, 3850);
 
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -48,62 +48,52 @@ export default function RoyalIntro() {
 
   return (
     <div
-      className={`royal-intro ${leaving ? 'is-leaving' : ''}`}
+      className={`ci-intro ${leaving ? 'is-leaving' : ''}`}
       role="presentation"
-      aria-label="Chill-In Tenali Ice Cream Rolls cinematic intro"
+      aria-label="Chill-In Tenali welcome animation"
     >
-      {/* Floating Cold Frost Mist & Gold Dust */}
-      <div className="ri-frost-orb ri-orb-1" aria-hidden="true" />
-      <div className="ri-frost-orb ri-orb-2" aria-hidden="true" />
-      <div className="ri-sparkles" aria-hidden="true">
-        {Array.from({ length: 14 }).map((_, i) => (
-          <span key={i} className={`ri-spark ri-s-${i}`} />
-        ))}
+      <div className="ci-aura" aria-hidden="true" />
+
+      {/* Top Logo Crest */}
+      <div className="ci-top-brand">
+        <div className="ci-logo-ring">
+          <img src="/images/logo.jpg" alt="Chill-In Logo" className="ci-logo-img" />
+        </div>
+        <div className="ci-brand-word">Chill-In</div>
+        <div className="ci-brand-sub">TENALI &bull; ICE CREAM ROLLS</div>
       </div>
 
-      <div className="royal-intro-content">
-        {/* Animated Thai Ice Cream Roll on Cold Pan */}
-        <div className="ri-stage" aria-hidden="true">
-          <div className="ri-cold-pan">
-            <div className="ri-frost-sheen" />
-            <div className="ri-cream-ribbon" />
-            <div className="ri-roll ri-roll-1">
-              <div className="ri-swirl" />
-            </div>
-            <div className="ri-roll ri-roll-2">
-              <div className="ri-swirl" />
-            </div>
-            <div className="ri-roll ri-roll-3">
-              <div className="ri-swirl" />
-            </div>
-            <div className="ri-spatula">
-              <div className="ri-spatula-blade" />
-              <div className="ri-spatula-handle" />
-            </div>
-          </div>
-          <div className="ri-mist-cloud" />
-        </div>
+      {/* Cup Stage: Empty Chill-In Cup + 5 Ice Cream Rolls Flying In From Different Sides */}
+      <div className="ci-cup-stage" aria-hidden="true">
+        {/* 5 Rolled Ice Creams settling inside the cup */}
+        <div className="ci-roll ci-r1" />
+        <div className="ci-roll ci-r2" />
+        <div className="ci-roll ci-r3" />
+        <div className="ci-roll ci-r4" />
+        <div className="ci-roll ci-r5" />
 
-        {/* Gold Crest Logo & Shimmering Title */}
-        <div className="ri-brand-reveal">
-          <div className="royal-crest-ring ri-crest-sm">
-            <img
-              src="/images/logo.jpg"
-              alt="Chill-In Ice Cream Rolls"
-              className="royal-intro-logo ri-logo-sm"
-            />
-          </div>
-          <h1 className="royal-intro-title ri-title-shimmer">Chill-In</h1>
-          <div className="royal-intro-line" aria-hidden="true" />
-          <p className="royal-intro-sub">
-            Thailand Rolled Ice Creams &bull; Tenali
-          </p>
-        </div>
+        {/* Subtle golden sparkle pop when all rolls land */}
+        <div className="ci-pop-ring" />
+        <div className="ci-cherry" />
 
-        <button type="button" className="ri-skip-btn" onClick={dismissNow}>
-          Enter Menu &rarr;
-        </button>
+        {/* Cup Back Rim (sits behind rolls for real 3D depth) */}
+        <div className="ci-cup-back" />
+
+        {/* Cup Front Body (sits in front of rolls so they nest INSIDE!) */}
+        <div className="ci-cup-front">
+          <div className="ci-cup-rim" />
+          <div className="ci-cup-band">
+            <img src="/images/logo.jpg" alt="" className="ci-cup-mini-logo" />
+            <span>Chill-In</span>
+          </div>
+          <div className="ci-cup-shine" />
+        </div>
+        <div className="ci-cup-shadow" />
       </div>
+
+      <button type="button" className="ci-skip" onClick={dismissNow}>
+        Enter Menu &rarr;
+      </button>
     </div>
   );
 }

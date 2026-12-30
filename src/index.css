@@ -2890,6 +2890,350 @@ img {
   box-shadow: 0 14px 32px rgba(31, 20, 18, 0.36) !important;
 }
 
+/* ============================================================================
+   CHILL-IN CUP & FLYING ICE CREAM ROLLS INTRO (v3)
+   ============================================================================ */
+.ci-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(200, 155, 60, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(139, 30, 63, 0.32) 0%, transparent 55%),
+    linear-gradient(165deg, #160C0A 0%, #281412 52%, #120908 100%);
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+  overflow: hidden;
+}
+
+.ci-intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ci-aura {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 217, 146, 0.2) 0%, transparent 70%);
+  filter: blur(28px);
+  animation: ciPulse 2.8s ease-in-out infinite alternate;
+}
+
+.ci-top-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: ciFadeDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ci-logo-ring {
+  padding: 4px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #FFF2C2 0%, #C89B3C 50%, #7F5C17 100%);
+  box-shadow: 0 12px 30px rgba(200, 155, 60, 0.32);
+}
+
+.ci-logo-img {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  object-fit: cover;
+  display: block;
+}
+
+.ci-brand-word {
+  margin-top: 10px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #F6E09F 0%, #FFFFFF 45%, #C89B3C 80%, #F6E09F 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: riGoldText 3s linear infinite;
+}
+
+.ci-brand-sub {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: #E5C77A;
+  font-weight: 600;
+}
+
+/* Cup Stage (3D layered: back rim < rolls < front cup!) */
+.ci-cup-stage {
+  position: relative;
+  width: 240px;
+  height: 210px;
+  margin-top: 8px;
+}
+
+/* Back inner rim of the empty cup */
+.ci-cup-back {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  width: 150px;
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2A1614 0%, #51322C 100%);
+  border: 2px solid rgba(232, 201, 122, 0.55);
+  z-index: 1;
+}
+
+/* 5 Lush Ice Cream Rolls flying from different upper sides & settling inside the cup */
+.ci-roll {
+  position: absolute;
+  width: 34px;
+  height: 64px;
+  border-radius: 17px 17px 12px 12px;
+  z-index: 2;
+  opacity: 0;
+  box-shadow:
+    inset -6px 0 10px rgba(0, 0, 0, 0.22),
+    inset 6px 0 8px rgba(255, 255, 255, 0.45),
+    0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Crisp swirl cap on top of every roll */
+.ci-roll::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 24px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.72);
+  border-bottom-color: rgba(31, 20, 18, 0.25);
+  box-shadow: inset 0 0 0 3px rgba(31, 20, 18, 0.14);
+}
+
+/* Vanilla Cream Roll (from top-left) */
+.ci-r1 {
+  left: 52px;
+  bottom: 84px;
+  background: linear-gradient(180deg, #FFFBF2 0%, #F1DFBE 65%, #D9BC8C 100%);
+  animation: ciDropTL 0.78s cubic-bezier(0.22, 1.15, 0.36, 1) 0.45s forwards;
+}
+
+/* Dark Chocolate Roll (from top-right) */
+.ci-r2 {
+  right: 52px;
+  bottom: 84px;
+  background: linear-gradient(180deg, #7D4635 0%, #4E271D 60%, #2C140F 100%);
+  animation: ciDropTR 0.78s cubic-bezier(0.22, 1.15, 0.36, 1) 0.65s forwards;
+}
+
+/* Berry Rose Roll (from far-left upper) */
+.ci-r3 {
+  left: 76px;
+  bottom: 92px;
+  height: 68px;
+  background: linear-gradient(180deg, #FFDBE5 0%, #D95377 60%, #8B1E3F 100%);
+  animation: ciDropL 0.8s cubic-bezier(0.22, 1.15, 0.36, 1) 0.85s forwards;
+}
+
+/* Pistachio Roll (from far-right upper) */
+.ci-r4 {
+  right: 76px;
+  bottom: 92px;
+  height: 68px;
+  background: linear-gradient(180deg, #E3F4D4 0%, #89B86A 60%, #4F7839 100%);
+  animation: ciDropR 0.8s cubic-bezier(0.22, 1.15, 0.36, 1) 1.05s forwards;
+}
+
+/* Center Golden Mango Roll (drops straight from top) */
+.ci-r5 {
+  left: 50%;
+  bottom: 98px;
+  width: 38px;
+  height: 70px;
+  margin-left: -19px;
+  background: linear-gradient(180deg, #FFF0B3 0%, #F5B82E 60%, #C87E11 100%);
+  animation: ciDropC 0.82s cubic-bezier(0.22, 1.18, 0.36, 1) 1.25s forwards;
+}
+
+/* Shiny Red Cherry / Berry topper after rolls settle */
+.ci-cherry {
+  position: absolute;
+  left: 50%;
+  bottom: 160px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FF8AA8 0%, #C11245 55%, #6B0726 100%);
+  box-shadow: 0 4px 12px rgba(193, 18, 69, 0.55);
+  z-index: 3;
+  opacity: 0;
+  animation: ciCherryDrop 0.55s cubic-bezier(0.18, 1.4, 0.36, 1) 1.85s forwards;
+}
+
+.ci-pop-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  width: 130px;
+  height: 130px;
+  margin-left: -65px;
+  border-radius: 50%;
+  border: 2px solid #F3D992;
+  opacity: 0;
+  z-index: 1;
+  animation: ciPopRing 0.8s ease-out 1.95s forwards;
+}
+
+/* Front of the Empty Chill-In Cup (trapezoid bowl shape) */
+.ci-cup-front {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 152px;
+  height: 92px;
+  transform: translateX(-50%);
+  background: linear-gradient(155deg, #FFFDF8 0%, #F4E8D6 55%, #E0CBA9 100%);
+  border-radius: 6px 6px 28px 28px;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.5);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ci-cup-rim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9px;
+  background: linear-gradient(90deg, #B68829 0%, #F6E09F 50%, #9E721F 100%);
+}
+
+.ci-cup-band {
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1F1412 0%, #4A2426 100%);
+  border: 1px solid rgba(232, 201, 122, 0.75);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #F6E09F;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.ci-cup-mini-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.ci-cup-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16%;
+  width: 20px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-12deg);
+}
+
+.ci-cup-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 118px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.52);
+  filter: blur(8px);
+  z-index: 0;
+}
+
+.ci-skip {
+  position: relative;
+  margin-top: 4px;
+  padding: 9px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 201, 122, 0.6);
+  background: rgba(255, 248, 236, 0.08);
+  color: #FBF1DB;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s, transform 0.2s;
+}
+.ci-skip:hover {
+  background: rgba(200, 155, 60, 0.28);
+  transform: translateY(-1px);
+}
+
+@keyframes ciPulse {
+  from { transform: scale(0.92); opacity: 0.7; }
+  to { transform: scale(1.1); opacity: 1; }
+}
+@keyframes ciFadeDown {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ciDropTL {
+  0% { opacity: 0; transform: translate(-150px, -170px) rotate(-38deg) scale(0.7); }
+  65% { opacity: 1; transform: translate(0, 8px) rotate(-14deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(-16deg) scale(1); }
+}
+@keyframes ciDropTR {
+  0% { opacity: 0; transform: translate(150px, -170px) rotate(38deg) scale(0.7); }
+  65% { opacity: 1; transform: translate(0, 8px) rotate(14deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(16deg) scale(1); }
+}
+@keyframes ciDropL {
+  0% { opacity: 0; transform: translate(-180px, -120px) rotate(-24deg) scale(0.7); }
+  65% { opacity: 1; transform: translate(0, 7px) rotate(-7deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(-8deg) scale(1); }
+}
+@keyframes ciDropR {
+  0% { opacity: 0; transform: translate(180px, -120px) rotate(24deg) scale(0.7); }
+  65% { opacity: 1; transform: translate(0, 7px) rotate(7deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(8deg) scale(1); }
+}
+@keyframes ciDropC {
+  0% { opacity: 0; transform: translate(0, -210px) scale(0.68); }
+  65% { opacity: 1; transform: translate(0, 8px) scale(1.05); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes ciCherryDrop {
+  0% { opacity: 0; transform: translateY(-90px) scale(0.5); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ciPopRing {
+  0% { opacity: 0.9; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
 @media (max-width: 480px) {
   .container {
     padding: 0 14px;
