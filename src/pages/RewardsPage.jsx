@@ -286,7 +286,7 @@ export default function RewardsPage() {
                     </span>
                   </div>
                   <div style={{ fontSize: '0.74rem', opacity: 0.78, marginTop: 6 }}>
-                    Reward: {member.reward_title} • Min order: {formatINR(member.min_order_paise || 20000)}
+                    Reward: {member.reward_title || 'Free Sizzling Brownie'} • Min order: {formatINR(member.min_order_paise || 50000)}
                   </div>
                 </div>
 

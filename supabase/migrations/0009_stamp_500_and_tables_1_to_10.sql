@@ -3,12 +3,12 @@
 -- Strictly additive & idempotent. Does NOT delete any existing records.
 -- ============================================================================
 
--- 1. Update loyalty program minimum qualifying order to ₹500 (50000 paise)
+-- 1. Update loyalty program reward & minimum qualifying order to ₹500 (50000 paise)
 --    Keeps is_active untouched until Owner explicitly enables it.
 UPDATE public.loyalty_programs
 SET min_order_paise = 50000,
-    updated_at = NOW()
-WHERE min_order_paise = 20000;
+    reward_title = 'Free Sizzling Brownie',
+    updated_at = NOW();
 
 -- 2. Seed Dine-In Tables 1 to 10 (idempotent)
 INSERT INTO public.restaurant_tables (table_number, display_label, seating_capacity, is_active)
