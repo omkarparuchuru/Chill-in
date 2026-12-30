@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { getGuestOrderHistory } from '../lib/guestOrders';
 import {
   formatINR,
   formatISTDateTime,
@@ -50,6 +51,7 @@ export default function OrderTracking() {
   );
   const [readyRinging, setReadyRinging] = useState(false);
   const [googleReviewUrl, setGoogleReviewUrl] = useState('');
+  const [guestOrders] = useState(() => getGuestOrderHistory());
   const prevStatusRef = useRef(null);
 
   useEffect(() => {
@@ -566,6 +568,58 @@ export default function OrderTracking() {
             )
           )}
         </div>
+
+        {guestOrders.length > 1 && (
+          <div
+            style={{
+              marginTop: 18,
+              background: '#FFFFFF',
+              border: '1.5px solid var(--border-soft)',
+              borderRadius: 20,
+              padding: 18,
+            }}
+          >
+            <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1rem', color: 'var(--bg-cocoa)', marginBottom: 10 }}>
+              All My Orders ({guestOrders.length})
+            </h2>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {guestOrders.map((o) => {
+                const isCurrent = o.order_token === token;
+                return (
+                  <Link
+                    key={o.order_token}
+                    to={`/order/${o.order_token}`}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '10px 12px',
+                      borderRadius: 12,
+                      textDecoration: 'none',
+                      background: isCurrent ? 'var(--bg-blush)' : 'var(--bg-cream)',
+                      border: isCurrent ? '1.5px solid var(--accent-berry)' : '1px solid var(--border-soft)',
+                      color: 'var(--bg-cocoa)',
+                      fontSize: '0.84rem',
+                    }}
+                  >
+                    <div>
+                      <strong>{o.order_number}</strong>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                        {o.order_type ? formatOrderType(o.order_type) : 'Order'}
+                        {o.table_number ? ` • Table ${o.table_number}` : ''}
+                        {o.total_paise ? ` • ${formatINR(o.total_paise)}` : ''}
+                      </div>
+                    </div>
+                    <span style={{ fontSize: '0.74rem', fontWeight: 700, color: isCurrent ? 'var(--accent-berry)' : 'var(--text-secondary)' }}>
+                      {isCurrent ? 'Viewing' : 'Track →'}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

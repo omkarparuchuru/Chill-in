@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import QRCode from 'qrcode';
-import { Plus, Download, RefreshCw, QrCode, Bell, Receipt, CheckCircle2, Printer, ShoppingBag } from 'lucide-react';
+import { Plus, Download, RefreshCw, QrCode, Bell, Receipt, CheckCircle2, Printer, ShoppingBag, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { formatISTDateTime } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
@@ -109,6 +109,17 @@ export default function TablesPage() {
     const { error } = await supabase.from('restaurant_tables').update({ is_active: !t.is_active }).eq('id', t.id);
     if (error) showToast(error.message, 'error');
     else loadTables();
+  };
+
+  const deleteTable = async (t) => {
+    if (!window.confirm(`Delete Table ${t.table_number} and its QR code?`)) return;
+    const { error } = await supabase.from('restaurant_tables').delete().eq('id', t.id);
+    if (error) {
+      showToast(error.message, 'error');
+      return;
+    }
+    showToast(`Table ${t.table_number} deleted.`, 'info');
+    loadTables();
   };
 
   const downloadQr = (t) => {
@@ -301,7 +312,7 @@ export default function TablesPage() {
                   {t.display_label} • {t.seating_capacity} seats
                 </div>
                 <div style={{ display: 'grid', gap: 6 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 6 }}>
                     <button type="button" className="adm-btn adm-btn-sm" onClick={() => downloadQr(t)}>
                       <Download size={14} /> PNG
                     </button>
@@ -317,6 +328,15 @@ export default function TablesPage() {
                       }
                     >
                       <Printer size={14} /> Print
+                    </button>
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-danger adm-btn-sm"
+                      onClick={() => deleteTable(t)}
+                      title={`Delete Table ${t.table_number}`}
+                      aria-label={`Delete Table ${t.table_number}`}
+                    >
+                      <Trash2 size={14} />
                     </button>
                   </div>
                   {activeSession && (

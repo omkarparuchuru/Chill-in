@@ -556,8 +556,8 @@ export default function App() {
           }}
         >
           <strong style={{ color: '#9A3412', display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <span style={{ background: '#EA580C', color: '#fff', padding: '2px 8px', borderRadius: 999, fontSize: '0.72rem' }}>
-              {formatTableLabel(qrTable.table_number)}
+            <span style={{ background: '#EA580C', color: '#fff', padding: '2px 9px', borderRadius: 999, fontSize: '0.73rem' }}>
+              You are at {formatTableLabel(qrTable.table_number)}
             </span>
             <span>Dine-In</span>
             {tableReqMsg ? <span style={{ fontWeight: 600 }}>• {tableReqMsg}</span> : null}
