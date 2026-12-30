@@ -1781,6 +1781,43 @@ img {
   100% { transform: scale(1); }
 }
 
+.hero-section .hero-subtitle {
+  color: #F4E9D6 !important;
+}
+
+.hero-section .btn-secondary {
+  background: rgba(255, 248, 236, 0.12) !important;
+  color: #FFF8EC !important;
+  border: 1.5px solid rgba(232, 201, 122, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.hero-section .btn-secondary:hover {
+  background: rgba(232, 201, 122, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+.hero-section .hero-meta-item,
+.hero-section .hero-meta-item div {
+  color: #F2E6D0 !important;
+}
+
+.hero-section .hero-meta-item strong {
+  color: #F3D992 !important;
+}
+
+.hero-floating-badge strong {
+  color: #FFF8EC !important;
+}
+
+.hero-floating-badge span {
+  color: #EBDDC4 !important;
+}
+
+.hero-title {
+  color: #FFF8EC !important;
+}
+
 .cust-fab-bag {
   position: fixed;
   bottom: 22px;
@@ -2156,7 +2193,44 @@ img {
     font-size: 0.78rem;
   }
 
-  .cust-fab-bag {
+  .hero-section .hero-subtitle {
+  color: #F4E9D6 !important;
+}
+
+.hero-section .btn-secondary {
+  background: rgba(255, 248, 236, 0.12) !important;
+  color: #FFF8EC !important;
+  border: 1.5px solid rgba(232, 201, 122, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.hero-section .btn-secondary:hover {
+  background: rgba(232, 201, 122, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+.hero-section .hero-meta-item,
+.hero-section .hero-meta-item div {
+  color: #F2E6D0 !important;
+}
+
+.hero-section .hero-meta-item strong {
+  color: #F3D992 !important;
+}
+
+.hero-floating-badge strong {
+  color: #FFF8EC !important;
+}
+
+.hero-floating-badge span {
+  color: #EBDDC4 !important;
+}
+
+.hero-title {
+  color: #FFF8EC !important;
+}
+
+.cust-fab-bag {
     bottom: calc(74px + env(safe-area-inset-bottom));
     right: 12px;
     padding: 12px 16px;
@@ -2770,6 +2844,43 @@ img {
   transform: translateY(-5px) !important;
   border-color: #C89B3C !important;
   box-shadow: 0 18px 38px rgba(31, 20, 18, 0.13) !important;
+}
+
+.hero-section .hero-subtitle {
+  color: #F4E9D6 !important;
+}
+
+.hero-section .btn-secondary {
+  background: rgba(255, 248, 236, 0.12) !important;
+  color: #FFF8EC !important;
+  border: 1.5px solid rgba(232, 201, 122, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.hero-section .btn-secondary:hover {
+  background: rgba(232, 201, 122, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+.hero-section .hero-meta-item,
+.hero-section .hero-meta-item div {
+  color: #F2E6D0 !important;
+}
+
+.hero-section .hero-meta-item strong {
+  color: #F3D992 !important;
+}
+
+.hero-floating-badge strong {
+  color: #FFF8EC !important;
+}
+
+.hero-floating-badge span {
+  color: #EBDDC4 !important;
+}
+
+.hero-title {
+  color: #FFF8EC !important;
 }
 
 .cust-fab-bag {
