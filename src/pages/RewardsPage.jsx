@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import {
   ArrowLeft,
@@ -11,6 +11,9 @@ import {
   RefreshCw,
   Wallet,
   ShieldCheck,
+  Copy,
+  Ticket,
+  Clock,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { formatINR, formatISTDate } from '../lib/format';
@@ -20,6 +23,11 @@ const TOKEN_KEY = 'chillin_member_token';
 
 export default function RewardsPage() {
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const activeTab =
+    tabParam === 'refer' || tabParam === 'coupons' ? tabParam : 'card';
+  const setTab = (t) => setSearchParams(t === 'card' ? {} : { tab: t }, { replace: true });
   const [token, setToken] = useState(() => {
     try {
       return localStorage.getItem(TOKEN_KEY) || '';
@@ -158,155 +166,238 @@ export default function RewardsPage() {
           <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-secondary)' }}>Loading your rewards card…</div>
         ) : member ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* Digital Loyalty Stamp Card */}
+            {/* Clean Tab Bar */}
             <div
               style={{
-                background: 'linear-gradient(135deg, #241917 0%, #3E2622 65%, #E63965 140%)',
-                color: '#FFF6ED',
-                borderRadius: 22,
-                padding: 20,
-                boxShadow: '0 16px 36px rgba(36, 25, 23, 0.24)',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr 1fr',
+                gap: 6,
+                background: '#fff',
+                padding: 5,
+                borderRadius: 14,
+                border: '1.5px solid var(--border-soft)',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 14 }}>
-                <div>
-                  <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.08em', opacity: 0.75 }}>
-                    {member.program_active ? 'Active Member' : 'Preview — Program Pending Owner Activation'}
-                  </span>
-                  <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.3rem', marginTop: 2 }}>
-                    {member.full_name}
-                  </h2>
-                  <div style={{ fontSize: '0.8rem', opacity: 0.85, fontFamily: 'monospace' }}>
-                    ID: {member.member_code}
+              {[
+                { id: 'card', label: 'Stamp Card', icon: Sparkles },
+                { id: 'refer', label: 'Refer & Earn', icon: Gift },
+                { id: 'coupons', label: 'My Rewards', icon: Ticket },
+              ].map((t) => {
+                const Icon = t.icon;
+                const on = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 5,
+                      padding: '9px 6px',
+                      borderRadius: 10,
+                      fontSize: '0.8rem',
+                      fontWeight: 700,
+                      background: on ? 'var(--accent-berry)' : 'transparent',
+                      color: on ? '#fff' : 'var(--bg-cocoa)',
+                      transition: 'background 0.15s, color 0.15s',
+                    }}
+                  >
+                    <Icon size={14} />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeTab === 'card' && (
+              <>
+                {/* Digital Loyalty Stamp Card */}
+                <div
+                  style={{
+                    background: 'linear-gradient(135deg, #241917 0%, #3E2622 65%, #E63965 140%)',
+                    color: '#FFF6ED',
+                    borderRadius: 22,
+                    padding: 22,
+                    boxShadow: '0 16px 36px rgba(36, 25, 23, 0.24)',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 16 }}>
+                    <div>
+                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: member.program_active ? 'rgba(16,185,129,0.22)' : 'rgba(255,255,255,0.14)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700 }}>
+                        {member.program_active ? 'Active Member' : 'Preview — Pending Activation'}
+                      </span>
+                      <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.35rem', marginTop: 6 }}>
+                        {member.full_name}
+                      </h2>
+                      <div style={{ fontSize: '0.78rem', opacity: 0.85, fontFamily: 'monospace' }}>
+                        ID: {member.member_code}
+                      </div>
+                    </div>
+                    {qrUrl && (
+                      <img src={qrUrl} alt="Membership QR" style={{ width: 74, height: 74, borderRadius: 12, background: '#fff', padding: 4 }} />
+                    )}
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(member.stamps_required || 5, 6)}, 1fr)`, gap: 10, marginBottom: 16 }}>
+                    {Array.from({ length: member.stamps_required || 5 }).map((_, i) => {
+                      const filled = i < (member.stamps_balance || 0);
+                      return (
+                        <div
+                          key={i}
+                          style={{
+                            aspectRatio: '1',
+                            borderRadius: '50%',
+                            display: 'grid',
+                            placeItems: 'center',
+                            background: filled ? '#E63965' : 'rgba(255,255,255,0.12)',
+                            border: filled ? '2px solid #FCE29C' : '2px dashed rgba(255,255,255,0.35)',
+                          }}
+                        >
+                          {filled ? <Sparkles size={18} color="#FCE29C" /> : <span style={{ fontSize: '0.74rem', opacity: 0.65 }}>{i + 1}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', flexWrap: 'wrap', gap: 6 }}>
+                    <span>
+                      <strong>{member.stamps_balance}</strong> / {member.stamps_required} stamps
+                    </span>
+                    <span>
+                      {Math.max(0, (member.stamps_required || 5) - (member.stamps_balance || 0))} more visit(s) to unlock
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.74rem', opacity: 0.78, marginTop: 6 }}>
+                    Reward: {member.reward_title} • Min order: {formatINR(member.min_order_paise || 20000)}
                   </div>
                 </div>
-                {qrUrl && (
-                  <img src={qrUrl} alt="Membership QR" style={{ width: 72, height: 72, borderRadius: 10, background: '#fff', padding: 4 }} />
-                )}
-              </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(member.stamps_required || 5, 6)}, 1fr)`, gap: 8, marginBottom: 14 }}>
-                {Array.from({ length: member.stamps_required || 5 }).map((_, i) => {
-                  const filled = i < (member.stamps_balance || 0);
-                  return (
-                    <div
-                      key={i}
-                      style={{
-                        aspectRatio: '1',
-                        borderRadius: '50%',
-                        display: 'grid',
-                        placeItems: 'center',
-                        background: filled ? '#E63965' : 'rgba(255,255,255,0.12)',
-                        border: filled ? '2px solid #FCE29C' : '2px dashed rgba(255,255,255,0.35)',
-                      }}
-                    >
-                      {filled ? <Sparkles size={18} color="#FCE29C" /> : <span style={{ fontSize: '0.72rem', opacity: 0.6 }}>{i + 1}</span>}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', flexWrap: 'wrap', gap: 6 }}>
-                <span>
-                  <strong>{member.stamps_balance}</strong> / {member.stamps_required} stamps
-                </span>
-                <span>
-                  {Math.max(0, (member.stamps_required || 5) - (member.stamps_balance || 0))} more qualifying visit(s)
-                </span>
-              </div>
-              <div style={{ fontSize: '0.74rem', opacity: 0.78, marginTop: 6 }}>
-                Reward: {member.reward_title} • Min qualifying order: {formatINR(member.min_order_paise || 20000)}
-              </div>
-            </div>
-
-            {/* Wallet Pass Status (honestly gated) */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 14, padding: 12, fontSize: '0.78rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                <Wallet size={18} style={{ margin: '0 auto 4px' }} />
-                <strong style={{ display: 'block', color: 'var(--bg-cocoa)' }}>Google Wallet</strong>
-                <span>Pending issuer setup</span>
-              </div>
-              <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 14, padding: 12, fontSize: '0.78rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                <Wallet size={18} style={{ margin: '0 auto 4px' }} />
-                <strong style={{ display: 'block', color: 'var(--bg-cocoa)' }}>Apple Wallet</strong>
-                <span>Pending certificate setup</span>
-              </div>
-            </div>
-
-            {/* Refer & Earn */}
-            {member.referral_code && (
-              <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 18, padding: 18 }}>
-                <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.08rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Gift size={18} color="var(--accent-berry)" /> Chill-In Refer &amp; Earn
-                </h3>
-                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
-                  Share your unique code with friends! Successful referrals: <strong>{member.successful_referrals || 0}</strong>
-                </p>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-blush)', padding: '10px 14px', borderRadius: 12, marginBottom: 12 }}>
-                  <code style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--accent-berry)' }}>{member.referral_code}</code>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(member.referral_code);
-                      showToast('Referral code copied!', 'success');
-                    }}
-                    style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--bg-cocoa)' }}
-                  >
-                    Copy
-                  </button>
+                {/* Compact Wallet Status Row */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 14, padding: 12, fontSize: '0.76rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                    <Wallet size={17} style={{ margin: '0 auto 4px' }} />
+                    <strong style={{ display: 'block', color: 'var(--bg-cocoa)' }}>Google Wallet</strong>
+                    <span>Setup pending</span>
+                  </div>
+                  <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 14, padding: 12, fontSize: '0.76rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                    <Wallet size={17} style={{ margin: '0 auto 4px' }} />
+                    <strong style={{ display: 'block', color: 'var(--bg-cocoa)' }}>Apple Wallet</strong>
+                    <span>Setup pending</span>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={shareReferral}
-                  className="btn-primary"
-                  style={{ width: '100%', justifyContent: 'center', background: '#25D366', boxShadow: '0 8px 20px rgba(37,211,102,0.28)' }}
-                >
-                  {navigator.share ? <Share2 size={16} /> : <MessageCircle size={16} />}
-                  <span>Share Referral Link</span>
-                </button>
+
+                {/* Stamp History */}
+                <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 18, padding: 18 }}>
+                  <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.02rem', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Clock size={16} color="var(--accent-berry)" /> Recent Stamp Activity
+                  </h3>
+                  {(member.transactions || []).length === 0 ? (
+                    <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
+                      No stamp transactions yet. Show your Member ID or QR at checkout on qualifying orders!
+                    </p>
+                  ) : (
+                    member.transactions.map((tx) => (
+                      <div key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-soft)', fontSize: '0.82rem' }}>
+                        <span>{tx.reason || tx.tx_type}</span>
+                        <strong style={{ color: tx.stamps_delta >= 0 ? '#059669' : '#DC2626' }}>
+                          {tx.stamps_delta > 0 ? `+${tx.stamps_delta}` : tx.stamps_delta}
+                        </strong>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </>
+            )}
+
+            {activeTab === 'refer' && (
+              <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 20, padding: 20 }}>
+                <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.15rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Gift size={19} color="var(--accent-berry)" /> Chill-In Refer &amp; Earn
+                </h3>
+                <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
+                  Share your code or referral link with friends. Successful referrals: <strong>{member.successful_referrals || 0}</strong>
+                </p>
+                {member.referral_code ? (
+                  <>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-blush)', padding: '12px 16px', borderRadius: 14, marginBottom: 12, border: '1px dashed var(--accent-berry)' }}>
+                      <div>
+                        <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', fontWeight: 700 }}>Your Referral Code</div>
+                        <code style={{ fontWeight: 800, fontSize: '1.18rem', color: 'var(--accent-berry)', letterSpacing: '0.04em' }}>
+                          {member.referral_code}
+                        </code>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(member.referral_code);
+                          showToast('Referral code copied!', 'success');
+                        }}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 10, background: '#fff', border: '1px solid var(--border-soft)', fontSize: '0.8rem', fontWeight: 700, color: 'var(--bg-cocoa)' }}
+                      >
+                        <Copy size={14} /> Copy
+                      </button>
+                    </div>
+                    <div style={{ display: 'grid', gap: 8 }}>
+                      <button
+                        type="button"
+                        onClick={shareReferral}
+                        className="btn-primary"
+                        style={{ width: '100%', justifyContent: 'center', background: '#25D366', boxShadow: '0 8px 20px rgba(37,211,102,0.25)' }}
+                      >
+                        {navigator.share ? <Share2 size={16} /> : <MessageCircle size={16} />}
+                        <span>Share via WhatsApp</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(referralShareUrl);
+                          showToast('Referral link copied!', 'success');
+                        }}
+                        style={{ width: '100%', padding: '10px 14px', borderRadius: 999, border: '1.5px solid var(--border-soft)', background: '#fff', fontWeight: 700, fontSize: '0.85rem', color: 'var(--bg-cocoa)' }}
+                      >
+                        Copy Full Referral Link
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    Your referral code will appear here once generated.
+                  </p>
+                )}
               </div>
             )}
 
-            {/* Available Rewards */}
-            <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 18, padding: 18 }}>
-              <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.05rem', marginBottom: 10 }}>My Rewards</h3>
-              {(member.rewards || []).length === 0 ? (
-                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>No unlocked rewards yet. Earn stamps on qualifying paid orders!</p>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {member.rewards.map((r) => (
-                    <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 10, borderRadius: 12, background: r.status === 'available' ? '#ECFDF5' : 'var(--bg-cream)', border: '1px solid var(--border-soft)' }}>
-                      <div>
-                        <strong style={{ fontSize: '0.88rem' }}>{r.title}</strong>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                          Code: <code>{r.reward_code}</code> • Exp: {formatISTDate(r.expires_at)}
-                        </div>
-                      </div>
-                      <span style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', color: r.status === 'available' ? '#059669' : '#6B7280' }}>
-                        {r.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Stamp Transaction History */}
-            <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 18, padding: 18 }}>
-              <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.05rem', marginBottom: 10 }}>Stamp History</h3>
-              {(member.transactions || []).length === 0 ? (
-                <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>No stamp transactions yet.</p>
-              ) : (
-                member.transactions.map((tx) => (
-                  <div key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '7px 0', borderBottom: '1px solid var(--border-soft)', fontSize: '0.82rem' }}>
-                    <span>{tx.reason || tx.tx_type}</span>
-                    <strong style={{ color: tx.stamps_delta >= 0 ? '#059669' : '#DC2626' }}>
-                      {tx.stamps_delta > 0 ? `+${tx.stamps_delta}` : tx.stamps_delta}
-                    </strong>
+            {activeTab === 'coupons' && (
+              <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 20, padding: 20 }}>
+                <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.12rem', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Ticket size={19} color="var(--accent-berry)" /> My Rewards &amp; Coupons
+                </h3>
+                {(member.rewards || []).length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '20px 8px', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
+                    <Ticket size={30} style={{ margin: '0 auto 8px', opacity: 0.4 }} />
+                    <p style={{ margin: 0 }}>No unlocked rewards yet. Collect stamps on qualifying paid orders to unlock rewards!</p>
                   </div>
-                ))
-              )}
-            </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {member.rewards.map((r) => (
+                      <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 14, background: r.status === 'available' ? '#ECFDF5' : 'var(--bg-cream)', border: '1px solid var(--border-soft)' }}>
+                        <div>
+                          <strong style={{ fontSize: '0.9rem' }}>{r.title}</strong>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                            Code: <code>{r.reward_code}</code> • Exp: {formatISTDate(r.expires_at)}
+                          </div>
+                        </div>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', padding: '3px 8px', borderRadius: 999, background: r.status === 'available' ? '#D1FAE5' : '#E5E7EB', color: r.status === 'available' ? '#065F46' : '#4B5563' }}>
+                          {r.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         ) : (
           <form onSubmit={handleJoin} style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 20, padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>

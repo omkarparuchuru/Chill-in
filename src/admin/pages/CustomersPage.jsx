@@ -32,7 +32,7 @@ export default function CustomersPage() {
     try {
       const { data, error: err } = await supabase
         .from('customer_memberships')
-        .select('id, member_code, full_name, phone, phone_verified, stamps_balance, total_visits, total_spend_paise, first_purchase_at, latest_purchase_at, is_active, deletion_requested_at, created_at')
+        .select('id, member_code, full_name, phone, phone_verified, stamps_balance, lifetime_stamps, total_visits, total_spend_paise, first_purchase_at, latest_purchase_at, is_active, deletion_requested_at, created_at, referral_codes(code)')
         .order('created_at', { ascending: false })
         .limit(300);
       if (err) throw err;
@@ -109,20 +109,41 @@ export default function CustomersPage() {
         ) : (
           <div className="adm-table-wrap">
             <table className="adm-table">
-              <thead><tr><th>Member</th><th>Phone</th><th>Segment</th><th>Visits</th><th>Stamps</th><th>Spend</th><th>Last Visit</th><th>Active</th></tr></thead>
+              <thead><tr><th>Member</th><th>Refer Code</th><th>Phone</th><th>Segment</th><th>Visits</th><th>Stamp Card (5)</th><th>Spend</th><th>Last Visit</th><th>Active</th></tr></thead>
               <tbody>
-                {filtered.map((m) => (
-                  <tr key={m.id}>
-                    <td><strong>{m.full_name}</strong><div style={{ fontSize: '0.73rem', color: 'var(--adm-muted)' }}>{m.member_code}</div></td>
-                    <td>{m.phone || '—'}</td>
-                    <td><span className="adm-badge info">{getSegment(m)}</span></td>
-                    <td>{m.total_visits}</td>
-                    <td><strong>{m.stamps_balance}</strong></td>
-                    <td>{formatINR(m.total_spend_paise)}</td>
-                    <td>{m.latest_purchase_at ? formatISTDate(m.latest_purchase_at) : '—'}</td>
-                    <td><button type="button" className={`adm-switch ${m.is_active ? 'on' : ''}`} onClick={() => toggleActive(m)} /></td>
-                  </tr>
-                ))}
+                {filtered.map((m) => {
+                  const refCode = Array.isArray(m.referral_codes) ? m.referral_codes[0]?.code : m.referral_codes?.code;
+                  const bal = Number(m.stamps_balance || 0);
+                  return (
+                    <tr key={m.id}>
+                      <td><strong>{m.full_name}</strong><div style={{ fontSize: '0.73rem', color: 'var(--adm-muted)', fontFamily: 'monospace' }}>{m.member_code}</div></td>
+                      <td>{refCode ? <code style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--adm-primary)' }}>{refCode}</code> : '—'}</td>
+                      <td>{m.phone || '—'}</td>
+                      <td><span className="adm-badge info">{getSegment(m)}</span></td>
+                      <td>{m.total_visits}</td>
+                      <td>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <span
+                              key={i}
+                              style={{
+                                width: 10,
+                                height: 10,
+                                borderRadius: '50%',
+                                background: i < bal ? 'var(--adm-primary)' : 'var(--adm-border)',
+                                display: 'inline-block',
+                              }}
+                            />
+                          ))}
+                          <strong style={{ marginLeft: 4, fontSize: '0.78rem' }}>{bal}/5</strong>
+                        </div>
+                      </td>
+                      <td>{formatINR(m.total_spend_paise)}</td>
+                      <td>{m.latest_purchase_at ? formatISTDate(m.latest_purchase_at) : '—'}</td>
+                      <td><button type="button" className={`adm-switch ${m.is_active ? 'on' : ''}`} onClick={() => toggleActive(m)} /></td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

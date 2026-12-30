@@ -26,6 +26,7 @@ import {
   RefreshCw,
   Bell,
   Receipt,
+  Gift,
 } from 'lucide-react';
 import { BRAND_INFO } from './data/menuData';
 import { usePublicMenu } from './hooks/usePublicMenu';
@@ -512,6 +513,16 @@ export default function App() {
           </div>
 
           <div className="header-actions">
+            <Link
+              to="/rewards"
+              className="phone-chip"
+              style={{ textDecoration: 'none', color: 'var(--accent-berry)', fontWeight: 700 }}
+              title="Chill-In Rewards & Refer"
+            >
+              <Gift size={15} />
+              <span>Rewards</span>
+            </Link>
+
             <a href={`tel:${BRAND_INFO.phone}`} className="phone-chip">
               <Phone size={15} />
               <span>{BRAND_INFO.phone}</span>
