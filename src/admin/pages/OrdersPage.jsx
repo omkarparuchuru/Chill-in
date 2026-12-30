@@ -301,7 +301,7 @@ export default function OrdersPage() {
                       {dueTotal > 0 && <div style={{ fontSize: '0.72rem', color: 'var(--adm-danger)', fontWeight: 700 }}>Due {formatINR(dueTotal)}</div>}
                     </div>
                   </div>
-                  {tbl !== 'Unassigned' && (
+                  {tbl !== 'Unassigned' && tOrders.some((o) => !['completed', 'cancelled', 'rejected'].includes(o.order_status)) && (
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 8 }}>
                       <button
                         type="button"
