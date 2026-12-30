@@ -3928,6 +3928,57 @@ body {
   font-weight: 800 !important;
 }
 
+/* Final Screenshot Polish: Quick-price pills, Jump strip, View All Bestsellers */
+.front-pill-price {
+  background: rgba(200, 155, 60, 0.22) !important;
+  border: 1px solid rgba(246, 216, 137, 0.45) !important;
+  color: #F6D889 !important;
+  font-weight: 700 !important;
+}
+
+.front-pill-action:hover .front-pill-price {
+  background: rgba(27, 16, 14, 0.45) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 248, 236, 0.5) !important;
+}
+
+.rolls-shortcut-strip {
+  background: linear-gradient(135deg, #2A1916 0%, #1E1210 100%) !important;
+  border: 1.5px solid rgba(200, 155, 60, 0.4) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32) !important;
+  color: #FFF8EC !important;
+}
+
+.rolls-shortcut-label,
+.rolls-shortcut-label strong {
+  color: #F6D889 !important;
+}
+
+.rolls-shortcut-pills button,
+.rolls-shortcut-pills a {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.36) !important;
+  color: #F8EFE0 !important;
+}
+
+.rolls-shortcut-pills button:hover,
+.rolls-shortcut-pills a:hover {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border-color: #F3D992 !important;
+  color: #FFFFFF !important;
+}
+
+.front-hub-section .btn-secondary {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1.5px solid rgba(232, 201, 122, 0.55) !important;
+  color: #F3D992 !important;
+}
+
+.front-hub-section .btn-secondary:hover {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  color: #FFFFFF !important;
+}
+
 @media (max-width: 480px) {
   .container {
     padding: 0 14px;
