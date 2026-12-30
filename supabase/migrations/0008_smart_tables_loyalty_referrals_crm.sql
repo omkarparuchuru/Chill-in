@@ -30,7 +30,6 @@ BEGIN
   IF EXISTS (SELECT 1 FROM pg_views WHERE schemaname = 'public' AND viewname = 'public_store_settings') THEN
     CREATE OR REPLACE VIEW public.public_store_settings AS
     SELECT
-      id,
       restaurant_name,
       short_name,
       logo_url,
@@ -38,6 +37,8 @@ BEGIN
       whatsapp_phone,
       address,
       business_hours,
+      timezone,
+      currency,
       is_store_open,
       orders_paused,
       scheduled_ordering_enabled,
