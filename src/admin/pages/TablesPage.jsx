@@ -138,9 +138,9 @@ export default function TablesPage() {
     win.document.write(`<!doctype html><html><head><title>${title}</title>
       <style>
         body{font-family:system-ui,sans-serif;text-align:center;padding:32px;color:#241917}
-        .card{border:3px solid #E11D74;border-radius:20px;padding:24px;max-width:300px;margin:0 auto}
+        .card{border:3px solid #8B1E3F;border-radius:20px;padding:24px;max-width:300px;margin:0 auto}
         img{width:220px;height:220px;display:block;margin:14px auto}
-        h1{margin:0;font-size:22px;color:#E11D74}
+        h1{margin:0;font-size:22px;color:#8B1E3F}
         h2{margin:6px 0 0;font-size:18px}
         p{margin:6px 0 0;font-size:13px;color:#6B5B57}
       </style></head><body>
@@ -163,7 +163,7 @@ export default function TablesPage() {
           )}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '1rem' }}>
-              <ShoppingBag size={17} color="#E11D74" /> Takeaway Counter QR
+              <ShoppingBag size={17} color="#8B1E3F" /> Takeaway Counter QR
             </div>
             <div style={{ fontSize: '0.8rem', color: 'var(--adm-muted)', marginTop: 2 }}>
               Scan opens <code>/?mode=takeaway</code> — auto-selects Takeaway, clears table number, applies parcel charges.

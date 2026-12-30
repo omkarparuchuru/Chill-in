@@ -232,7 +232,7 @@ export default function RewardsPage() {
                 {/* Digital Loyalty Stamp Card */}
                 <div
                   style={{
-                    background: 'linear-gradient(135deg, #241917 0%, #3E2622 65%, #E63965 140%)',
+                    background: 'linear-gradient(135deg, #1F1412 0%, #3E221D 65%, #8B1E3F 140%)',
                     color: '#FFF6ED',
                     borderRadius: 22,
                     padding: 22,
@@ -267,7 +267,7 @@ export default function RewardsPage() {
                             borderRadius: '50%',
                             display: 'grid',
                             placeItems: 'center',
-                            background: filled ? '#E63965' : 'rgba(255,255,255,0.12)',
+                            background: filled ? '#8B1E3F' : 'rgba(255,255,255,0.12)',
                             border: filled ? '2px solid #FCE29C' : '2px dashed rgba(255,255,255,0.35)',
                           }}
                         >

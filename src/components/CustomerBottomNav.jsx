@@ -255,7 +255,7 @@ export default function CustomerBottomNav({
                   onClick={() => setMoreOpen(false)}
                 >
                   <span className="cust-more-row-left">
-                    <Gift size={18} color="#BE185D" />
+                    <Gift size={18} color="#8B1E3F" />
                     Rewards Card
                   </span>
                   <ArrowRight size={15} />

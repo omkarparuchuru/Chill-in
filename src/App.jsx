@@ -1156,7 +1156,7 @@ export default function App() {
                   gap: 5,
                   padding: '6px 12px',
                   borderRadius: 999,
-                  background: '#E63965',
+                  background: '#8B1E3F',
                   color: '#FFFFFF',
                   fontSize: '0.8rem',
                   fontWeight: 700,

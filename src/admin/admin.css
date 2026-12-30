@@ -1161,7 +1161,7 @@
   margin-top: 6px;
   border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, #E63965 0%, #CC2953 100%);
+  background: linear-gradient(135deg, #8B1E3F 0%, #6F1631 100%);
   color: #FFFFFF;
   display: inline-flex;
   align-items: center;
@@ -1282,7 +1282,7 @@
   padding: 14px 16px;
   margin-bottom: 14px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #DC2626 0%, #E63965 100%);
+  background: linear-gradient(135deg, #991B1B 0%, #8B1E3F 100%);
   color: #FFFFFF;
   animation: admRingPulse 1.2s ease-in-out infinite;
 }
@@ -1315,7 +1315,7 @@
 .adm-install-btn {
   width: 100%;
   background: rgba(230, 57, 101, 0.18);
-  color: #FDEAF0;
+  color: #F7EBF0;
   border: 1px solid rgba(230, 57, 101, 0.42);
   justify-content: center;
   margin-bottom: 6px;
@@ -1567,7 +1567,7 @@
     padding: 13px 20px;
     border-radius: 999px;
     border: none;
-    background: linear-gradient(135deg, #E63965 0%, #CC2953 100%);
+    background: linear-gradient(135deg, #8B1E3F 0%, #6F1631 100%);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 0.92rem;

@@ -30,7 +30,7 @@ import { supabase } from '../../lib/supabase';
 import { formatINR, formatINRCompact, getDateRangeIST, BUSINESS_TZ } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 
-const PIE_COLORS = ['#10B981', '#E63965', '#3B82F6', '#F59E0B'];
+const PIE_COLORS = ['#0F766E', '#8B1E3F', '#C89B3C', '#1E40AF'];
 
 export default function AdminDashboard() {
   const { hasPermission } = useAuth();
@@ -323,7 +323,7 @@ export default function AdminDashboard() {
                       <XAxis dataKey={preset === 'today' || preset === 'yesterday' ? 'hour' : 'day'} fontSize={12} />
                       <YAxis fontSize={12} />
                       <Tooltip formatter={(v) => [`₹${Number(v).toLocaleString('en-IN')}`, 'Sales']} />
-                      <Area type="monotone" dataKey="sales" stroke="#E63965" fill="rgba(230,57,101,0.18)" strokeWidth={2.5} />
+                      <Area type="monotone" dataKey="sales" stroke="#8B1E3F" fill="rgba(139,30,63,0.18)" strokeWidth={2.5} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>

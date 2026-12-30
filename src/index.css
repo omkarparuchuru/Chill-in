@@ -1828,7 +1828,7 @@ img {
   gap: 8px;
   padding: 13px 20px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #E63965 0%, #CC2953 100%);
+  background: linear-gradient(135deg, #8B1E3F 0%, #6F1631 100%);
   color: #FFFFFF;
   font-family: 'Outfit', sans-serif;
   font-weight: 700;
@@ -1861,7 +1861,7 @@ img {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  border: 3px solid #E63965;
+  border: 3px solid #8B1E3F;
   pointer-events: none;
   animation: bagRipple 0.65s ease-out forwards;
 }
@@ -2097,8 +2097,8 @@ img {
 }
 
 .cust-more-row.highlight {
-  background: linear-gradient(135deg, #E63965 0%, #CC2953 100%);
-  border-color: #E63965;
+  background: linear-gradient(135deg, #8B1E3F 0%, #6F1631 100%);
+  border-color: #8B1E3F;
   color: #FFFFFF;
 }
 

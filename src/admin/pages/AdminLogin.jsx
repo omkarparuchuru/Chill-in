@@ -186,7 +186,7 @@ export default function AdminLogin() {
             <button
               type="button"
               onClick={() => { setMode('reset'); setError(''); setInfo(''); }}
-              style={{ color: '#E63965', fontWeight: 600 }}
+              style={{ color: '#8B1E3F', fontWeight: 600 }}
             >
               Forgot password?
             </button>
