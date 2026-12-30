@@ -68,11 +68,13 @@ export function AuthProvider({ children }) {
     }
 
     let isMounted = true;
+    let loadedUserId = null;
 
     supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
       if (!isMounted) return;
       setSession(initialSession);
       if (initialSession?.user?.id) {
+        loadedUserId = initialSession.user.id;
         await loadStaffProfile(initialSession.user.id);
       }
       if (isMounted) setLoading(false);
@@ -85,14 +87,22 @@ export function AuthProvider({ children }) {
       setSession(nextSession);
 
       if (event === 'SIGNED_OUT' || !nextSession?.user?.id) {
+        loadedUserId = null;
         setProfile(null);
         setRolePermissions({});
         setLoading(false);
         return;
       }
 
+      if (event === 'TOKEN_REFRESHED' && loadedUserId === nextSession.user.id) {
+        return;
+      }
+
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
-        await loadStaffProfile(nextSession.user.id);
+        if (loadedUserId !== nextSession.user.id || event === 'USER_UPDATED') {
+          loadedUserId = nextSession.user.id;
+          await loadStaffProfile(nextSession.user.id);
+        }
         if (event === 'SIGNED_IN') {
           try {
             const { error: touchErr } = await supabase.rpc('touch_last_login');

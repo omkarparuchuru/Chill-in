@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Search,
   Plus,
@@ -17,6 +18,7 @@ import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 
 export default function PosPage() {
   const { showToast } = useToast();
+  const [searchParams] = useSearchParams();
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [variantsByItem, setVariantsByItem] = useState({});
@@ -32,22 +34,26 @@ export default function PosPage() {
 
   // Cart & order metadata
   const [cart, setCart] = useState([]);
-  const [orderType, setOrderType] = useState('dine_in'); // dine_in | takeaway
-  const [tableNumber, setTableNumber] = useState('');
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
+  const [orderType, setOrderType] = useState(() =>
+    searchParams.get('type') === 'takeaway' ? 'takeaway' : 'dine_in'
+  ); // dine_in | takeaway
+  const [tableNumber, setTableNumber] = useState(() => searchParams.get('table') || '');
+  const [customerName, setCustomerName] = useState(() => searchParams.get('name') || '');
+  const [customerPhone, setCustomerPhone] = useState(() => searchParams.get('phone') || '');
   const [notes, setNotes] = useState('');
   const [discountRupees, setDiscountRupees] = useState('');
-  const [payMode, setPayMode] = useState('cash'); // cash | upi | card | split | pending
-  const [splitCash, setSplitCash] = useState('');
-  const [splitUpi, setSplitUpi] = useState('');
-  const [splitCard, setSplitCard] = useState('');
+  const [payMode, setPayMode] = useState('cash'); // cash | upi | pending
   const [idempotencyKey, setIdempotencyKey] = useState(() => randomIdempotencyKey('pos'));
   const [submitting, setSubmitting] = useState(false);
   const [lastBill, setLastBill] = useState(null);
+  const [openTableOrders, setOpenTableOrders] = useState([]);
+  const [occupiedByTable, setOccupiedByTable] = useState({});
+  const [editingTableCustomer, setEditingTableCustomer] = useState(false);
+  const [closingTable, setClosingTable] = useState(false);
+  const [combinedReceipt, setCombinedReceipt] = useState(null);
   const [billDrawerOpen, setBillDrawerOpen] = useState(false);
   const [bagPulse, setBagPulse] = useState(0);
-  const [autoWhatsApp, setAutoWhatsApp] = useState(() => localStorage.getItem('chillin-pos-auto-wa') !== 'off');
+  const [autoWhatsApp, setAutoWhatsApp] = useState(() => localStorage.getItem('chillin-pos-auto-wa') === 'on');
 
   useEffect(() => {
     if (!billDrawerOpen) return undefined;
@@ -99,9 +105,65 @@ export default function PosPage() {
     setLoading(false);
   }, []);
 
+  const loadOpenTableSummary = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      const { data } = await supabase
+        .from('orders')
+        .select('id, order_number, table_number, order_type, order_status, payment_status, subtotal_paise, parcel_paise, discount_paise, tax_paise, total_paise, customer_name, customer_phone, created_at, order_items(name, variant, quantity, line_total_paise)')
+        .eq('order_type', 'dine_in')
+        .not('order_status', 'in', '(completed,cancelled,rejected)')
+        .not('table_number', 'is', null)
+        .order('created_at', { ascending: true });
+      const rows = data || [];
+      const map = {};
+      for (const r of rows) {
+        const key = String(r.table_number).trim();
+        if (!map[key]) map[key] = [];
+        map[key].push(r);
+      }
+      setOccupiedByTable(map);
+      if (tableNumber && map[String(tableNumber).trim()]) {
+        setOpenTableOrders(map[String(tableNumber).trim()]);
+      } else {
+        setOpenTableOrders([]);
+      }
+    } catch {
+      // ignore transient errors
+    }
+  }, [tableNumber]);
+
   useEffect(() => {
     loadCatalogue();
-  }, [loadCatalogue]);
+    loadOpenTableSummary();
+  }, [loadCatalogue, loadOpenTableSummary]);
+
+  // Realtime: whenever an order is completed/cancelled/inserted, immediately update T1-T10 empty/occupied badges!
+  useEffect(() => {
+    if (!supabase) return;
+    const ch = supabase
+      .channel('pos-open-tables-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, loadOpenTableSummary)
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [loadOpenTableSummary]);
+
+  useEffect(() => {
+    if (orderType === 'dine_in' && tableNumber) {
+      const list = occupiedByTable[String(tableNumber).trim()] || [];
+      setOpenTableOrders(list);
+      // Auto-fill customer details from the active table so repeat orders don't re-ask!
+      if (list.length > 0) {
+        const latest = list[list.length - 1];
+        if (!customerName.trim() && latest.customer_name) setCustomerName(latest.customer_name);
+        if (!customerPhone.trim() && latest.customer_phone) setCustomerPhone(latest.customer_phone);
+      }
+    } else {
+      setOpenTableOrders([]);
+    }
+  }, [orderType, tableNumber, occupiedByTable]);
 
   const catMap = useMemo(() => {
     const m = {};
@@ -202,8 +264,12 @@ export default function PosPage() {
       showToast('Add items to the bill first.', 'warning');
       return;
     }
-    const cleanName = customerName.trim();
-    const cleanPhone = customerPhone.trim();
+    const activeCustomer =
+      orderType === 'dine_in' && openTableOrders.length > 0
+        ? openTableOrders[openTableOrders.length - 1]
+        : null;
+    const cleanName = (customerName.trim() || activeCustomer?.customer_name || '').trim();
+    const cleanPhone = (customerPhone.trim() || activeCustomer?.customer_phone || '').trim();
     const normalizedPhone = normalizeIndianPhone(cleanPhone);
     if (!cleanName) {
       showToast('Customer Name is required to create a POS bill.', 'error');
@@ -213,17 +279,14 @@ export default function PosPage() {
       showToast('Enter a valid 10-digit WhatsApp mobile number.', 'error');
       return;
     }
+    if (orderType === 'dine_in' && !tableNumber) {
+      showToast('Please select a Dine-In table (1–10).', 'error');
+      return;
+    }
 
     let payments = [];
-    if (payMode === 'cash' || payMode === 'upi' || payMode === 'card') {
+    if (payMode === 'cash' || payMode === 'upi') {
       payments = [{ method: payMode, amount_paise: totalPaise }];
-    } else if (payMode === 'split') {
-      const c = Math.round(Number(splitCash || 0) * 100);
-      const u = Math.round(Number(splitUpi || 0) * 100);
-      const k = Math.round(Number(splitCard || 0) * 100);
-      if (c > 0) payments.push({ method: 'cash', amount_paise: c });
-      if (u > 0) payments.push({ method: 'upi', amount_paise: u });
-      if (k > 0) payments.push({ method: 'card', amount_paise: k });
     }
 
     setSubmitting(true);
@@ -237,7 +300,7 @@ export default function PosPage() {
           addon_keys: c.addon_keys,
         })),
         p_order_type: orderType,
-        p_table_number: null,
+        p_table_number: orderType === 'dine_in' ? (tableNumber || null) : null,
         p_customer_name: cleanName,
         p_customer_phone: cleanPhone,
         p_special_instructions: notes.trim() || null,
@@ -252,7 +315,7 @@ export default function PosPage() {
         ...data,
         items: [...cart],
         orderType,
-        tableNumber: '',
+        tableNumber: orderType === 'dine_in' ? tableNumber : '',
         customerName: cleanName,
         customerPhone: cleanPhone,
         subtotalPaise,
@@ -266,13 +329,15 @@ export default function PosPage() {
       setCart([]);
       setDiscountRupees('');
       setNotes('');
-      setCustomerName('');
-      setCustomerPhone('');
-      setSplitCash('');
-      setSplitUpi('');
-      setSplitCard('');
+      // Keep customer details & table filled for Dine-In repeat orders until table is closed!
+      if (orderType === 'takeaway') {
+        setCustomerName('');
+        setCustomerPhone('');
+        setTableNumber('');
+      }
       setIdempotencyKey(randomIdempotencyKey('pos'));
-      showToast(`Bill ${data.order_number} created!`, 'success');
+      showToast(`Order ${data.order_number} added${orderType === 'dine_in' && tableNumber ? ` to Table ${tableNumber}` : ''}!`, 'success');
+      loadOpenTableSummary();
 
       if (autoWhatsApp && billData.customerPhone) {
         const waUrl = buildPosOrderWhatsAppUrl(billData, window.location.origin);
@@ -377,12 +442,182 @@ export default function PosPage() {
               key={t}
               type="button"
               className={`adm-btn adm-btn-sm ${orderType === t ? 'adm-btn-primary' : ''}`}
-              onClick={() => setOrderType(t)}
+              onClick={() => {
+                setOrderType(t);
+                // Keep customerName & customerPhone so the same Dine-In customer can also place a Takeaway order without re-typing!
+              }}
             >
               {formatOrderType(t)}
             </button>
           ))}
         </div>
+
+        {orderType === 'takeaway' && customerName.trim() && customerPhone.trim() && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '7px 10px',
+              marginBottom: 8,
+              borderRadius: 10,
+              background: '#EFF6FF',
+              border: '1px solid #BFDBFE',
+              fontSize: '0.78rem',
+              color: '#1E40AF',
+            }}
+          >
+            <span>
+              Takeaway for <strong>{customerName}</strong> • {customerPhone} (parcel applied)
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomerName('');
+                setCustomerPhone('');
+                setTableNumber('');
+              }}
+              style={{ fontWeight: 700, textDecoration: 'underline', fontSize: '0.72rem', color: '#1E40AF' }}
+            >
+              New
+            </button>
+          </div>
+        )}
+
+        {orderType === 'dine_in' && (
+          <div style={{ marginBottom: 10 }}>
+            <label className="adm-label">Select Table (1–10) *</label>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
+              {['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map((num) => {
+                const active = tableNumber === num;
+                const occCount = (occupiedByTable[num] || []).length;
+                return (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => {
+                      setTableNumber(num);
+                      setEditingTableCustomer(false);
+                      const existing = occupiedByTable[num] || [];
+                      if (existing.length > 0) {
+                        const latest = existing[existing.length - 1];
+                        setCustomerName(latest.customer_name || '');
+                        setCustomerPhone(latest.customer_phone || '');
+                      } else {
+                        setCustomerName('');
+                        setCustomerPhone('');
+                      }
+                    }}
+                    className={`adm-btn adm-btn-sm ${active ? 'adm-btn-primary' : ''}`}
+                    style={{
+                      position: 'relative',
+                      padding: '7px 2px',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      borderColor: !active && occCount > 0 ? '#EA580C' : undefined,
+                      color: !active && occCount > 0 ? '#9A3412' : undefined,
+                      background: !active && occCount > 0 ? '#FFF7ED' : undefined,
+                    }}
+                  >
+                    T{num}
+                    {occCount > 0 && (
+                      <div style={{ fontSize: '0.58rem', lineHeight: 1, marginTop: 2, fontWeight: 700, opacity: 0.9 }}>
+                        Reserved
+                      </div>
+                    )}
+                    {occCount > 0 && (
+                      <span
+                        style={{
+                          position: 'absolute',
+                          top: -4,
+                          right: -4,
+                          minWidth: 15,
+                          height: 15,
+                          borderRadius: 999,
+                          background: '#EA580C',
+                          color: '#fff',
+                          fontSize: '0.62rem',
+                          display: 'grid',
+                          placeItems: 'center',
+                          padding: '0 3px',
+                        }}
+                      >
+                        {occCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {tableNumber && openTableOrders.length > 0 && (
+              <div
+                style={{
+                  marginTop: 8,
+                  padding: 10,
+                  borderRadius: 10,
+                  border: '1px solid #FDBA74',
+                  background: '#FFF7ED',
+                  fontSize: '0.78rem',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <strong style={{ color: '#9A3412' }}>
+                    Table {tableNumber} • {openTableOrders.length} Open Order(s)
+                  </strong>
+                  <strong style={{ color: '#9A3412' }}>
+                    {formatINR(openTableOrders.reduce((s, o) => s + Number(o.total_paise || 0), 0))}
+                  </strong>
+                </div>
+                <div style={{ maxHeight: 110, overflowY: 'auto', display: 'grid', gap: 4, marginBottom: 8 }}>
+                  {openTableOrders.map((o, idx) => (
+                    <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 6, color: '#7C2D12' }}>
+                      <span>
+                        <strong>#{idx + 1}</strong> {o.order_number} ({(o.order_items || []).reduce((s, x) => s + x.quantity, 0)} items)
+                      </span>
+                      <strong>{formatINR(o.total_paise)}</strong>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  disabled={closingTable}
+                  onClick={async () => {
+                    setClosingTable(true);
+                    try {
+                      const snapshot = {
+                        tableNumber,
+                        orders: [...openTableOrders],
+                        combinedTotal: openTableOrders.reduce((s, o) => s + Number(o.total_paise || 0), 0),
+                        closedAt: new Date().toISOString(),
+                      };
+                      const { error: err } = await supabase.rpc('complete_table_orders', {
+                        p_table_number: tableNumber,
+                      });
+                      if (err) throw err;
+                      setCombinedReceipt(snapshot);
+                      showToast(`Table ${tableNumber} completed! Combined bill generated.`, 'success');
+                      setTableNumber('');
+                      setCustomerName('');
+                      setCustomerPhone('');
+                      loadOpenTableSummary();
+                    } catch (err) {
+                      showToast(err?.message || 'Run migration 0009 to enable one-click table close.', 'error');
+                    } finally {
+                      setClosingTable(false);
+                    }
+                  }}
+                  className="adm-btn adm-btn-sm adm-btn-success"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                >
+                  <CheckCircle2 size={13} />
+                  {closingTable ? 'Closing Table...' : `Generate Combined Bill & Close Table ${tableNumber}`}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div style={{ maxHeight: 230, overflowY: 'auto', borderTop: '1px solid var(--adm-border)', borderBottom: '1px solid var(--adm-border)', padding: '8px 0', marginBottom: 10 }}>
           {cart.length === 0 ? (
@@ -414,31 +649,65 @@ export default function PosPage() {
           )}
         </div>
 
-        <div className="adm-pos-meta-grid">
-          <div className="adm-field">
-            <label className="adm-label">Customer Name *</label>
-            <input
-              className="adm-input"
-              required
-              placeholder="Enter customer name"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-            />
+        {orderType === 'dine_in' && tableNumber && openTableOrders.length > 0 && !editingTableCustomer ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '8px 10px',
+              marginBottom: 8,
+              borderRadius: 10,
+              background: '#F0FDF4',
+              border: '1px solid #BBF7D0',
+              fontSize: '0.8rem',
+            }}
+          >
+            <div style={{ color: '#166534' }}>
+              <strong>{customerName || openTableOrders[openTableOrders.length - 1]?.customer_name || 'Guest'}</strong>
+              {(customerPhone || openTableOrders[openTableOrders.length - 1]?.customer_phone)
+                ? ` • ${customerPhone || openTableOrders[openTableOrders.length - 1]?.customer_phone}`
+                : ''}
+              <div style={{ fontSize: '0.7rem', color: '#15803D' }}>
+                Linked to Table {tableNumber} — add items directly
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditingTableCustomer(true)}
+              style={{ fontSize: '0.74rem', fontWeight: 700, color: '#166534', textDecoration: 'underline' }}
+            >
+              Change
+            </button>
           </div>
-          <div className="adm-field">
-            <label className="adm-label">WhatsApp Number *</label>
-            <input
-              className="adm-input"
-              required
-              placeholder="10-digit mobile number"
-              type="tel"
-              inputMode="tel"
-              maxLength={13}
-              value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
-            />
+        ) : (
+          <div className="adm-pos-meta-grid">
+            <div className="adm-field">
+              <label className="adm-label">Customer Name *</label>
+              <input
+                className="adm-input"
+                required
+                placeholder="Enter customer name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
+            </div>
+            <div className="adm-field">
+              <label className="adm-label">WhatsApp Number *</label>
+              <input
+                className="adm-input"
+                required
+                placeholder="10-digit mobile number"
+                type="tel"
+                inputMode="tel"
+                maxLength={13}
+                value={customerPhone}
+                onChange={(e) => setCustomerPhone(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
+        )}
         <div className="adm-pos-meta-grid">
           <input className="adm-input" placeholder="Discount (₹)" type="number" min="0" value={discountRupees} onChange={(e) => setDiscountRupees(e.target.value)} />
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.78rem', color: 'var(--adm-text-2)', cursor: 'pointer', paddingLeft: 4 }}>
@@ -450,26 +719,19 @@ export default function PosPage() {
 
         <div style={{ marginBottom: 10 }}>
           <label className="adm-label">Payment Mode</label>
-          <div className="adm-pos-pay-grid">
-            {['cash', 'upi', 'card', 'split', 'pending'].map((m) => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+            {['cash', 'upi', 'pending'].map((m) => (
               <button
                 key={m}
                 type="button"
                 className={`adm-btn adm-btn-sm ${payMode === m ? 'adm-btn-primary' : ''}`}
-                style={{ padding: '5px 4px', fontSize: '0.73rem', textTransform: 'uppercase' }}
+                style={{ padding: '7px 4px', fontSize: '0.76rem', textTransform: 'uppercase' }}
                 onClick={() => setPayMode(m)}
               >
                 {m}
               </button>
             ))}
           </div>
-          {payMode === 'split' && (
-            <div className="adm-pos-split-grid">
-              <input className="adm-input" type="number" min="0" placeholder="Cash ₹" value={splitCash} onChange={(e) => setSplitCash(e.target.value)} />
-              <input className="adm-input" type="number" min="0" placeholder="UPI ₹" value={splitUpi} onChange={(e) => setSplitUpi(e.target.value)} />
-              <input className="adm-input" type="number" min="0" placeholder="Card ₹" value={splitCard} onChange={(e) => setSplitCard(e.target.value)} />
-            </div>
-          )}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.86rem', marginBottom: 12 }}>
@@ -490,8 +752,63 @@ export default function PosPage() {
           style={{ width: '100%', padding: '12px 16px', fontSize: '0.95rem' }}
         >
           <CheckCircle2 size={17} />
-          <span>{submitting ? 'Generating Bill...' : `Create Bill • ${formatINR(totalPaise)}`}</span>
+          <span>
+            {submitting
+              ? 'Saving Order...'
+              : orderType === 'dine_in' && tableNumber
+                ? `Add Order to Table ${tableNumber} • ${formatINR(totalPaise)}`
+                : `Create Bill • ${formatINR(totalPaise)}`}
+          </span>
         </button>
+
+        {combinedReceipt && (
+          <div style={{ marginTop: 12, padding: 12, borderRadius: 12, border: '1.5px solid var(--adm-success)', background: '#ECFDF5', fontSize: '0.8rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <strong>Combined Bill — Table {combinedReceipt.tableNumber} (Dine-In)</strong>
+              <button type="button" onClick={() => setCombinedReceipt(null)} aria-label="Dismiss"><X size={14} /></button>
+            </div>
+            <div style={{ display: 'grid', gap: 4, marginBottom: 8 }}>
+              {combinedReceipt.orders.map((o, i) => (
+                <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Order #{i + 1} ({o.order_number})</span>
+                  <strong>{formatINR(o.total_paise)}</strong>
+                </div>
+              ))}
+              <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #10B981', paddingTop: 5, fontWeight: 800, fontSize: '0.92rem' }}>
+                <span>Grand Total</span>
+                <span>{formatINR(combinedReceipt.combinedTotal)}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="adm-btn adm-btn-sm adm-btn-primary"
+              style={{ width: '100%', justifyContent: 'center' }}
+              onClick={() => {
+                const win = window.open('', '_blank', 'width=380,height=600');
+                if (!win) return;
+                const rowsHtml = combinedReceipt.orders
+                  .map(
+                    (o, i) =>
+                      `<div style="margin-bottom:8px;border-bottom:1px dashed #ccc;padding-bottom:6px">
+                        <strong>Order #${i + 1} • ${o.order_number}</strong> (${new Date(o.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })})<br/>
+                        ${(o.order_items || []).map((it) => `${it.quantity}× ${it.name} (${it.variant}) — ₹${(it.line_total_paise / 100).toFixed(0)}`).join('<br/>')}
+                        <div style="text-align:right;font-weight:700">Subtotal: ₹${(o.total_paise / 100).toFixed(0)}</div>
+                      </div>`
+                  )
+                  .join('');
+                win.document.write(`<!doctype html><html><head><title>Table ${combinedReceipt.tableNumber} Combined Bill</title>
+                  <style>body{font-family:monospace;padding:18px;font-size:12px;color:#111}h2{margin:0;text-align:center}p{text-align:center;margin:4px 0 12px}</style></head>
+                  <body><h2>CHILL-IN TENALI</h2><p>Dine-In • Table ${combinedReceipt.tableNumber} Combined Bill</p>${rowsHtml}
+                  <div style="font-size:16px;font-weight:800;display:flex;justify-content:space-between;margin-top:8px"><span>GRAND TOTAL</span><span>₹${(combinedReceipt.combinedTotal / 100).toFixed(0)}</span></div>
+                  <p style="margin-top:14px">Thank you for visiting Chill-In!</p>
+                  <script>window.onload=function(){window.print();}</script></body></html>`);
+                win.document.close();
+              }}
+            >
+              <Printer size={13} /> Print Combined Bill
+            </button>
+          </div>
+        )}
 
         {lastBill && (
           <div style={{ marginTop: 12, padding: 10, borderRadius: 10, background: 'var(--adm-success-soft)', display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -500,6 +817,7 @@ export default function PosPage() {
                 <strong>{lastBill.order_number}</strong> • {formatINR(lastBill.total_paise)}
                 <div style={{ fontSize: '0.75rem', color: 'var(--adm-text-2)' }}>
                   {lastBill.customerName} • {lastBill.customerPhone} • {formatOrderType(lastBill.orderType)}
+                  {lastBill.tableNumber ? ` • Table ${lastBill.tableNumber}` : ''}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

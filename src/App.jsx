@@ -24,6 +24,9 @@ import {
   Star,
   WifiOff,
   RefreshCw,
+  Bell,
+  Receipt,
+  Gift,
 } from 'lucide-react';
 import { BRAND_INFO } from './data/menuData';
 import { usePublicMenu } from './hooks/usePublicMenu';
@@ -35,6 +38,7 @@ import MenuCard from './components/MenuCard';
 import CartDrawer from './components/CartDrawer';
 import FeedbackModal from './components/FeedbackModal';
 import CustomerBottomNav from './components/CustomerBottomNav';
+import RoyalIntro from './components/RoyalIntro';
 
 export default function App() {
   const {
@@ -64,6 +68,9 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [orderMode, setOrderMode] = useState('dine-in');
   const [qrTable, setQrTable] = useState(null);
+  const [qrTableSession, setQrTableSession] = useState(null);
+  const [tableReqBusy, setTableReqBusy] = useState(false);
+  const [tableReqMsg, setTableReqMsg] = useState('');
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -99,9 +106,17 @@ export default function App() {
     return () => window.removeEventListener('chillin-order-placed', syncLastOrder);
   }, []);
 
-  // Validate QR code table token if present (?table=...)
+  // Validate QR code table token (?table=...) OR Takeaway Counter QR (?mode=takeaway)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    if (mode === 'takeaway') {
+      setQrTable(null);
+      setQrTableSession(null);
+      setOrderMode('takeaway');
+      return;
+    }
+
     const token = params.get('table');
     if (!token || !isSupabaseConfigured || !supabase) return;
 
@@ -119,6 +134,16 @@ export default function App() {
         if (active && row?.is_active) {
           setQrTable({ ...row, table_token: token });
           setOrderMode('dine-in');
+          try {
+            const { data: sess } = await supabase.rpc('open_or_get_table_session', {
+              p_table_token: token,
+            });
+            if (active && sess?.ok && sess?.session_token) {
+              setQrTableSession(sess);
+            }
+          } catch {
+            // Optional session RPC before 0008 migration is applied
+          }
         }
       } catch (err) {
         console.error('validate_table_token failed:', err);
@@ -202,6 +227,55 @@ export default function App() {
   const triggerBagFeedback = (itemName) => {
     setBagPulse((p) => p + 1);
     setAddedToast({ id: Date.now(), name: itemName });
+  };
+
+  const formatTableLabel = (raw) => {
+    const clean = String(raw || '').trim();
+    if (!clean) return 'Table';
+    return /^table\b/i.test(clean) ? clean.replace(/^table\s*/i, 'Table ') : `Table ${clean}`;
+  };
+
+  const sendTableServiceRequest = async (requestType) => {
+    if (!qrTable?.table_token || !supabase) return;
+    setTableReqBusy(true);
+    setTableReqMsg('');
+    try {
+      let sessionToken = qrTableSession?.session_token || null;
+      if (!sessionToken) {
+        const { data: sess } = await supabase.rpc('open_or_get_table_session', {
+          p_table_token: qrTable.table_token,
+        });
+        if (sess?.ok && sess?.session_token) {
+          setQrTableSession(sess);
+          sessionToken = sess.session_token;
+        }
+      }
+      if (!sessionToken) {
+        setTableReqMsg('Table request unavailable — please call our staff.');
+        return;
+      }
+      const { data, error } = await supabase.rpc('create_table_service_request', {
+        p_session_token: sessionToken,
+        p_request_type: requestType,
+        p_note: null,
+      });
+      if (error) {
+        setTableReqMsg(error.message || 'Could not send request. Please call our staff.');
+      } else if (data?.rate_limited) {
+        setTableReqMsg('Already sent — staff will be with you shortly!');
+      } else {
+        setTableReqMsg(
+          requestType === 'request_bill'
+            ? `Bill requested for ${formatTableLabel(qrTable.table_number)}!`
+            : `Waiter notified for ${formatTableLabel(qrTable.table_number)}!`
+        );
+      }
+    } catch {
+      setTableReqMsg('Could not reach server. Please call our staff.');
+    } finally {
+      setTableReqBusy(false);
+      window.setTimeout(() => setTableReqMsg(''), 4500);
+    }
   };
 
   const handleAddToCart = (newItem) => {
@@ -317,36 +391,31 @@ export default function App() {
 
   return (
     <div id="top">
-      {/* Top Announcement Strip */}
-      <div className="promo-banner">
-        {storeSettings && storeSettings.is_store_open === false ? (
-          <>
-            <span className="promo-pill" style={{ background: '#DC2626' }}>
-              <AlertTriangle size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
-              STORE CLOSED
-            </span>
-            <span>{storeSettings.store_closed_message}</span>
-          </>
-        ) : storeSettings?.orders_paused ? (
-          <>
-            <span className="promo-pill" style={{ background: '#D97706' }}>ORDERS PAUSED</span>
-            <span>You can browse our menu — online orders will resume shortly.</span>
-          </>
-        ) : (
-          <>
-            <span className="promo-pill">10% INSTANT DISCOUNT</span>
-            <span>{BRAND_INFO.socialPromoText}</span>
-            {qrTable && (
-              <span className="promo-pill" style={{ background: '#10B981', color: '#fff' }}>
-                Table {qrTable.table_number} Connected
+      <RoyalIntro />
+      {/* Top Announcement Strip (Store Closed / Paused always visible; promo banner on Home only for compact mobile menu!) */}
+      {(storeSettings?.is_store_open === false || storeSettings?.orders_paused || showFrontPage) && (
+        <div className="promo-banner">
+          {storeSettings && storeSettings.is_store_open === false ? (
+            <>
+              <span className="promo-pill" style={{ background: '#DC2626' }}>
+                <AlertTriangle size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
+                STORE CLOSED
               </span>
-            )}
-            <span className="promo-pill" style={{ background: 'rgba(255,255,255,0.12)', color: '#FCE29C' }}>
-              Prep Time: {BRAND_INFO.prepTimeStandard}
-            </span>
-          </>
-        )}
-      </div>
+              <span>{storeSettings.store_closed_message}</span>
+            </>
+          ) : storeSettings?.orders_paused ? (
+            <>
+              <span className="promo-pill" style={{ background: '#D97706' }}>ORDERS PAUSED</span>
+              <span>You can browse our menu — online orders will resume shortly.</span>
+            </>
+          ) : (
+            <>
+              <span className="promo-pill">10% OFF</span>
+              <span>Follow us on social media for 10% instant discount</span>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Offline / App Update Status Banners (strictly informational, zero admin links) */}
       {!isOnline && (
@@ -365,8 +434,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Subtle Active DB Offers Bar (only shown when configured in admin) */}
-      {activeOffers.length > 0 && (
+      {/* Subtle Active DB Offers Bar (Home page only for compact mobile menu!) */}
+      {showFrontPage && activeOffers.length > 0 && (
         <div
           style={{
             background: 'var(--bg-blush)',
@@ -443,6 +512,16 @@ export default function App() {
           </div>
 
           <div className="header-actions">
+            <Link
+              to="/rewards"
+              className="phone-chip"
+              style={{ textDecoration: 'none', color: 'var(--accent-berry)', fontWeight: 700 }}
+              title="Chill-In Rewards & Refer"
+            >
+              <Gift size={15} />
+              <span>Rewards</span>
+            </Link>
+
             <a href={`tel:${BRAND_INFO.phone}`} className="phone-chip">
               <Phone size={15} />
               <span>{BRAND_INFO.phone}</span>
@@ -463,6 +542,69 @@ export default function App() {
           </div>
         </div>
       </header>
+
+      {qrTable && (
+        <div
+          style={{
+            background: '#FFF7ED',
+            borderBottom: '1px solid #FED7AA',
+            padding: '8px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 8,
+            fontSize: '0.84rem',
+          }}
+        >
+          <strong style={{ color: '#9A3412', display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span style={{ background: '#EA580C', color: '#fff', padding: '2px 9px', borderRadius: 999, fontSize: '0.73rem' }}>
+              You are at {formatTableLabel(qrTable.table_number)}
+            </span>
+            <span>Dine-In</span>
+            {tableReqMsg ? <span style={{ fontWeight: 600 }}>• {tableReqMsg}</span> : null}
+          </strong>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              disabled={tableReqBusy}
+              onClick={() => sendTableServiceRequest('call_waiter')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '5px 11px',
+                borderRadius: 999,
+                background: '#FFFFFF',
+                border: '1px solid #FDBA74',
+                color: '#9A3412',
+                fontWeight: 700,
+                fontSize: '0.78rem',
+              }}
+            >
+              <Bell size={13} /> Call Waiter
+            </button>
+            <button
+              type="button"
+              disabled={tableReqBusy}
+              onClick={() => sendTableServiceRequest('request_bill')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '5px 11px',
+                borderRadius: 999,
+                background: '#EA580C',
+                color: '#FFFFFF',
+                fontWeight: 700,
+                fontSize: '0.78rem',
+              }}
+            >
+              <Receipt size={13} /> Request Bill
+            </button>
+          </div>
+        </div>
+      )}
 
       {showFrontPage ? (
         <>

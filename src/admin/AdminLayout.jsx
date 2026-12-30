@@ -15,6 +15,11 @@ import {
   QrCode,
   MessageSquareHeart,
   Users,
+  UserRound,
+  Gift,
+  Share2,
+  Megaphone,
+  TrendingUp,
   FileDown,
   Settings,
   LogOut,
@@ -31,6 +36,7 @@ import {
   MoreHorizontal,
   WifiOff,
   RefreshCw,
+  HelpCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -85,12 +91,23 @@ const NAV_GROUPS = [
     ],
   },
   {
+    label: 'Growth & CRM',
+    items: [
+      { to: '/admin/customers', label: 'Customers', icon: UserRound, perm: 'analytics' },
+      { to: '/admin/loyalty', label: 'Loyalty & Rewards', icon: Gift, perm: 'offers' },
+      { to: '/admin/referrals', label: 'Referrals & Coupons', icon: Share2, perm: 'offers' },
+      { to: '/admin/campaigns', label: 'Campaigns & Logs', icon: Megaphone, perm: 'offers' },
+      { to: '/admin/customer-analytics', label: 'Customer Analytics', icon: TrendingUp, perm: 'analytics' },
+    ],
+  },
+  {
     label: 'Store & Team',
     items: [
       { to: '/admin/tables', label: 'Tables & QR', icon: QrCode, perm: 'tables' },
       { to: '/admin/feedback', label: 'Feedback', icon: MessageSquareHeart, perm: 'feedback' },
       { to: '/admin/staff', label: 'Staff & Audit', icon: Users, perm: 'staff' },
       { to: '/admin/settings', label: 'Store Settings', icon: Settings, perm: 'settings' },
+      { to: '/admin/help', label: 'Help Guide', icon: HelpCircle, perm: 'dashboard' },
     ],
   },
 ];

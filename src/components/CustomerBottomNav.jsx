@@ -15,6 +15,11 @@ import {
   Smartphone,
   Download,
   ArrowRight,
+  Gift,
+  Share2,
+  Ticket,
+  Bell,
+  HelpCircle,
 } from 'lucide-react';
 import { BRAND_INFO } from '../data/menuData';
 import { formatINR, formatISTDateTime, formatOrderType } from '../lib/format';
@@ -37,6 +42,10 @@ export default function CustomerBottomNav({
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [notifPerm, setNotifPerm] = useState(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
+  );
   const [history, setHistory] = useState(() => getGuestOrderHistory());
 
   useEffect(() => {
@@ -46,13 +55,23 @@ export default function CustomerBottomNav({
   }, []);
 
   useEffect(() => {
-    if (!ordersOpen && !moreOpen && !installOpen) return undefined;
+    if (!ordersOpen && !moreOpen && !installOpen && !helpOpen) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [ordersOpen, moreOpen, installOpen]);
+  }, [ordersOpen, moreOpen, installOpen, helpOpen]);
+
+  const handleEnableNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return;
+    try {
+      const res = await Notification.requestPermission();
+      setNotifPerm(res);
+    } catch {
+      // ignore
+    }
+  };
 
   const phone = storeSettings?.whatsapp_phone || storeSettings?.phone || BRAND_INFO.phone;
   const address = storeSettings?.address || BRAND_INFO.location || 'Tenali, Andhra Pradesh';
@@ -230,6 +249,68 @@ export default function CustomerBottomNav({
                   </button>
                 )}
 
+                <Link
+                  to="/rewards"
+                  className="cust-more-row"
+                  onClick={() => setMoreOpen(false)}
+                >
+                  <span className="cust-more-row-left">
+                    <Gift size={18} color="#BE185D" />
+                    Rewards Card
+                  </span>
+                  <ArrowRight size={15} />
+                </Link>
+
+                <Link
+                  to="/rewards?tab=refer"
+                  className="cust-more-row"
+                  onClick={() => setMoreOpen(false)}
+                >
+                  <span className="cust-more-row-left">
+                    <Share2 size={18} color="#0284C7" />
+                    Refer &amp; Earn
+                  </span>
+                  <ArrowRight size={15} />
+                </Link>
+
+                <Link
+                  to="/rewards?tab=coupons"
+                  className="cust-more-row"
+                  onClick={() => setMoreOpen(false)}
+                >
+                  <span className="cust-more-row-left">
+                    <Ticket size={18} color="#D97706" />
+                    My Coupons
+                  </span>
+                  <ArrowRight size={15} />
+                </Link>
+
+                <button
+                  type="button"
+                  className="cust-more-row"
+                  onClick={handleEnableNotifications}
+                >
+                  <span className="cust-more-row-left">
+                    <Bell size={18} color={notifPerm === 'granted' ? '#059669' : '#6B7280'} />
+                    Notifications ({notifPerm === 'granted' ? 'On' : notifPerm === 'denied' ? 'Blocked' : 'Tap to enable'})
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="cust-more-row"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setHelpOpen(true);
+                  }}
+                >
+                  <span className="cust-more-row-left">
+                    <HelpCircle size={18} color="#7C3AED" />
+                    How It Works
+                  </span>
+                  <ArrowRight size={15} />
+                </button>
+
                 <button
                   type="button"
                   className="cust-more-row"
@@ -282,6 +363,42 @@ export default function CustomerBottomNav({
                   </span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* How It Works Customer Guide */}
+      {helpOpen && (
+        <div className="cust-sheet-backdrop" onClick={() => setHelpOpen(false)}>
+          <div className="cust-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="cust-sheet-handle" />
+            <div className="cust-sheet-header">
+              <div>
+                <h3>How It Works</h3>
+                <span>Quick guide to ordering, QR tables &amp; rewards</span>
+              </div>
+              <button type="button" onClick={() => setHelpOpen(false)} aria-label="Close">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="cust-sheet-body" style={{ fontSize: '0.86rem', lineHeight: 1.55, display: 'grid', gap: 10 }}>
+              <div><strong>1. Place an Order:</strong> Browse the menu, customize items, tap Bag, enter your name &amp; 10-digit WhatsApp number, and place your order — no login required!</div>
+              <div><strong>2. Table QR Ordering:</strong> Scan the QR on your table to auto-select Dine-In and tag your table number. Your order goes straight to the kitchen.</div>
+              <div><strong>3. Takeaway Ordering:</strong> Scan the Takeaway Counter QR (or choose Takeaway in Bag). Parcel charges apply where configured.</div>
+              <div><strong>4. Call Waiter / Request Bill:</strong> When seated at a QR table, tap Call Waiter or Request Bill in the top bar anytime.</div>
+              <div><strong>5. Rewards Card &amp; Stamps:</strong> Open Rewards Card in More to create an optional digital stamp card. Stamps are awarded by staff only after a qualifying order is paid and completed.</div>
+              <div><strong>6. Refer &amp; Earn:</strong> Share your unique referral link from Refer &amp; Earn. Rewards are unlocked only when active and approved by the store owner.</div>
+              <div><strong>7. My Coupons:</strong> View your earned rewards and available coupons inside Rewards Card &amp; My Coupons.</div>
+              <div><strong>8. Order Ready Notifications:</strong> Tap Notifications above (or on your live order tracking page) to get alerted the moment your order is ready.</div>
+              <button
+                type="button"
+                className="cust-primary-btn"
+                style={{ marginTop: 8, width: '100%' }}
+                onClick={() => setHelpOpen(false)}
+              >
+                Got It
+              </button>
             </div>
           </div>
         </div>

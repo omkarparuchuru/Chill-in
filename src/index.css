@@ -1,25 +1,27 @@
 :root {
-  --bg-cream: #FFFBF6;
+  --bg-cream: #FBF7F0;
   --bg-surface: #FFFFFF;
-  --bg-blush: #FFF1EA;
-  --bg-cocoa: #241917;
-  --bg-cocoa-soft: #352724;
-  --text-primary: #241917;
-  --text-secondary: #685550;
-  --text-muted: #937F79;
-  --accent-berry: #E63965;
-  --accent-berry-hover: #CC2953;
-  --accent-caramel: #F59E0B;
-  --accent-mint: #10B981;
+  --bg-blush: #F4EAE0;
+  --bg-cocoa: #1F1412;
+  --bg-cocoa-soft: #32221E;
+  --text-primary: #1F1412;
+  --text-secondary: #5E4B45;
+  --text-muted: #8C776F;
+  --accent-berry: #8B1E3F;
+  --accent-berry-hover: #6F1631;
+  --accent-gold: #C89B3C;
+  --accent-gold-soft: #E8C97A;
+  --accent-caramel: #C89B3C;
+  --accent-mint: #0F766E;
   --accent-swiggy: #FC8019;
   --accent-zomato: #E23744;
-  --border-soft: #F0E3DA;
-  --shadow-sm: 0 4px 14px rgba(36, 25, 23, 0.05);
-  --shadow-md: 0 10px 30px rgba(36, 25, 23, 0.08);
-  --shadow-lg: 0 20px 50px rgba(36, 25, 23, 0.14);
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --border-soft: #E8DEC9;
+  --shadow-sm: 0 4px 16px rgba(31, 20, 18, 0.06);
+  --shadow-md: 0 12px 34px rgba(31, 20, 18, 0.10);
+  --shadow-lg: 0 22px 54px rgba(31, 20, 18, 0.16);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
   --radius-pill: 999px;
 }
 
@@ -74,25 +76,27 @@ img {
 
 /* Announcement Bar */
 .promo-banner {
-  background: linear-gradient(90deg, var(--bg-cocoa) 0%, #3E2622 50%, var(--bg-cocoa) 100%);
-  color: #FFF6ED;
-  font-size: 0.85rem;
+  background: linear-gradient(90deg, #1B110E 0%, #3A231E 50%, #1B110E 100%);
+  color: #F8EED8;
+  border-bottom: 1px solid rgba(200, 155, 60, 0.35);
+  font-size: 0.82rem;
   font-weight: 500;
+  letter-spacing: 0.02em;
   padding: 9px 16px;
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .promo-pill {
-  background: var(--accent-berry);
-  color: #fff;
-  padding: 2px 10px;
+  background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-soft) 100%);
+  color: #1F1412;
+  padding: 2px 11px;
   border-radius: var(--radius-pill);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.75rem;
   letter-spacing: 0.02em;
 }
@@ -1777,6 +1781,43 @@ img {
   100% { transform: scale(1); }
 }
 
+.hero-section .hero-subtitle {
+  color: #F4E9D6 !important;
+}
+
+.hero-section .btn-secondary {
+  background: rgba(255, 248, 236, 0.12) !important;
+  color: #FFF8EC !important;
+  border: 1.5px solid rgba(232, 201, 122, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.hero-section .btn-secondary:hover {
+  background: rgba(232, 201, 122, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+.hero-section .hero-meta-item,
+.hero-section .hero-meta-item div {
+  color: #F2E6D0 !important;
+}
+
+.hero-section .hero-meta-item strong {
+  color: #F3D992 !important;
+}
+
+.hero-floating-badge strong {
+  color: #FFF8EC !important;
+}
+
+.hero-floating-badge span {
+  color: #EBDDC4 !important;
+}
+
+.hero-title {
+  color: #FFF8EC !important;
+}
+
 .cust-fab-bag {
   position: fixed;
   bottom: 22px;
@@ -2152,7 +2193,44 @@ img {
     font-size: 0.78rem;
   }
 
-  .cust-fab-bag {
+  .hero-section .hero-subtitle {
+  color: #F4E9D6 !important;
+}
+
+.hero-section .btn-secondary {
+  background: rgba(255, 248, 236, 0.12) !important;
+  color: #FFF8EC !important;
+  border: 1.5px solid rgba(232, 201, 122, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.hero-section .btn-secondary:hover {
+  background: rgba(232, 201, 122, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+.hero-section .hero-meta-item,
+.hero-section .hero-meta-item div {
+  color: #F2E6D0 !important;
+}
+
+.hero-section .hero-meta-item strong {
+  color: #F3D992 !important;
+}
+
+.hero-floating-badge strong {
+  color: #FFF8EC !important;
+}
+
+.hero-floating-badge span {
+  color: #EBDDC4 !important;
+}
+
+.hero-title {
+  color: #FFF8EC !important;
+}
+
+.cust-fab-bag {
     bottom: calc(74px + env(safe-area-inset-bottom));
     right: 12px;
     padding: 12px 16px;
@@ -2209,6 +2287,1321 @@ img {
   .brand-text-sub {
     font-size: 0.64rem;
   }
+}
+
+/* Royal Logo Intro Splash */
+.royal-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, #3A221D 0%, #1B110E 65%, #120B09 100%);
+  opacity: 1;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
+  cursor: pointer;
+}
+
+.royal-intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.royal-intro-glow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 155, 60, 0.28) 0%, transparent 68%);
+  animation: royalPulse 2s ease-in-out infinite;
+}
+
+.royal-intro-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: royalRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.royal-crest-ring {
+  padding: 6px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #F3D992 0%, #C89B3C 45%, #7E5B17 100%);
+  box-shadow: 0 18px 50px rgba(200, 155, 60, 0.32), 0 0 0 1px rgba(255, 238, 194, 0.25);
+  animation: royalScaleIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.royal-intro-logo {
+  width: 112px;
+  height: 112px;
+  border-radius: 25px;
+  object-fit: cover;
+  display: block;
+}
+
+.royal-intro-line {
+  width: 0;
+  height: 2px;
+  margin: 18px auto 12px;
+  background: linear-gradient(90deg, transparent, #E8C97A, transparent);
+  animation: royalLineExpand 0.9s ease-out 0.35s forwards;
+}
+
+.royal-intro-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #F8EED8;
+  margin: 0;
+}
+
+.royal-intro-sub {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #D8B461;
+  font-weight: 600;
+}
+
+@keyframes royalPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.75; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes royalRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes royalScaleIn {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes royalLineExpand {
+  from { width: 0; opacity: 0; }
+  to { width: 128px; opacity: 1; }
+}
+
+/* Dignified smooth elevation for section & menu cards */
+.front-section-card,
+.menu-card {
+  border-color: var(--border-soft);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.front-section-card:hover,
+.menu-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(200, 155, 60, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-intro-glow,
+  .royal-intro-content,
+  .royal-crest-ring,
+  .royal-intro-line {
+    animation: none !important;
+  }
+  .royal-intro-line {
+    width: 128px;
+  }
+}
+
+/* ============================================================================
+   CINEMATIC THAI ICE CREAM ROLL INTRO & FULL ROYAL CUSTOMER REDESIGN
+   ============================================================================ */
+.royal-intro {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(139, 30, 63, 0.34) 0%, transparent 55%),
+    radial-gradient(ellipse at 25% 75%, rgba(200, 155, 60, 0.16) 0%, transparent 50%),
+    linear-gradient(160deg, #130A08 0%, #241210 48%, #100807 100%);
+  overflow: hidden;
+}
+
+.ri-frost-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(48px);
+  pointer-events: none;
+  animation: riDrift 5s ease-in-out infinite alternate;
+}
+.ri-orb-1 {
+  width: 340px;
+  height: 340px;
+  top: -80px;
+  left: -60px;
+  background: rgba(232, 201, 122, 0.18);
+}
+.ri-orb-2 {
+  width: 380px;
+  height: 380px;
+  bottom: -100px;
+  right: -80px;
+  background: rgba(139, 30, 63, 0.28);
+  animation-delay: -2s;
+}
+
+.ri-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ri-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF5D6 0%, #D4AF37 60%, transparent 100%);
+  box-shadow: 0 0 12px rgba(243, 217, 146, 0.9);
+  animation: riTwinkle 2.6s ease-in-out infinite;
+}
+.ri-s-0 { top: 14%; left: 16%; animation-delay: 0.1s; }
+.ri-s-1 { top: 22%; left: 82%; animation-delay: 0.5s; }
+.ri-s-2 { top: 68%; left: 12%; animation-delay: 0.9s; }
+.ri-s-3 { top: 78%; left: 86%; animation-delay: 0.3s; }
+.ri-s-4 { top: 38%; left: 10%; animation-delay: 1.2s; }
+.ri-s-5 { top: 44%; left: 90%; animation-delay: 0.7s; }
+.ri-s-6 { top: 12%; left: 52%; animation-delay: 1.5s; }
+.ri-s-7 { top: 86%; left: 48%; animation-delay: 0.4s; }
+.ri-s-8 { top: 30%; left: 28%; animation-delay: 1.8s; width: 4px; height: 4px; }
+.ri-s-9 { top: 28%; left: 72%; animation-delay: 0.2s; width: 4px; height: 4px; }
+.ri-s-10 { top: 62%; left: 76%; animation-delay: 1.1s; width: 6px; height: 6px; }
+.ri-s-11 { top: 74%; left: 28%; animation-delay: 0.8s; width: 4px; height: 4px; }
+.ri-s-12 { top: 52%; left: 20%; animation-delay: 1.6s; width: 3px; height: 3px; }
+.ri-s-13 { top: 18%; left: 38%; animation-delay: 0.6s; width: 3px; height: 3px; }
+
+/* Cold Pan & Live Rolling Ice Cream Animation */
+.ri-stage {
+  position: relative;
+  width: 260px;
+  height: 112px;
+  margin-bottom: 18px;
+}
+
+.ri-cold-pan {
+  position: relative;
+  width: 250px;
+  height: 92px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #E8EEF5 0%, #B8C4D4 45%, #7A8799 100%);
+  border: 3px solid #D4AF37;
+  box-shadow:
+    inset 0 8px 20px rgba(255, 255, 255, 0.85),
+    inset 0 -8px 18px rgba(31, 20, 18, 0.35),
+    0 20px 44px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(212, 175, 55, 0.3);
+  overflow: hidden;
+}
+
+.ri-frost-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.65) 48%, transparent 72%);
+  transform: translateX(-100%);
+  animation: riSheen 2.4s ease-in-out infinite;
+}
+
+.ri-cream-ribbon {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  height: 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FFF7EC 0%, #F3C4D0 45%, #6B3429 100%);
+  opacity: 0.92;
+  transform-origin: left center;
+  animation: riSpread 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ri-roll {
+  position: absolute;
+  bottom: 24px;
+  width: 34px;
+  height: 44px;
+  border-radius: 10px 10px 14px 14px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translateY(20px) scale(0.5);
+}
+
+.ri-roll-1 {
+  left: 56px;
+  background: linear-gradient(135deg, #FFF8EC 0%, #E7CEAD 100%);
+  animation: riRollPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards;
+}
+.ri-roll-2 {
+  left: 108px;
+  background: linear-gradient(135deg, #FFE1EA 0%, #C74B6E 100%);
+  animation: riRollPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.0s forwards;
+}
+.ri-roll-3 {
+  left: 160px;
+  background: linear-gradient(135deg, #8B4E3C 0%, #3E1F18 100%);
+  animation: riRollPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.25s forwards;
+}
+
+.ri-swirl {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.7);
+  border-top-color: rgba(31, 20, 18, 0.35);
+  animation: riSpin 3.2s linear infinite;
+}
+
+.ri-spatula {
+  position: absolute;
+  bottom: 18px;
+  left: -40px;
+  display: flex;
+  align-items: center;
+  animation: riSpatulaSweep 1.35s cubic-bezier(0.37, 0, 0.63, 1) 0.5s forwards;
+}
+.ri-spatula-blade {
+  width: 28px;
+  height: 36px;
+  border-radius: 4px 10px 10px 4px;
+  background: linear-gradient(135deg, #FFF4C8 0%, #D4AF37 55%, #8F6B1E 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.ri-spatula-handle {
+  width: 34px;
+  height: 10px;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, #2A1612, #5A352C);
+}
+
+.ri-mist-cloud {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 220px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.45) 0%, transparent 72%);
+  filter: blur(8px);
+  animation: riMist 2.2s ease-in-out infinite alternate;
+}
+
+.ri-brand-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: royalRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both;
+}
+.ri-crest-sm {
+  padding: 4px;
+  border-radius: 24px;
+}
+.ri-logo-sm {
+  width: 82px;
+  height: 82px;
+  border-radius: 20px;
+}
+.ri-title-shimmer {
+  margin-top: 12px;
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #F5DF9A 0%, #FFFFFF 35%, #D4AF37 65%, #F5DF9A 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: riGoldText 2.8s linear infinite;
+}
+
+.ri-skip-btn {
+  margin-top: 22px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 201, 122, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8EED8;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(10px);
+  transition: background 0.2s, transform 0.2s;
+}
+.ri-skip-btn:hover {
+  background: rgba(212, 175, 55, 0.28);
+  transform: translateY(-1px);
+}
+
+@keyframes riSpread {
+  from { transform: scaleX(0.05); opacity: 0.3; }
+  to { transform: scaleX(1); opacity: 0.95; }
+}
+@keyframes riRollPop {
+  0% { opacity: 0; transform: translateY(20px) scale(0.45) rotate(-14deg); }
+  70% { opacity: 1; transform: translateY(-6px) scale(1.06) rotate(4deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+@keyframes riSpatulaSweep {
+  0% { left: -40px; opacity: 1; }
+  85% { left: 215px; opacity: 1; }
+  100% { left: 265px; opacity: 0; }
+}
+@keyframes riSheen {
+  0% { transform: translateX(-110%); }
+  60%, 100% { transform: translateX(130%); }
+}
+@keyframes riSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes riMist {
+  from { opacity: 0.35; transform: translateX(-50%) scaleX(0.92); }
+  to { opacity: 0.78; transform: translateX(-50%) scaleX(1.08); }
+}
+@keyframes riTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+@keyframes riDrift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(24px, -18px); }
+}
+@keyframes riGoldText {
+  to { background-position: 220% center; }
+}
+
+/* ============================================================================
+   DRAMATIC ROYAL CUSTOMER UI TRANSFORMATION (HEADER, HERO, CARDS, BUTTONS)
+   ============================================================================ */
+.site-header {
+  background: rgba(251, 247, 240, 0.92) !important;
+  backdrop-filter: blur(18px) !important;
+  border-bottom: 1.5px solid rgba(200, 155, 60, 0.32) !important;
+  box-shadow: 0 6px 24px rgba(31, 20, 18, 0.06) !important;
+}
+
+.brand-logo-img {
+  border: 2px solid var(--accent-gold) !important;
+  box-shadow: 0 4px 12px rgba(200, 155, 60, 0.28) !important;
+}
+
+.brand-text-main {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em !important;
+}
+
+.hero-section {
+  background:
+    radial-gradient(ellipse at 78% 35%, rgba(200, 155, 60, 0.26) 0%, transparent 48%),
+    radial-gradient(ellipse at 18% 80%, rgba(139, 30, 63, 0.35) 0%, transparent 52%),
+    linear-gradient(135deg, #1B100E 0%, #341A21 55%, #1D1210 100%) !important;
+  color: #FBF4E6 !important;
+  border-bottom: 2px solid rgba(200, 155, 60, 0.45) !important;
+  padding: 44px 0 48px !important;
+}
+
+.hero-section::before {
+  display: none !important;
+}
+
+.hero-eyebrow {
+  background: rgba(200, 155, 60, 0.16) !important;
+  border: 1px solid rgba(232, 201, 122, 0.55) !important;
+  color: #F3D992 !important;
+  font-weight: 600 !important;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: #FFF8EC !important;
+  letter-spacing: -0.01em !important;
+}
+
+.hero-title .highlight,
+.hero-title span {
+  color: #E8C97A !important;
+}
+
+.hero-subtitle {
+  color: rgba(251, 244, 230, 0.82) !important;
+}
+
+.hero-meta-item {
+  color: rgba(251, 244, 230, 0.86) !important;
+}
+
+.hero-meta-icon {
+  background: rgba(200, 155, 60, 0.18) !important;
+  color: #F3D992 !important;
+  border: 1px solid rgba(232, 201, 122, 0.35) !important;
+}
+
+.hero-image-card {
+  border: 3px solid rgba(232, 201, 122, 0.65) !important;
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.48), 0 0 38px rgba(200, 155, 60, 0.22) !important;
+}
+
+.hero-floating-badge {
+  background: rgba(27, 16, 14, 0.86) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(232, 201, 122, 0.45) !important;
+  color: #FFF8EC !important;
+}
+
+.discount-badge-tag {
+  background: linear-gradient(135deg, #C89B3C 0%, #F3D992 100%) !important;
+  color: #1F1412 !important;
+  font-weight: 800 !important;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #8B1E3F 0%, #B32E55 55%, #C89B3C 135%) !important;
+  color: #FFF9EE !important;
+  border: 1px solid rgba(243, 217, 146, 0.35) !important;
+  box-shadow: 0 10px 26px rgba(139, 30, 63, 0.36) !important;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 16px 34px rgba(139, 30, 63, 0.48) !important;
+}
+
+.front-hub-section {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(200, 155, 60, 0.12) 0%, transparent 45%),
+    var(--bg-cream) !important;
+}
+
+.front-hub-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: #1F1412 !important;
+}
+
+.front-hub-eyebrow {
+  color: #9A7222 !important;
+  letter-spacing: 0.16em !important;
+}
+
+.front-pill-action {
+  background: #FFFFFF !important;
+  border: 1.5px solid #E4D5B8 !important;
+  color: #1F1412 !important;
+  box-shadow: 0 4px 12px rgba(31, 20, 18, 0.05) !important;
+}
+
+.front-pill-action:hover {
+  background: #1F1412 !important;
+  color: #F3D992 !important;
+  border-color: #C89B3C !important;
+}
+
+.front-section-card {
+  background: #FFFFFF !important;
+  border: 1.5px solid #E6D8BD !important;
+  border-radius: 24px !important;
+  overflow: hidden !important;
+  box-shadow: 0 10px 28px rgba(31, 20, 18, 0.08) !important;
+}
+
+.front-section-card:hover {
+  transform: translateY(-6px) !important;
+  border-color: #C89B3C !important;
+  box-shadow: 0 22px 46px rgba(31, 20, 18, 0.16) !important;
+}
+
+.front-card-price {
+  background: linear-gradient(135deg, #1F1412 0%, #3E221D 100%) !important;
+  color: #F3D992 !important;
+  border: 1px solid rgba(232, 201, 122, 0.5) !important;
+}
+
+.front-card-badge {
+  background: linear-gradient(135deg, #8B1E3F 0%, #A9274D 100%) !important;
+  color: #FFF8EC !important;
+}
+
+.front-card-cta {
+  color: #8B1E3F !important;
+  font-weight: 700 !important;
+}
+
+.menu-card {
+  background: #FFFFFF !important;
+  border: 1.5px solid #EAE0CB !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 22px rgba(31, 20, 18, 0.06) !important;
+}
+
+.menu-card:hover {
+  transform: translateY(-5px) !important;
+  border-color: #C89B3C !important;
+  box-shadow: 0 18px 38px rgba(31, 20, 18, 0.13) !important;
+}
+
+.hero-section .hero-subtitle {
+  color: #F4E9D6 !important;
+}
+
+.hero-section .btn-secondary {
+  background: rgba(255, 248, 236, 0.12) !important;
+  color: #FFF8EC !important;
+  border: 1.5px solid rgba(232, 201, 122, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.hero-section .btn-secondary:hover {
+  background: rgba(232, 201, 122, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+.hero-section .hero-meta-item,
+.hero-section .hero-meta-item div {
+  color: #F2E6D0 !important;
+}
+
+.hero-section .hero-meta-item strong {
+  color: #F3D992 !important;
+}
+
+.hero-floating-badge strong {
+  color: #FFF8EC !important;
+}
+
+.hero-floating-badge span {
+  color: #EBDDC4 !important;
+}
+
+.hero-title {
+  color: #FFF8EC !important;
+}
+
+.cust-fab-bag {
+  background: linear-gradient(135deg, #1F1412 0%, #8B1E3F 125%) !important;
+  border: 1.5px solid rgba(232, 201, 122, 0.65) !important;
+  color: #FFF8EC !important;
+  box-shadow: 0 14px 32px rgba(31, 20, 18, 0.36) !important;
+}
+
+/* ============================================================================
+   CHILL-IN CUP & FLYING ICE CREAM ROLLS INTRO (v3)
+   ============================================================================ */
+.ci-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(200, 155, 60, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(139, 30, 63, 0.32) 0%, transparent 55%),
+    linear-gradient(165deg, #160C0A 0%, #281412 52%, #120908 100%);
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+  overflow: hidden;
+}
+
+.ci-intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ci-aura {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 217, 146, 0.2) 0%, transparent 70%);
+  filter: blur(28px);
+  animation: ciPulse 2.8s ease-in-out infinite alternate;
+}
+
+.ci-top-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: ciFadeDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ci-logo-ring {
+  padding: 4px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #FFF2C2 0%, #C89B3C 50%, #7F5C17 100%);
+  box-shadow: 0 12px 30px rgba(200, 155, 60, 0.32);
+}
+
+.ci-logo-img {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  object-fit: cover;
+  display: block;
+}
+
+.ci-brand-word {
+  margin-top: 10px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #F6E09F 0%, #FFFFFF 45%, #C89B3C 80%, #F6E09F 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: riGoldText 3s linear infinite;
+}
+
+.ci-brand-sub {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: #E5C77A;
+  font-weight: 600;
+}
+
+/* Cup Stage (3D layered: back rim < rolls < front cup!) */
+.ci-cup-stage {
+  position: relative;
+  width: 240px;
+  height: 210px;
+  margin-top: 8px;
+}
+
+/* Back inner rim of the empty cup */
+.ci-cup-back {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  width: 150px;
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2A1614 0%, #51322C 100%);
+  border: 2px solid rgba(232, 201, 122, 0.55);
+  z-index: 1;
+}
+
+/* 5 Lush Ice Cream Rolls flying from different upper sides & settling inside the cup */
+.ci-roll {
+  position: absolute;
+  width: 34px;
+  height: 64px;
+  border-radius: 17px 17px 12px 12px;
+  z-index: 2;
+  opacity: 0;
+  box-shadow:
+    inset -6px 0 10px rgba(0, 0, 0, 0.22),
+    inset 6px 0 8px rgba(255, 255, 255, 0.45),
+    0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Crisp swirl cap on top of every roll */
+.ci-roll::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 24px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.72);
+  border-bottom-color: rgba(31, 20, 18, 0.25);
+  box-shadow: inset 0 0 0 3px rgba(31, 20, 18, 0.14);
+}
+
+/* Vanilla Cream Roll (from top-left) */
+.ci-r1 {
+  left: 52px;
+  bottom: 84px;
+  background: linear-gradient(180deg, #FFFBF2 0%, #F1DFBE 65%, #D9BC8C 100%);
+  animation: ciDropTL 0.78s cubic-bezier(0.22, 1.15, 0.36, 1) 0.45s forwards;
+}
+
+/* Dark Chocolate Roll (from top-right) */
+.ci-r2 {
+  right: 52px;
+  bottom: 84px;
+  background: linear-gradient(180deg, #7D4635 0%, #4E271D 60%, #2C140F 100%);
+  animation: ciDropTR 0.78s cubic-bezier(0.22, 1.15, 0.36, 1) 0.65s forwards;
+}
+
+/* Berry Rose Roll (from far-left upper) */
+.ci-r3 {
+  left: 76px;
+  bottom: 92px;
+  height: 68px;
+  background: linear-gradient(180deg, #FFDBE5 0%, #D95377 60%, #8B1E3F 100%);
+  animation: ciDropL 0.8s cubic-bezier(0.22, 1.15, 0.36, 1) 0.85s forwards;
+}
+
+/* Pistachio Roll (from far-right upper) */
+.ci-r4 {
+  right: 76px;
+  bottom: 92px;
+  height: 68px;
+  background: linear-gradient(180deg, #E3F4D4 0%, #89B86A 60%, #4F7839 100%);
+  animation: ciDropR 0.8s cubic-bezier(0.22, 1.15, 0.36, 1) 1.05s forwards;
+}
+
+/* Center Golden Mango Roll (drops straight from top) */
+.ci-r5 {
+  left: 50%;
+  bottom: 98px;
+  width: 38px;
+  height: 70px;
+  margin-left: -19px;
+  background: linear-gradient(180deg, #FFF0B3 0%, #F5B82E 60%, #C87E11 100%);
+  animation: ciDropC 0.82s cubic-bezier(0.22, 1.18, 0.36, 1) 1.25s forwards;
+}
+
+/* Shiny Red Cherry / Berry topper after rolls settle */
+.ci-cherry {
+  position: absolute;
+  left: 50%;
+  bottom: 160px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FF8AA8 0%, #C11245 55%, #6B0726 100%);
+  box-shadow: 0 4px 12px rgba(193, 18, 69, 0.55);
+  z-index: 3;
+  opacity: 0;
+  animation: ciCherryDrop 0.55s cubic-bezier(0.18, 1.4, 0.36, 1) 1.85s forwards;
+}
+
+.ci-pop-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 120px;
+  width: 130px;
+  height: 130px;
+  margin-left: -65px;
+  border-radius: 50%;
+  border: 2px solid #F3D992;
+  opacity: 0;
+  z-index: 1;
+  animation: ciPopRing 0.8s ease-out 1.95s forwards;
+}
+
+/* Front of the Empty Chill-In Cup (trapezoid bowl shape) */
+.ci-cup-front {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 152px;
+  height: 92px;
+  transform: translateX(-50%);
+  background: linear-gradient(155deg, #FFFDF8 0%, #F4E8D6 55%, #E0CBA9 100%);
+  border-radius: 6px 6px 28px 28px;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.5);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ci-cup-rim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9px;
+  background: linear-gradient(90deg, #B68829 0%, #F6E09F 50%, #9E721F 100%);
+}
+
+.ci-cup-band {
+  margin-top: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1F1412 0%, #4A2426 100%);
+  border: 1px solid rgba(232, 201, 122, 0.75);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #F6E09F;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.ci-cup-mini-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.ci-cup-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16%;
+  width: 20px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-12deg);
+}
+
+.ci-cup-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 118px;
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.52);
+  filter: blur(8px);
+  z-index: 0;
+}
+
+.ci-skip {
+  position: relative;
+  margin-top: 4px;
+  padding: 9px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 201, 122, 0.6);
+  background: rgba(255, 248, 236, 0.08);
+  color: #FBF1DB;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s, transform 0.2s;
+}
+.ci-skip:hover {
+  background: rgba(200, 155, 60, 0.28);
+  transform: translateY(-1px);
+}
+
+@keyframes ciPulse {
+  from { transform: scale(0.92); opacity: 0.7; }
+  to { transform: scale(1.1); opacity: 1; }
+}
+@keyframes ciFadeDown {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ciDropTL {
+  0% { opacity: 0; transform: translate(-150px, -170px) rotate(-38deg) scale(0.7); }
+  65% { opacity: 1; transform: translate(0, 8px) rotate(-14deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(-16deg) scale(1); }
+}
+@keyframes ciDropTR {
+  0% { opacity: 0; transform: translate(150px, -170px) rotate(38deg) scale(0.7); }
+  65% { opacity: 1; transform: translate(0, 8px) rotate(14deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(16deg) scale(1); }
+}
+@keyframes ciDropL {
+  0% { opacity: 0; transform: translate(-180px, -120px) rotate(-24deg) scale(0.7); }
+  65% { opacity: 1; transform: translate(0, 7px) rotate(-7deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(-8deg) scale(1); }
+}
+@keyframes ciDropR {
+  0% { opacity: 0; transform: translate(180px, -120px) rotate(24deg) scale(0.7); }
+  65% { opacity: 1; transform: translate(0, 7px) rotate(7deg) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(8deg) scale(1); }
+}
+@keyframes ciDropC {
+  0% { opacity: 0; transform: translate(0, -210px) scale(0.68); }
+  65% { opacity: 1; transform: translate(0, 8px) scale(1.05); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes ciCherryDrop {
+  0% { opacity: 0; transform: translateY(-90px) scale(0.5); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ciPopRing {
+  0% { opacity: 0.9; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+/* ============================================================================
+   PHOTOREALISTIC CHILL-IN LOGO CUP INTRO (v4)
+   ============================================================================ */
+.ci-real-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, #241310 0%, #120906 58%, #090403 100%);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.ci-real-intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ci-real-glow {
+  position: absolute;
+  width: min(460px, 85vw);
+  height: min(460px, 85vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 155, 60, 0.22) 0%, rgba(196, 48, 92, 0.12) 40%, transparent 72%);
+  filter: blur(36px);
+  animation: ciPulse 3s ease-in-out infinite alternate;
+}
+
+.ci-real-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+}
+
+.ci-real-photo-wrap {
+  position: relative;
+  width: min(320px, 78vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 32px;
+  overflow: hidden;
+  animation: ciRealZoom 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ci-real-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Soft edge vignette so the studio dark espresso melts invisibly into the screen */
+.ci-real-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, transparent 54%, #120906 98%);
+  pointer-events: none;
+}
+
+/* Real Chill-In script styled right across the dark cocoa cup body */
+.ci-real-cup-label {
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  transform: translateX(-50%);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.9rem, 7vw, 2.55rem);
+  font-weight: 800;
+  color: #FAF3C7;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85), 0 0 22px rgba(232, 201, 122, 0.28);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  animation: ciLabelReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+}
+
+.ci-real-cup-label span {
+  color: #F43F7A;
+}
+
+.ci-real-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -6px;
+  opacity: 0;
+  animation: ciFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards;
+}
+
+.ci-real-line {
+  width: 120px;
+  height: 1.5px;
+  margin-bottom: 12px;
+  background: linear-gradient(90deg, transparent, #E8C97A, transparent);
+}
+
+.ci-real-tagline {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #EBD28E;
+  text-transform: uppercase;
+}
+
+@keyframes ciRealZoom {
+  0% { opacity: 0; transform: scale(0.84) translateY(16px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes ciLabelReveal {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.92); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes ciFadeUp {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Layered Photorealistic Falling Rolls → Real Chill-In Cup (v5) */
+.ci-scene-wrap {
+  overflow: visible !important;
+  animation: none !important;
+}
+
+.ci-scene-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Front cup body ONLY — clipped cleanly below the pink rim so ZERO roll pixels peek out! */
+.ci-cup-base {
+  clip-path: polygon(22% 52%, 34% 55%, 50% 56.5%, 66% 55%, 78% 52%, 82% 100%, 18% 100%);
+  z-index: 4;
+  opacity: 0;
+  animation: ciCupAppear 0.55s ease-out 0.1s forwards;
+}
+
+/* Center Strawberry Pink Roll falls straight down from top */
+.ci-fall-berry {
+  clip-path: polygon(39% 14%, 64% 14%, 63% 56%, 40% 56%);
+  z-index: 1;
+  opacity: 0;
+  animation: ciRealDropTop 0.85s cubic-bezier(0.22, 1.15, 0.36, 1) 0.55s forwards;
+}
+
+/* Left Dark Chocolate Caramel Roll swoops in from top-left */
+.ci-fall-choco {
+  clip-path: polygon(16% 20%, 40% 20%, 50% 57%, 22% 57%);
+  z-index: 2;
+  opacity: 0;
+  animation: ciRealDropLeft 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 0.85s forwards;
+}
+
+/* Right Sky-Blue Blueberry Roll swoops in from top-right */
+.ci-fall-blue {
+  clip-path: polygon(59% 24%, 82% 24%, 76% 57%, 48% 57%);
+  z-index: 3;
+  opacity: 0;
+  animation: ciRealDropRight 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 1.15s forwards;
+}
+
+/* Smooth cross-fade to unclipped studio photo once all 3 rolls settle */
+.ci-final-merge {
+  z-index: 5;
+  opacity: 0;
+  animation: ciFinalMerge 0.55s ease-out 2.0s forwards;
+}
+
+.ci-real-vignette {
+  z-index: 6;
+}
+
+.ci-real-cup-label {
+  z-index: 7;
+  animation: ciLabelReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.1s forwards !important;
+}
+
+.ci-real-brand {
+  animation: ciFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.35s forwards !important;
+}
+
+@keyframes ciCupAppear {
+  from { opacity: 0; transform: translateY(18px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ciRealDropTop {
+  0% { opacity: 0; transform: translate(0, -190px) scale(0.82) rotate(10deg); }
+  65% { opacity: 1; transform: translate(0, 10px) scale(1.03) rotate(-2deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes ciRealDropLeft {
+  0% { opacity: 0; transform: translate(-170px, -180px) scale(0.8) rotate(-32deg); }
+  65% { opacity: 1; transform: translate(4px, 10px) scale(1.03) rotate(3deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes ciRealDropRight {
+  0% { opacity: 0; transform: translate(170px, -180px) scale(0.8) rotate(32deg); }
+  65% { opacity: 1; transform: translate(-4px, 10px) scale(1.03) rotate(-3deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes ciFinalMerge {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Clean zero-seam single photorealistic cup reveal (v7) */
+.ci-clean-hero {
+  overflow: hidden !important;
+  animation: ciRealZoom 1.15s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.ci-clean-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 28%, rgba(243, 217, 146, 0.28) 49%, transparent 68%);
+  transform: translateX(-110%);
+  animation: ciSheenPass 1.6s ease-out 0.45s forwards;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.ci-real-cup-label {
+  animation: ciLabelReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards !important;
+}
+
+.ci-real-brand {
+  animation: ciFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards !important;
+}
+
+@keyframes ciSheenPass {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(130%); }
+}
+
+/* ============================================================================
+   FULL-SITE ROYAL COLOR GRADING (MENU, CATEGORY BAR, CARDS, FOOTER)
+   ============================================================================ */
+body {
+  background: linear-gradient(180deg, #1B100E 0%, #241512 42%, #1A0F0D 100%) !important;
+  color: #F8EFE0 !important;
+}
+
+.front-hub-section {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(200, 155, 60, 0.14) 0%, transparent 50%),
+    linear-gradient(180deg, #1D1210 0%, #251513 55%, #1B100E 100%) !important;
+}
+
+.front-hub-title,
+.section-title,
+.category-title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: #FFF8EC !important;
+}
+
+.front-hub-subtitle,
+.section-subtitle {
+  color: rgba(248, 239, 224, 0.78) !important;
+}
+
+.front-hub-eyebrow {
+  color: #F3D992 !important;
+}
+
+.front-pill-action {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.38) !important;
+  color: #FBF1DB !important;
+}
+
+.front-pill-action:hover,
+.front-pill-action.active {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 140%) !important;
+  color: #FFFFFF !important;
+  border-color: #E8C97A !important;
+}
+
+.filter-pill-btn {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.4) !important;
+  color: #F3D992 !important;
+}
+
+.front-section-card,
+.menu-card {
+  background: linear-gradient(165deg, #2A1916 0%, #1E1210 100%) !important;
+  border: 1.5px solid rgba(200, 155, 60, 0.35) !important;
+  color: #F8EFE0 !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+.front-section-card:hover,
+.menu-card:hover {
+  border-color: #E8C97A !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), 0 0 24px rgba(200, 155, 60, 0.2) !important;
+}
+
+.front-card-body h3,
+.menu-card-title,
+.menu-card h3 {
+  color: #FFF8EC !important;
+}
+
+.front-card-body p,
+.menu-card-desc,
+.menu-card p {
+  color: rgba(248, 239, 224, 0.72) !important;
+}
+
+.front-card-cta {
+  color: #F3D992 !important;
+}
+
+.menu-section,
+.menu-view-header,
+.category-tabs-wrap {
+  background: transparent !important;
+  color: #F8EFE0 !important;
+}
+
+.variant-chip,
+.addon-chip {
+  background: rgba(255, 248, 236, 0.07) !important;
+  border: 1px solid rgba(232, 201, 122, 0.3) !important;
+  color: #F8EFE0 !important;
+}
+
+.variant-chip.active,
+.addon-chip.active {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border-color: #F3D992 !important;
+  color: #FFFFFF !important;
+}
+
+.partners-section {
+  background: linear-gradient(180deg, #1B100E 0%, #140B09 100%) !important;
+  border-top: 1px solid rgba(200, 155, 60, 0.25) !important;
+}
+
+.cust-bottom-nav {
+  background: rgba(27, 16, 14, 0.96) !important;
+  border-top: 1px solid rgba(200, 155, 60, 0.38) !important;
+}
+
+.cust-bottom-item {
+  color: rgba(248, 239, 224, 0.65) !important;
+}
+
+.cust-bottom-item.active {
+  color: #F3D992 !important;
+  background: rgba(200, 155, 60, 0.16) !important;
 }
 
 @media (max-width: 480px) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, Link } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -29,9 +29,9 @@ export default function ProtectedRoute({ permission, children }) {
         <p style={{ color: 'var(--adm-text-2)', marginBottom: 16 }}>
           Your role (<strong>{profile.role_display_name || profile.role_key}</strong>) does not have permission to access this module.
         </p>
-        <a href={defaultRouteForRole} className="adm-btn adm-btn-primary" style={{ textDecoration: 'none' }}>
+        <Link to={defaultRouteForRole} className="adm-btn adm-btn-primary" style={{ textDecoration: 'none' }}>
           Go to Permitted Workspace
-        </a>
+        </Link>
       </div>
     );
   }
