@@ -5,29 +5,30 @@
 
 .admin-app,
 .adm-login-page {
-  --adm-bg: #F8F5F2;
+  --adm-bg: #F8F3EB;
   --adm-surface: #FFFFFF;
-  --adm-surface-2: #FFFBF8;
-  --adm-sidebar: #1F1715;
-  --adm-sidebar-hover: #2E221F;
-  --adm-sidebar-active: #E63965;
-  --adm-text: #1E1614;
-  --adm-text-2: #63544F;
-  --adm-muted: #8F7F79;
-  --adm-border: #EAE0D9;
-  --adm-primary: #E63965;
-  --adm-primary-hover: #CC2953;
-  --adm-primary-soft: #FDEAF0;
-  --adm-success: #10B981;
-  --adm-success-soft: #ECFDF5;
-  --adm-warn: #F59E0B;
-  --adm-warn-soft: #FFFBEB;
-  --adm-danger: #EF4444;
+  --adm-surface-2: #FBF7F0;
+  --adm-sidebar: #1B100E;
+  --adm-sidebar-hover: #2E1B17;
+  --adm-sidebar-active: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%);
+  --adm-text: #1F1412;
+  --adm-text-2: #5E4B45;
+  --adm-muted: #8C776F;
+  --adm-border: #E8DEC9;
+  --adm-primary: #8B1E3F;
+  --adm-primary-hover: #6F1631;
+  --adm-primary-soft: #F7EBF0;
+  --adm-gold: #C89B3C;
+  --adm-success: #0F766E;
+  --adm-success-soft: #E6F4F1;
+  --adm-warn: #B7791F;
+  --adm-warn-soft: #FDF5E6;
+  --adm-danger: #B91C1C;
   --adm-danger-soft: #FEF2F2;
-  --adm-info: #3B82F6;
+  --adm-info: #1E40AF;
   --adm-info-soft: #EFF6FF;
-  --adm-shadow: 0 2px 12px rgba(31, 23, 21, 0.06);
-  --adm-shadow-lg: 0 12px 32px rgba(31, 23, 21, 0.14);
+  --adm-shadow: 0 4px 16px rgba(31, 20, 18, 0.06);
+  --adm-shadow-lg: 0 14px 36px rgba(31, 20, 18, 0.16);
   --adm-radius: 14px;
   --adm-radius-sm: 9px;
 }
@@ -45,14 +46,14 @@
 }
 
 .admin-app[data-theme="dark"] {
-  --adm-bg: #120E0D;
-  --adm-surface: #1C1614;
-  --adm-surface-2: #241C1A;
-  --adm-sidebar: #0D0A09;
-  --adm-sidebar-hover: #1E1715;
-  --adm-text: #F5EFEA;
-  --adm-text-2: #C2B3AC;
-  --adm-muted: #8F807A;
+  --adm-bg: #140B09;
+  --adm-surface: #1F1412;
+  --adm-surface-2: #2A1916;
+  --adm-sidebar: #0F0807;
+  --adm-sidebar-hover: #241512;
+  --adm-text: #F8EFE0;
+  --adm-text-2: #D3C1AA;
+  --adm-muted: #9C897C;
   --adm-border: #2F2522;
   --adm-primary-soft: rgba(230, 57, 101, 0.16);
   --adm-success-soft: rgba(16, 185, 129, 0.16);

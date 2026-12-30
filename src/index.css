@@ -3604,6 +3604,63 @@ body {
   background: rgba(200, 155, 60, 0.16) !important;
 }
 
+/* Matching Royal Espresso Header (Logo, Search, Rewards, Phone, Bag) */
+.site-header {
+  background: rgba(27, 16, 14, 0.96) !important;
+  backdrop-filter: blur(18px) !important;
+  border-bottom: 1.5px solid rgba(200, 155, 60, 0.42) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32) !important;
+}
+
+.brand-text-main {
+  color: #FFF8EC !important;
+}
+
+.brand-text-main span {
+  color: #E8C97A !important;
+}
+
+.brand-text-sub {
+  color: rgba(243, 217, 146, 0.78) !important;
+}
+
+.site-header .search-input {
+  background: rgba(255, 248, 236, 0.09) !important;
+  border: 1px solid rgba(232, 201, 122, 0.34) !important;
+  color: #FFF8EC !important;
+}
+
+.site-header .search-input::placeholder {
+  color: rgba(248, 239, 224, 0.56) !important;
+}
+
+.site-header .search-icon,
+.site-header .search-clear {
+  color: #E8C97A !important;
+}
+
+.site-header .phone-chip {
+  background: rgba(255, 248, 236, 0.08) !important;
+  border: 1px solid rgba(232, 201, 122, 0.45) !important;
+  color: #F8EED8 !important;
+}
+
+.site-header .phone-chip:hover {
+  background: rgba(200, 155, 60, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+.site-header .cart-btn {
+  background: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%) !important;
+  border: 1px solid rgba(243, 217, 146, 0.45) !important;
+  color: #FFF9EE !important;
+}
+
+.site-header .cart-count-pill {
+  background: rgba(27, 16, 14, 0.45) !important;
+  color: #F8EED8 !important;
+}
+
 @media (max-width: 480px) {
   .container {
     padding: 0 14px;

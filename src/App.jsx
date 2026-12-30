@@ -515,7 +515,7 @@ export default function App() {
             <Link
               to="/rewards"
               className="phone-chip"
-              style={{ textDecoration: 'none', color: 'var(--accent-berry)', fontWeight: 700 }}
+              style={{ textDecoration: 'none', fontWeight: 700 }}
               title="Chill-In Rewards & Refer"
             >
               <Gift size={15} />
