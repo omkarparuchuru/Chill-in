@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { RefreshCw, Users, Search } from 'lucide-react';
+import { RefreshCw, Users, Search, Plus, Minus, Pencil, X, Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { formatINR, formatISTDate } from '../../lib/format';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
@@ -23,6 +23,8 @@ export default function CustomersPage() {
   const [error, setError] = useState('');
   const [segment, setSegment] = useState('all');
   const [search, setSearch] = useState('');
+  const [busyId, setBusyId] = useState(null);
+  const [editing, setEditing] = useState(null);
   const debouncedSearch = useDebouncedValue(search, 400);
 
   const loadMembers = useCallback(async () => {
@@ -72,6 +74,51 @@ export default function CustomersPage() {
     loadMembers();
   };
 
+  const adjustStamps = async (m, delta) => {
+    setBusyId(m.id);
+    try {
+      const { data, error: err } = await supabase.rpc('admin_adjust_member_stamps', {
+        p_membership_id: m.id,
+        p_delta: delta,
+        p_reason: delta > 0 ? 'Admin added stamp' : 'Admin removed stamp',
+      });
+      if (err) throw err;
+      if (data?.unlocked_reward) {
+        showToast(`${m.full_name} unlocked reward ${data.unlocked_reward}!`, 'success', 6000);
+      } else {
+        showToast(`Updated ${m.full_name}'s stamps to ${data?.stamps_balance ?? '—'}/5`, 'success');
+      }
+      loadMembers();
+    } catch (err) {
+      showToast(err?.message || 'Run migration 0010_admin_adjust_stamps.sql first.', 'error');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const saveEditMember = async (e) => {
+    e.preventDefault();
+    if (!editing?.full_name?.trim()) return;
+    setBusyId(editing.id);
+    try {
+      const { error: err } = await supabase
+        .from('customer_memberships')
+        .update({
+          full_name: editing.full_name.trim(),
+          phone: editing.phone?.trim() || null,
+        })
+        .eq('id', editing.id);
+      if (err) throw err;
+      showToast('Customer details updated!', 'success');
+      setEditing(null);
+      loadMembers();
+    } catch (err) {
+      showToast(err?.message || 'Could not update customer details.', 'error');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div>
       <div className="adm-kpi-grid">
@@ -109,11 +156,12 @@ export default function CustomersPage() {
         ) : (
           <div className="adm-table-wrap">
             <table className="adm-table">
-              <thead><tr><th>Member</th><th>Refer Code</th><th>Phone</th><th>Segment</th><th>Visits</th><th>Stamp Card (5)</th><th>Spend</th><th>Last Visit</th><th>Active</th></tr></thead>
+              <thead><tr><th>Member</th><th>Refer Code</th><th>Phone</th><th>Segment</th><th>Visits</th><th>Stamp Card (5)</th><th>Spend</th><th>Last Visit</th><th>Actions</th></tr></thead>
               <tbody>
                 {filtered.map((m) => {
                   const refCode = Array.isArray(m.referral_codes) ? m.referral_codes[0]?.code : m.referral_codes?.code;
                   const bal = Number(m.stamps_balance || 0);
+                  const isBusy = busyId === m.id;
                   return (
                     <tr key={m.id}>
                       <td><strong>{m.full_name}</strong><div style={{ fontSize: '0.73rem', color: 'var(--adm-muted)', fontFamily: 'monospace' }}>{m.member_code}</div></td>
@@ -122,7 +170,17 @@ export default function CustomersPage() {
                       <td><span className="adm-badge info">{getSegment(m)}</span></td>
                       <td>{m.total_visits}</td>
                       <td>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                          <button
+                            type="button"
+                            disabled={isBusy || bal <= 0}
+                            onClick={() => adjustStamps(m, -1)}
+                            className="adm-btn adm-btn-sm"
+                            style={{ padding: '2px 5px', minHeight: 24 }}
+                            title="Remove 1 stamp"
+                          >
+                            <Minus size={11} />
+                          </button>
                           {Array.from({ length: 5 }).map((_, i) => (
                             <span
                               key={i}
@@ -135,12 +193,34 @@ export default function CustomersPage() {
                               }}
                             />
                           ))}
-                          <strong style={{ marginLeft: 4, fontSize: '0.78rem' }}>{bal}/5</strong>
+                          <strong style={{ marginLeft: 2, fontSize: '0.78rem' }}>{bal}/5</strong>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => adjustStamps(m, 1)}
+                            className="adm-btn adm-btn-sm adm-btn-primary"
+                            style={{ padding: '2px 5px', minHeight: 24 }}
+                            title="Add 1 stamp"
+                          >
+                            <Plus size={11} />
+                          </button>
                         </div>
                       </td>
                       <td>{formatINR(m.total_spend_paise)}</td>
                       <td>{m.latest_purchase_at ? formatISTDate(m.latest_purchase_at) : '—'}</td>
-                      <td><button type="button" className={`adm-switch ${m.is_active ? 'on' : ''}`} onClick={() => toggleActive(m)} /></td>
+                      <td>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn-sm"
+                            onClick={() => setEditing({ id: m.id, full_name: m.full_name, phone: m.phone || '' })}
+                            title="Edit member"
+                          >
+                            <Pencil size={12} />
+                          </button>
+                          <button type="button" className={`adm-switch ${m.is_active ? 'on' : ''}`} onClick={() => toggleActive(m)} />
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
@@ -149,6 +229,43 @@ export default function CustomersPage() {
           </div>
         )}
       </div>
+
+      {editing && (
+        <div className="adm-modal-backdrop" onClick={() => setEditing(null)}>
+          <form className="adm-modal" style={{ maxWidth: 420 }} onClick={(e) => e.stopPropagation()} onSubmit={saveEditMember}>
+            <div className="adm-modal-header">
+              <h3 className="adm-card-title">Edit Member Details</h3>
+              <button type="button" onClick={() => setEditing(null)}><X size={18} /></button>
+            </div>
+            <div className="adm-modal-body">
+              <div className="adm-field">
+                <label className="adm-label">Full Name *</label>
+                <input
+                  className="adm-input"
+                  required
+                  value={editing.full_name}
+                  onChange={(e) => setEditing({ ...editing, full_name: e.target.value })}
+                />
+              </div>
+              <div className="adm-field">
+                <label className="adm-label">WhatsApp Number</label>
+                <input
+                  className="adm-input"
+                  type="tel"
+                  value={editing.phone}
+                  onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="adm-modal-footer">
+              <button type="button" className="adm-btn" onClick={() => setEditing(null)}>Cancel</button>
+              <button type="submit" disabled={busyId === editing.id} className="adm-btn adm-btn-primary">
+                <Save size={14} /> Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

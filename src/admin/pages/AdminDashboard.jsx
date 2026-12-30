@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -23,6 +24,7 @@ import {
   AlertTriangle,
   TrendingUp,
   RefreshCw,
+  Gift,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { formatINR, formatINRCompact, getDateRangeIST, BUSINESS_TZ } from '../../lib/format';
@@ -43,6 +45,7 @@ export default function AdminDashboard() {
   const [payments, setPayments] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [lowStockItems, setLowStockItems] = useState([]);
+  const [recentMembers, setRecentMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -92,6 +95,17 @@ export default function AdminDashboard() {
         setOrderItems(oiData || []);
       } else {
         setOrderItems([]);
+      }
+
+      try {
+        const { data: memData } = await supabase
+          .from('customer_memberships')
+          .select('id, member_code, full_name, phone, stamps_balance, lifetime_stamps, referral_codes(code)')
+          .order('updated_at', { ascending: false })
+          .limit(6);
+        setRecentMembers(memData || []);
+      } catch {
+        setRecentMembers([]);
       }
     } catch (err) {
       setError(err?.message || 'Failed to load dashboard metrics.');
@@ -382,6 +396,58 @@ export default function AdminDashboard() {
                 </div>
               )}
             </div>
+          </div>
+
+          <div className="adm-card" style={{ marginTop: 16 }}>
+            <div className="adm-card-header" style={{ marginBottom: 10 }}>
+              <h3 className="adm-card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Gift size={17} color="var(--adm-primary)" /> Loyalty Members &amp; Stamps
+              </h3>
+              <Link to="/admin/customers" className="adm-btn adm-btn-sm" style={{ textDecoration: 'none' }}>
+                Manage Stamps →
+              </Link>
+            </div>
+            {recentMembers.length === 0 ? (
+              <p style={{ fontSize: '0.84rem', color: 'var(--adm-muted)', margin: 0 }}>
+                No loyalty members yet. Customers can create their stamp card at /rewards.
+              </p>
+            ) : (
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead><tr><th>Member</th><th>Phone</th><th>Refer Code</th><th>Stamp Card</th></tr></thead>
+                  <tbody>
+                    {recentMembers.map((m) => {
+                      const refCode = Array.isArray(m.referral_codes) ? m.referral_codes[0]?.code : m.referral_codes?.code;
+                      const bal = Number(m.stamps_balance || 0);
+                      return (
+                        <tr key={m.id}>
+                          <td><strong>{m.full_name}</strong><div style={{ fontSize: '0.72rem', color: 'var(--adm-muted)', fontFamily: 'monospace' }}>{m.member_code}</div></td>
+                          <td>{m.phone || '—'}</td>
+                          <td>{refCode ? <code style={{ fontSize: '0.75rem', color: 'var(--adm-primary)', fontWeight: 700 }}>{refCode}</code> : '—'}</td>
+                          <td>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <span
+                                  key={i}
+                                  style={{
+                                    width: 9,
+                                    height: 9,
+                                    borderRadius: '50%',
+                                    background: i < bal ? 'var(--adm-primary)' : 'var(--adm-border)',
+                                    display: 'inline-block',
+                                  }}
+                                />
+                              ))}
+                              <strong style={{ marginLeft: 4, fontSize: '0.76rem' }}>{bal}/5</strong>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </>
       )}
