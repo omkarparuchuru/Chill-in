@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const SESSION_KEY = 'chillin_royal_intro_done_v5';
+const SESSION_KEY = 'chillin_royal_intro_done_v6';
 
 export default function RoyalIntro() {
   const [visible, setVisible] = useState(() => {

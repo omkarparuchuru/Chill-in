@@ -3375,9 +3375,9 @@ img {
   pointer-events: none;
 }
 
-/* Front cup body visible immediately (rolls land right behind its pink rim!) */
+/* Front cup body ONLY — clipped cleanly below the pink rim so ZERO roll pixels peek out! */
 .ci-cup-base {
-  clip-path: inset(46% 0 0 0);
+  clip-path: polygon(22% 52%, 34% 55%, 50% 56.5%, 66% 55%, 78% 52%, 82% 100%, 18% 100%);
   z-index: 4;
   opacity: 0;
   animation: ciCupAppear 0.55s ease-out 0.1s forwards;
@@ -3385,7 +3385,7 @@ img {
 
 /* Center Strawberry Pink Roll falls straight down from top */
 .ci-fall-berry {
-  clip-path: polygon(39% 14%, 64% 14%, 62% 52%, 40% 52%);
+  clip-path: polygon(39% 14%, 64% 14%, 63% 56%, 40% 56%);
   z-index: 1;
   opacity: 0;
   animation: ciRealDropTop 0.85s cubic-bezier(0.22, 1.15, 0.36, 1) 0.55s forwards;
@@ -3393,7 +3393,7 @@ img {
 
 /* Left Dark Chocolate Caramel Roll swoops in from top-left */
 .ci-fall-choco {
-  clip-path: polygon(16% 20%, 40% 20%, 50% 56%, 22% 56%);
+  clip-path: polygon(16% 20%, 40% 20%, 50% 57%, 22% 57%);
   z-index: 2;
   opacity: 0;
   animation: ciRealDropLeft 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 0.85s forwards;
@@ -3401,7 +3401,7 @@ img {
 
 /* Right Sky-Blue Blueberry Roll swoops in from top-right */
 .ci-fall-blue {
-  clip-path: polygon(59% 24%, 82% 24%, 76% 56%, 48% 56%);
+  clip-path: polygon(59% 24%, 82% 24%, 76% 57%, 48% 57%);
   z-index: 3;
   opacity: 0;
   animation: ciRealDropRight 0.88s cubic-bezier(0.22, 1.15, 0.36, 1) 1.15s forwards;
