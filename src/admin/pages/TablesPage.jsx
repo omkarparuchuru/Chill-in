@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import QRCode from 'qrcode';
-import { Plus, Download, RefreshCw, QrCode, Bell, Receipt, CheckCircle2 } from 'lucide-react';
+import { Plus, Download, RefreshCw, QrCode, Bell, Receipt, CheckCircle2, Printer, ShoppingBag } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { formatISTDateTime } from '../../lib/format';
 import { useToast } from '../../context/ToastContext';
@@ -9,6 +9,7 @@ export default function TablesPage() {
   const { showToast } = useToast();
   const [tables, setTables] = useState([]);
   const [qrImages, setQrImages] = useState({});
+  const [takeawayQr, setTakeawayQr] = useState('');
   const [sessions, setSessions] = useState([]);
   const [requests, setRequests] = useState([]);
   const [schemaReady, setSchemaReady] = useState(true);
@@ -27,6 +28,8 @@ export default function TablesPage() {
       urls[t.id] = await QRCode.toDataURL(targetUrl, { width: 280, margin: 2 });
     }
     setQrImages(urls);
+    const twUrl = `${window.location.origin}/?mode=takeaway`;
+    setTakeawayQr(await QRCode.toDataURL(twUrl, { width: 280, margin: 2 }));
 
     try {
       const [sessRes, reqRes] = await Promise.all([
@@ -117,8 +120,68 @@ export default function TablesPage() {
     a.click();
   };
 
+  const printQrCard = (title, subtitle, dataUrl) => {
+    if (!dataUrl) return;
+    const win = window.open('', '_blank', 'width=420,height=560');
+    if (!win) return;
+    win.document.write(`<!doctype html><html><head><title>${title}</title>
+      <style>
+        body{font-family:system-ui,sans-serif;text-align:center;padding:32px;color:#241917}
+        .card{border:3px solid #E11D74;border-radius:20px;padding:24px;max-width:300px;margin:0 auto}
+        img{width:220px;height:220px;display:block;margin:14px auto}
+        h1{margin:0;font-size:22px;color:#E11D74}
+        h2{margin:6px 0 0;font-size:18px}
+        p{margin:6px 0 0;font-size:13px;color:#6B5B57}
+      </style></head><body>
+      <div class="card"><h1>Chill-In Tenali</h1><h2>${title}</h2><img src="${dataUrl}" /><p>${subtitle}</p></div>
+      <script>window.onload=function(){window.print();}</script></body></html>`);
+    win.document.close();
+  };
+
   return (
     <div>
+      {/* Dedicated Takeaway Counter QR Card */}
+      <div className="adm-card" style={{ marginBottom: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          {takeawayQr && (
+            <img
+              src={takeawayQr}
+              alt="Takeaway Counter QR"
+              style={{ width: 92, height: 92, borderRadius: 12, border: '1px solid var(--adm-border)', background: '#fff' }}
+            />
+          )}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '1rem' }}>
+              <ShoppingBag size={17} color="#E11D74" /> Takeaway Counter QR
+            </div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--adm-muted)', marginTop: 2 }}>
+              Scan opens <code>/?mode=takeaway</code> — auto-selects Takeaway, clears table number, applies parcel charges.
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="adm-btn adm-btn-sm"
+            onClick={() => {
+              const a = document.createElement('a');
+              a.href = takeawayQr;
+              a.download = 'chillin-takeaway-counter-qr.png';
+              a.click();
+            }}
+          >
+            <Download size={14} /> Download PNG
+          </button>
+          <button
+            type="button"
+            className="adm-btn adm-btn-sm adm-btn-primary"
+            onClick={() => printQrCard('Takeaway Counter', 'Scan to order fresh takeaway & pickup at counter', takeawayQr)}
+          >
+            <Printer size={14} /> Print Takeaway QR
+          </button>
+        </div>
+      </div>
+
       <form className="adm-card" onSubmit={addTable} style={{ marginBottom: 16 }}>
         <div className="adm-toolbar" style={{ marginBottom: 0 }}>
           <div className="adm-toolbar-group" style={{ flex: 1 }}>
@@ -238,9 +301,24 @@ export default function TablesPage() {
                   {t.display_label} • {t.seating_capacity} seats
                 </div>
                 <div style={{ display: 'grid', gap: 6 }}>
-                  <button type="button" className="adm-btn adm-btn-sm" style={{ width: '100%' }} onClick={() => downloadQr(t)}>
-                    <Download size={14} /> Download QR PNG
-                  </button>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                    <button type="button" className="adm-btn adm-btn-sm" onClick={() => downloadQr(t)}>
+                      <Download size={14} /> PNG
+                    </button>
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-sm"
+                      onClick={() =>
+                        printQrCard(
+                          `Table ${t.table_number}`,
+                          `${t.display_label || 'Dine-In'} • Scan to order directly from your table`,
+                          qrImages[t.id]
+                        )
+                      }
+                    >
+                      <Printer size={14} /> Print
+                    </button>
+                  </div>
                   {activeSession && (
                     <button
                       type="button"

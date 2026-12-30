@@ -104,9 +104,17 @@ export default function App() {
     return () => window.removeEventListener('chillin-order-placed', syncLastOrder);
   }, []);
 
-  // Validate QR code table token if present (?table=...)
+  // Validate QR code table token (?table=...) OR Takeaway Counter QR (?mode=takeaway)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    if (mode === 'takeaway') {
+      setQrTable(null);
+      setQrTableSession(null);
+      setOrderMode('takeaway');
+      return;
+    }
+
     const token = params.get('table');
     if (!token || !isSupabaseConfigured || !supabase) return;
 
@@ -219,6 +227,12 @@ export default function App() {
     setAddedToast({ id: Date.now(), name: itemName });
   };
 
+  const formatTableLabel = (raw) => {
+    const clean = String(raw || '').trim();
+    if (!clean) return 'Table';
+    return /^table\b/i.test(clean) ? clean.replace(/^table\s*/i, 'Table ') : `Table ${clean}`;
+  };
+
   const sendTableServiceRequest = async (requestType) => {
     if (!qrTable?.table_token || !supabase) return;
     setTableReqBusy(true);
@@ -250,8 +264,8 @@ export default function App() {
       } else {
         setTableReqMsg(
           requestType === 'request_bill'
-            ? `Bill requested for Table ${qrTable.table_number}!`
-            : `Waiter notified for Table ${qrTable.table_number}!`
+            ? `Bill requested for ${formatTableLabel(qrTable.table_number)}!`
+            : `Waiter notified for ${formatTableLabel(qrTable.table_number)}!`
         );
       }
     } catch {
@@ -375,36 +389,33 @@ export default function App() {
 
   return (
     <div id="top">
-      {/* Top Announcement Strip */}
-      <div className="promo-banner">
-        {storeSettings && storeSettings.is_store_open === false ? (
-          <>
-            <span className="promo-pill" style={{ background: '#DC2626' }}>
-              <AlertTriangle size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
-              STORE CLOSED
-            </span>
-            <span>{storeSettings.store_closed_message}</span>
-          </>
-        ) : storeSettings?.orders_paused ? (
-          <>
-            <span className="promo-pill" style={{ background: '#D97706' }}>ORDERS PAUSED</span>
-            <span>You can browse our menu — online orders will resume shortly.</span>
-          </>
-        ) : (
-          <>
-            <span className="promo-pill">10% INSTANT DISCOUNT</span>
-            <span>{BRAND_INFO.socialPromoText}</span>
-            {qrTable && (
-              <span className="promo-pill" style={{ background: '#10B981', color: '#fff' }}>
-                Table {qrTable.table_number} Connected
+      {/* Top Announcement Strip (Store Closed / Paused always visible; promo banner on Home only for compact mobile menu!) */}
+      {(storeSettings?.is_store_open === false || storeSettings?.orders_paused || showFrontPage) && (
+        <div className="promo-banner">
+          {storeSettings && storeSettings.is_store_open === false ? (
+            <>
+              <span className="promo-pill" style={{ background: '#DC2626' }}>
+                <AlertTriangle size={12} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
+                STORE CLOSED
               </span>
-            )}
-            <span className="promo-pill" style={{ background: 'rgba(255,255,255,0.12)', color: '#FCE29C' }}>
-              Prep Time: {BRAND_INFO.prepTimeStandard}
-            </span>
-          </>
-        )}
-      </div>
+              <span>{storeSettings.store_closed_message}</span>
+            </>
+          ) : storeSettings?.orders_paused ? (
+            <>
+              <span className="promo-pill" style={{ background: '#D97706' }}>ORDERS PAUSED</span>
+              <span>You can browse our menu — online orders will resume shortly.</span>
+            </>
+          ) : (
+            <>
+              <span className="promo-pill">10% INSTANT DISCOUNT</span>
+              <span>{BRAND_INFO.socialPromoText}</span>
+              <span className="promo-pill" style={{ background: 'rgba(255,255,255,0.12)', color: '#FCE29C' }}>
+                Prep Time: {BRAND_INFO.prepTimeStandard}
+              </span>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Offline / App Update Status Banners (strictly informational, zero admin links) */}
       {!isOnline && (
@@ -423,8 +434,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Subtle Active DB Offers Bar (only shown when configured in admin) */}
-      {activeOffers.length > 0 && (
+      {/* Subtle Active DB Offers Bar (Home page only for compact mobile menu!) */}
+      {showFrontPage && activeOffers.length > 0 && (
         <div
           style={{
             background: 'var(--bg-blush)',
@@ -536,9 +547,12 @@ export default function App() {
             fontSize: '0.84rem',
           }}
         >
-          <strong style={{ color: '#9A3412' }}>
-            Dine-In • Table {qrTable.table_number}
-            {tableReqMsg ? ` — ${tableReqMsg}` : ''}
+          <strong style={{ color: '#9A3412', display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span style={{ background: '#EA580C', color: '#fff', padding: '2px 8px', borderRadius: 999, fontSize: '0.72rem' }}>
+              {formatTableLabel(qrTable.table_number)}
+            </span>
+            <span>Dine-In</span>
+            {tableReqMsg ? <span style={{ fontWeight: 600 }}>• {tableReqMsg}</span> : null}
           </strong>
           <div style={{ display: 'flex', gap: 8 }}>
             <button

@@ -36,6 +36,7 @@ import {
   MoreHorizontal,
   WifiOff,
   RefreshCw,
+  HelpCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
@@ -106,6 +107,7 @@ const NAV_GROUPS = [
       { to: '/admin/feedback', label: 'Feedback', icon: MessageSquareHeart, perm: 'feedback' },
       { to: '/admin/staff', label: 'Staff & Audit', icon: Users, perm: 'staff' },
       { to: '/admin/settings', label: 'Store Settings', icon: Settings, perm: 'settings' },
+      { to: '/admin/help', label: 'Help Guide', icon: HelpCircle, perm: 'dashboard' },
     ],
   },
 ];

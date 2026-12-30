@@ -213,6 +213,10 @@ export default function PosPage() {
       showToast('Enter a valid 10-digit WhatsApp mobile number.', 'error');
       return;
     }
+    if (orderType === 'dine_in' && tables.length > 0 && !tableNumber) {
+      showToast('Please select a Dine-In table number.', 'error');
+      return;
+    }
 
     let payments = [];
     if (payMode === 'cash' || payMode === 'upi' || payMode === 'card') {
@@ -237,7 +241,7 @@ export default function PosPage() {
           addon_keys: c.addon_keys,
         })),
         p_order_type: orderType,
-        p_table_number: null,
+        p_table_number: orderType === 'dine_in' ? (tableNumber || null) : null,
         p_customer_name: cleanName,
         p_customer_phone: cleanPhone,
         p_special_instructions: notes.trim() || null,
@@ -252,7 +256,7 @@ export default function PosPage() {
         ...data,
         items: [...cart],
         orderType,
-        tableNumber: '',
+        tableNumber: orderType === 'dine_in' ? tableNumber : '',
         customerName: cleanName,
         customerPhone: cleanPhone,
         subtotalPaise,
@@ -268,6 +272,7 @@ export default function PosPage() {
       setNotes('');
       setCustomerName('');
       setCustomerPhone('');
+      setTableNumber('');
       setSplitCash('');
       setSplitUpi('');
       setSplitCard('');
@@ -377,12 +382,34 @@ export default function PosPage() {
               key={t}
               type="button"
               className={`adm-btn adm-btn-sm ${orderType === t ? 'adm-btn-primary' : ''}`}
-              onClick={() => setOrderType(t)}
+              onClick={() => {
+                setOrderType(t);
+                if (t === 'takeaway') setTableNumber('');
+              }}
             >
               {formatOrderType(t)}
             </button>
           ))}
         </div>
+
+        {orderType === 'dine_in' && tables.length > 0 && (
+          <div className="adm-field" style={{ marginBottom: 10 }}>
+            <label className="adm-label">Select Table *</label>
+            <select
+              className="adm-select"
+              value={tableNumber}
+              onChange={(e) => setTableNumber(e.target.value)}
+              style={{ width: '100%' }}
+            >
+              <option value="">Choose an active table…</option>
+              {tables.map((tb) => (
+                <option key={tb.id} value={tb.table_number}>
+                  {/^table\b/i.test(tb.table_number) ? tb.table_number : `Table ${tb.table_number}`} — {tb.display_label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div style={{ maxHeight: 230, overflowY: 'auto', borderTop: '1px solid var(--adm-border)', borderBottom: '1px solid var(--adm-border)', padding: '8px 0', marginBottom: 10 }}>
           {cart.length === 0 ? (
@@ -500,6 +527,7 @@ export default function PosPage() {
                 <strong>{lastBill.order_number}</strong> • {formatINR(lastBill.total_paise)}
                 <div style={{ fontSize: '0.75rem', color: 'var(--adm-text-2)' }}>
                   {lastBill.customerName} • {lastBill.customerPhone} • {formatOrderType(lastBill.orderType)}
+                  {lastBill.tableNumber ? ` • Table ${lastBill.tableNumber}` : ''}
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

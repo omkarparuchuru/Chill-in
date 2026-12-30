@@ -32,6 +32,7 @@ import LoyaltyPage from './admin/pages/LoyaltyPage.jsx';
 import ReferralsPage from './admin/pages/ReferralsPage.jsx';
 import CampaignsPage from './admin/pages/CampaignsPage.jsx';
 import CustomerAnalyticsPage from './admin/pages/CustomerAnalyticsPage.jsx';
+import HelpGuidePage from './admin/pages/HelpGuidePage.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -77,6 +78,7 @@ createRoot(document.getElementById('root')).render(
               <Route path="staff" element={<ProtectedRoute permission="staff"><StaffPage /></ProtectedRoute>} />
               <Route path="reports" element={<ProtectedRoute permission="reports"><ReportsPage /></ProtectedRoute>} />
               <Route path="settings" element={<ProtectedRoute permission="settings"><SettingsPage /></ProtectedRoute>} />
+              <Route path="help" element={<ProtectedRoute permission="dashboard"><HelpGuidePage /></ProtectedRoute>} />
             </Route>
 
             {/* Fallback to public website */}
