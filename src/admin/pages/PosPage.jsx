@@ -428,13 +428,46 @@ export default function PosPage() {
               className={`adm-btn adm-btn-sm ${orderType === t ? 'adm-btn-primary' : ''}`}
               onClick={() => {
                 setOrderType(t);
-                if (t === 'takeaway') setTableNumber('');
+                // Keep customerName & customerPhone so the same Dine-In customer can also place a Takeaway order without re-typing!
               }}
             >
               {formatOrderType(t)}
             </button>
           ))}
         </div>
+
+        {orderType === 'takeaway' && customerName.trim() && customerPhone.trim() && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              padding: '7px 10px',
+              marginBottom: 8,
+              borderRadius: 10,
+              background: '#EFF6FF',
+              border: '1px solid #BFDBFE',
+              fontSize: '0.78rem',
+              color: '#1E40AF',
+            }}
+          >
+            <span>
+              Takeaway for <strong>{customerName}</strong> • {customerPhone} (parcel applied)
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomerName('');
+                setCustomerPhone('');
+                setTableNumber('');
+              }}
+              style={{ fontWeight: 700, textDecoration: 'underline', fontSize: '0.72rem', color: '#1E40AF' }}
+            >
+              New
+            </button>
+          </div>
+        )}
 
         {orderType === 'dine_in' && (
           <div style={{ marginBottom: 10 }}>
