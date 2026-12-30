@@ -86,7 +86,7 @@ export default function CustomersPage() {
       if (data?.unlocked_reward) {
         showToast(`${m.full_name} unlocked reward ${data.unlocked_reward}!`, 'success', 6000);
       } else {
-        showToast(`Updated ${m.full_name}'s stamps to ${data?.stamps_balance ?? '—'}/5`, 'success');
+        showToast(`Updated ${m.full_name}'s stamps to ${data?.stamps_balance ?? '—'}/6`, 'success');
       }
       loadMembers();
     } catch (err) {
@@ -156,7 +156,7 @@ export default function CustomersPage() {
         ) : (
           <div className="adm-table-wrap">
             <table className="adm-table">
-              <thead><tr><th>Member</th><th>Refer Code</th><th>Phone</th><th>Segment</th><th>Visits</th><th>Stamp Card (5)</th><th>Spend</th><th>Last Visit</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Member</th><th>Refer Code</th><th>Phone</th><th>Segment</th><th>Visits</th><th>Stamp Card (6)</th><th>Spend</th><th>Last Visit</th><th>Actions</th></tr></thead>
               <tbody>
                 {filtered.map((m) => {
                   const refCode = Array.isArray(m.referral_codes) ? m.referral_codes[0]?.code : m.referral_codes?.code;
@@ -181,7 +181,7 @@ export default function CustomersPage() {
                           >
                             <Minus size={11} />
                           </button>
-                          {Array.from({ length: 5 }).map((_, i) => (
+                          {Array.from({ length: 6 }).map((_, i) => (
                             <span
                               key={i}
                               style={{
@@ -193,7 +193,7 @@ export default function CustomersPage() {
                               }}
                             />
                           ))}
-                          <strong style={{ marginLeft: 2, fontSize: '0.78rem' }}>{bal}/5</strong>
+                          <strong style={{ marginLeft: 2, fontSize: '0.78rem' }}>{bal}/6</strong>
                           <button
                             type="button"
                             disabled={isBusy}

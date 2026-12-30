@@ -37,6 +37,7 @@ export default function OrdersPage() {
   const [error, setError] = useState('');
 
   const [statusTab, setStatusTab] = useState('active');
+  const [viewMode, setViewMode] = useState('all'); // all | tables | takeaway
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 400);
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -114,6 +115,9 @@ export default function OrdersPage() {
       else if (statusTab === 'cancelled' && !['cancelled', 'rejected'].includes(o.order_status)) return false;
       else if (!['active', 'all', 'cancelled'].includes(statusTab) && o.order_status !== statusTab) return false;
 
+      if (viewMode === 'tables' && o.order_type !== 'dine_in') return false;
+      if (viewMode === 'takeaway' && o.order_type !== 'takeaway') return false;
+
       if (!q) return true;
       return (
         o.order_number.toLowerCase().includes(q) ||
@@ -122,7 +126,23 @@ export default function OrdersPage() {
         (o.customer_phone || '').toLowerCase().includes(q)
       );
     });
-  }, [orders, statusTab, debouncedSearch]);
+  }, [orders, statusTab, viewMode, debouncedSearch]);
+
+  const groupedByTable = useMemo(() => {
+    const map = {};
+    for (const o of filtered) {
+      if (o.order_type !== 'dine_in') continue;
+      const key = o.table_number ? String(o.table_number).trim() : 'Unassigned';
+      if (!map[key]) map[key] = [];
+      map[key].push(o);
+    }
+    return Object.entries(map).sort(([a], [b]) => {
+      const na = Number(a);
+      const nb = Number(b);
+      if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+      return a.localeCompare(b);
+    });
+  }, [filtered]);
 
   const transitionStatus = async (order, nextStatus, reason = null, prepMins = null) => {
     if (!navigator.onLine) {
@@ -192,6 +212,28 @@ export default function OrdersPage() {
 
   return (
     <div>
+      <div className="adm-toolbar" style={{ marginBottom: 10 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {[
+            { id: 'all', label: 'All Orders' },
+            { id: 'tables', label: 'By Table (Dine-In)' },
+            { id: 'takeaway', label: 'Takeaway Only' },
+          ].map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              className={`adm-btn adm-btn-sm ${viewMode === v.id ? 'adm-btn-primary' : ''}`}
+              onClick={() => setViewMode(v.id)}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="adm-btn" onClick={loadOrders}>
+          <RefreshCw size={15} /> Refresh
+        </button>
+      </div>
+
       <div className="adm-toolbar">
         <div className="adm-tabs-scroll">
           {STATUS_TABS.map((t) => (
@@ -215,14 +257,66 @@ export default function OrdersPage() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <button type="button" className="adm-btn" onClick={loadOrders}>
-            <RefreshCw size={15} /> Refresh
-          </button>
         </div>
       </div>
 
       {error && <div className="adm-alert danger">{error}</div>}
 
+      {viewMode === 'tables' && !loading ? (
+        groupedByTable.length === 0 ? (
+          <div className="adm-card adm-empty">
+            <h3>No Dine-In table orders</h3>
+            <p>Orders assigned to Tables 1–10 will appear grouped here.</p>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 14 }}>
+            {groupedByTable.map(([tbl, tOrders]) => {
+              const total = tOrders.reduce((s, o) => s + Number(o.total_paise || 0), 0);
+              const dueTotal = tOrders.reduce((s, o) => s + Math.max(0, Number(o.total_paise || 0) - Number(o.paid_paise || 0)), 0);
+              return (
+                <div key={tbl} className="adm-card" style={{ borderColor: '#FDBA74' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingBottom: 8, borderBottom: '1px solid var(--adm-border)' }}>
+                    <div>
+                      <strong style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.1rem', color: '#9A3412' }}>
+                        {tbl === 'Unassigned' ? 'Table Unassigned' : `Table ${tbl}`}
+                      </strong>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--adm-muted)' }}>
+                        {tOrders.length} order(s)
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right' }}>
+                      <strong style={{ fontSize: '1.05rem' }}>{formatINR(total)}</strong>
+                      {dueTotal > 0 && <div style={{ fontSize: '0.72rem', color: 'var(--adm-danger)', fontWeight: 700 }}>Due {formatINR(dueTotal)}</div>}
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    {tOrders.map((o, idx) => (
+                      <div key={o.id} style={{ padding: 8, borderRadius: 10, background: 'var(--adm-surface-2)', border: '1px solid var(--adm-border)', fontSize: '0.8rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+                          <button type="button" onClick={() => setSelectedOrder(o)} style={{ fontWeight: 700, color: 'var(--adm-primary)' }}>
+                            #{idx + 1} • {o.order_number}
+                          </button>
+                          <span className="adm-badge info">{formatStatusLabel(o.order_status)}</span>
+                        </div>
+                        <div style={{ marginTop: 3 }}>
+                          <strong>{o.customer_name || 'Guest'}</strong> {o.customer_phone ? `• ${o.customer_phone}` : ''}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--adm-muted)', marginTop: 2 }}>
+                          {(itemsByOrder[o.id] || []).map((it) => `${it.quantity}× ${it.item_name_snapshot}`).join(', ')}
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                          <span style={{ fontSize: '0.72rem', color: 'var(--adm-muted)' }}>{formatISTDateTime(o.created_at)}</span>
+                          <strong>{formatINR(o.total_paise)}</strong>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : (
       <div className="adm-card" style={{ padding: 0 }}>
         {loading ? (
           <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -297,7 +391,14 @@ export default function OrdersPage() {
                       </td>
                       <td>
                         <strong>{formatOrderType(o.order_type)}</strong>
-                        <div style={{ fontSize: '0.72rem', color: 'var(--adm-muted)', textTransform: 'uppercase' }}>
+                        {o.order_type === 'dine_in' && o.table_number && (
+                          <div style={{ marginTop: 2 }}>
+                            <span style={{ background: '#FFF7ED', border: '1px solid #FDBA74', color: '#9A3412', borderRadius: 999, padding: '1px 7px', fontSize: '0.7rem', fontWeight: 700 }}>
+                              Table {o.table_number}
+                            </span>
+                          </div>
+                        )}
+                        <div style={{ fontSize: '0.72rem', color: 'var(--adm-muted)', textTransform: 'uppercase', marginTop: 2 }}>
                           {o.source}
                         </div>
                       </td>
@@ -403,6 +504,7 @@ export default function OrdersPage() {
           </div>
         )}
       </div>
+      )}
 
       {/* Order Detail Modal */}
       {selectedOrder && (
@@ -421,7 +523,12 @@ export default function OrdersPage() {
               <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--adm-surface-2)', border: '1px solid var(--adm-border)', fontSize: '0.88rem' }}>
                 <div><strong>Customer:</strong> {selectedOrder.customer_name || 'Guest'}</div>
                 <div><strong>Mobile / WhatsApp:</strong> {selectedOrder.customer_phone || 'Not provided'}</div>
-                <div><strong>Order Type:</strong> {formatOrderType(selectedOrder.order_type)}</div>
+                <div>
+                  <strong>Order Type:</strong> {formatOrderType(selectedOrder.order_type)}
+                  {selectedOrder.order_type === 'dine_in' && selectedOrder.table_number
+                    ? ` • Table ${selectedOrder.table_number}`
+                    : ''}
+                </div>
               </div>
               {selectedOrder.special_instructions && (
                 <div className="adm-alert warn" style={{ marginBottom: 0 }}>

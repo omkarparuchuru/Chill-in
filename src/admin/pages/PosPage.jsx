@@ -51,7 +51,7 @@ export default function PosPage() {
   const [combinedReceipt, setCombinedReceipt] = useState(null);
   const [billDrawerOpen, setBillDrawerOpen] = useState(false);
   const [bagPulse, setBagPulse] = useState(0);
-  const [autoWhatsApp, setAutoWhatsApp] = useState(() => localStorage.getItem('chillin-pos-auto-wa') !== 'off');
+  const [autoWhatsApp, setAutoWhatsApp] = useState(() => localStorage.getItem('chillin-pos-auto-wa') === 'on');
 
   useEffect(() => {
     if (!billDrawerOpen) return undefined;

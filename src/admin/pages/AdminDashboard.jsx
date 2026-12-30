@@ -426,7 +426,7 @@ export default function AdminDashboard() {
                           <td>{refCode ? <code style={{ fontSize: '0.75rem', color: 'var(--adm-primary)', fontWeight: 700 }}>{refCode}</code> : '—'}</td>
                           <td>
                             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                              {Array.from({ length: 5 }).map((_, i) => (
+                              {Array.from({ length: 6 }).map((_, i) => (
                                 <span
                                   key={i}
                                   style={{
@@ -438,7 +438,7 @@ export default function AdminDashboard() {
                                   }}
                                 />
                               ))}
-                              <strong style={{ marginLeft: 4, fontSize: '0.76rem' }}>{bal}/5</strong>
+                              <strong style={{ marginLeft: 4, fontSize: '0.76rem' }}>{bal}/6</strong>
                             </div>
                           </td>
                         </tr>

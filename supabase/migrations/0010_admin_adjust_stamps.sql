@@ -3,6 +3,13 @@
 -- Strictly additive & idempotent. Does NOT delete any existing records.
 -- ============================================================================
 
+-- Ensure loyalty program uses 6 stamps & Free Sizzling Brownie (₹500 min)
+UPDATE public.loyalty_programs
+SET stamps_required = 6,
+    min_order_paise = 50000,
+    reward_title = 'Free Sizzling Brownie',
+    updated_at = NOW();
+
 CREATE OR REPLACE FUNCTION public.admin_adjust_member_stamps(
   p_membership_id UUID,
   p_delta INTEGER,
@@ -34,7 +41,7 @@ BEGIN
   END IF;
 
   SELECT * INTO v_prog FROM public.loyalty_programs ORDER BY is_active DESC, created_at ASC LIMIT 1;
-  v_req := COALESCE(v_prog.stamps_required, 5);
+  v_req := COALESCE(v_prog.stamps_required, 6);
 
   v_new_balance := GREATEST(0, v_member.stamps_balance + p_delta);
 
