@@ -3488,9 +3488,25 @@ img {
 /* ============================================================================
    FULL-SITE ROYAL COLOR GRADING (MENU, CATEGORY BAR, CARDS, FOOTER)
    ============================================================================ */
+/* ROOT FIX: Keep body text dark espresso so light pages (OrderTracking, Rewards,
+   CartDrawer, FeedbackModal, Bottom Sheets) NEVER inherit cream text on white!
+   Scope dark royal espresso text strictly to #top customer home/menu shell. */
 body {
-  background: linear-gradient(180deg, #1B100E 0%, #241512 42%, #1A0F0D 100%) !important;
-  color: #F8EFE0 !important;
+  background: var(--bg-cream);
+  color: #1F1412;
+}
+
+#top {
+  background: linear-gradient(180deg, #1B100E 0%, #241512 42%, #1A0F0D 100%);
+  color: #F8EFE0;
+  min-height: 100vh;
+}
+
+/* Explicitly restore dark espresso inside any white/cream overlay nested inside #top */
+#top .cart-drawer,
+#top .cust-sheet,
+#top .feedback-modal {
+  color: #1F1412;
 }
 
 .front-hub-section {
