@@ -1,25 +1,27 @@
 :root {
-  --bg-cream: #FFFBF6;
+  --bg-cream: #FBF7F0;
   --bg-surface: #FFFFFF;
-  --bg-blush: #FFF1EA;
-  --bg-cocoa: #241917;
-  --bg-cocoa-soft: #352724;
-  --text-primary: #241917;
-  --text-secondary: #685550;
-  --text-muted: #937F79;
-  --accent-berry: #E63965;
-  --accent-berry-hover: #CC2953;
-  --accent-caramel: #F59E0B;
-  --accent-mint: #10B981;
+  --bg-blush: #F4EAE0;
+  --bg-cocoa: #1F1412;
+  --bg-cocoa-soft: #32221E;
+  --text-primary: #1F1412;
+  --text-secondary: #5E4B45;
+  --text-muted: #8C776F;
+  --accent-berry: #8B1E3F;
+  --accent-berry-hover: #6F1631;
+  --accent-gold: #C89B3C;
+  --accent-gold-soft: #E8C97A;
+  --accent-caramel: #C89B3C;
+  --accent-mint: #0F766E;
   --accent-swiggy: #FC8019;
   --accent-zomato: #E23744;
-  --border-soft: #F0E3DA;
-  --shadow-sm: 0 4px 14px rgba(36, 25, 23, 0.05);
-  --shadow-md: 0 10px 30px rgba(36, 25, 23, 0.08);
-  --shadow-lg: 0 20px 50px rgba(36, 25, 23, 0.14);
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --border-soft: #E8DEC9;
+  --shadow-sm: 0 4px 16px rgba(31, 20, 18, 0.06);
+  --shadow-md: 0 12px 34px rgba(31, 20, 18, 0.10);
+  --shadow-lg: 0 22px 54px rgba(31, 20, 18, 0.16);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
   --radius-pill: 999px;
 }
 
@@ -74,25 +76,27 @@ img {
 
 /* Announcement Bar */
 .promo-banner {
-  background: linear-gradient(90deg, var(--bg-cocoa) 0%, #3E2622 50%, var(--bg-cocoa) 100%);
-  color: #FFF6ED;
-  font-size: 0.85rem;
+  background: linear-gradient(90deg, #1B110E 0%, #3A231E 50%, #1B110E 100%);
+  color: #F8EED8;
+  border-bottom: 1px solid rgba(200, 155, 60, 0.35);
+  font-size: 0.82rem;
   font-weight: 500;
+  letter-spacing: 0.02em;
   padding: 9px 16px;
   text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .promo-pill {
-  background: var(--accent-berry);
-  color: #fff;
-  padding: 2px 10px;
+  background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-soft) 100%);
+  color: #1F1412;
+  padding: 2px 11px;
   border-radius: var(--radius-pill);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.75rem;
   letter-spacing: 0.02em;
 }
@@ -2208,6 +2212,132 @@ img {
 
   .brand-text-sub {
     font-size: 0.64rem;
+  }
+}
+
+/* Royal Logo Intro Splash */
+.royal-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 42%, #3A221D 0%, #1B110E 65%, #120B09 100%);
+  opacity: 1;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.6s;
+  cursor: pointer;
+}
+
+.royal-intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.royal-intro-glow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 155, 60, 0.28) 0%, transparent 68%);
+  animation: royalPulse 2s ease-in-out infinite;
+}
+
+.royal-intro-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: royalRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.royal-crest-ring {
+  padding: 6px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #F3D992 0%, #C89B3C 45%, #7E5B17 100%);
+  box-shadow: 0 18px 50px rgba(200, 155, 60, 0.32), 0 0 0 1px rgba(255, 238, 194, 0.25);
+  animation: royalScaleIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.royal-intro-logo {
+  width: 112px;
+  height: 112px;
+  border-radius: 25px;
+  object-fit: cover;
+  display: block;
+}
+
+.royal-intro-line {
+  width: 0;
+  height: 2px;
+  margin: 18px auto 12px;
+  background: linear-gradient(90deg, transparent, #E8C97A, transparent);
+  animation: royalLineExpand 0.9s ease-out 0.35s forwards;
+}
+
+.royal-intro-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #F8EED8;
+  margin: 0;
+}
+
+.royal-intro-sub {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #D8B461;
+  font-weight: 600;
+}
+
+@keyframes royalPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.75; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes royalRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes royalScaleIn {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes royalLineExpand {
+  from { width: 0; opacity: 0; }
+  to { width: 128px; opacity: 1; }
+}
+
+/* Dignified smooth elevation for section & menu cards */
+.front-section-card,
+.menu-card {
+  border-color: var(--border-soft);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.front-section-card:hover,
+.menu-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(200, 155, 60, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-intro-glow,
+  .royal-intro-content,
+  .royal-crest-ring,
+  .royal-intro-line {
+    animation: none !important;
+  }
+  .royal-intro-line {
+    width: 128px;
   }
 }
 

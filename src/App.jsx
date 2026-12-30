@@ -38,6 +38,7 @@ import MenuCard from './components/MenuCard';
 import CartDrawer from './components/CartDrawer';
 import FeedbackModal from './components/FeedbackModal';
 import CustomerBottomNav from './components/CustomerBottomNav';
+import RoyalIntro from './components/RoyalIntro';
 
 export default function App() {
   const {
@@ -390,6 +391,7 @@ export default function App() {
 
   return (
     <div id="top">
+      <RoyalIntro />
       {/* Top Announcement Strip (Store Closed / Paused always visible; promo banner on Home only for compact mobile menu!) */}
       {(storeSettings?.is_store_open === false || storeSettings?.orders_paused || showFrontPage) && (
         <div className="promo-banner">
