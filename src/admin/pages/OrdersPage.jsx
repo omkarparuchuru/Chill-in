@@ -335,11 +335,16 @@ export default function OrdersPage() {
                   <div style={{ display: 'grid', gap: 8 }}>
                     {tOrders.map((o, idx) => (
                       <div key={o.id} style={{ padding: 8, borderRadius: 10, background: 'var(--adm-surface-2)', border: '1px solid var(--adm-border)', fontSize: '0.8rem' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                           <button type="button" onClick={() => setSelectedOrder(o)} style={{ fontWeight: 700, color: 'var(--adm-primary)' }}>
                             #{idx + 1} • {o.order_number}
                           </button>
-                          <span className="adm-badge info">{formatStatusLabel(o.order_status)}</span>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <span className="adm-badge" style={{ background: o.order_type === 'takeaway' ? '#EFF6FF' : '#FFF7ED', color: o.order_type === 'takeaway' ? '#1E40AF' : '#9A3412' }}>
+                              {formatOrderType(o.order_type)}
+                            </span>
+                            <span className="adm-badge info">{formatStatusLabel(o.order_status)}</span>
+                          </div>
                         </div>
                         <div style={{ marginTop: 3 }}>
                           <strong>{o.customer_name || 'Guest'}</strong> {o.customer_phone ? `• ${o.customer_phone}` : ''}
@@ -347,9 +352,34 @@ export default function OrdersPage() {
                         <div style={{ fontSize: '0.75rem', color: 'var(--adm-muted)', marginTop: 2 }}>
                           {(itemsByOrder[o.id] || []).map((it) => `${it.quantity}× ${it.item_name_snapshot}`).join(', ')}
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                          <span style={{ fontSize: '0.72rem', color: 'var(--adm-muted)' }}>{formatISTDateTime(o.created_at)}</span>
-                          <strong>{formatINR(o.total_paise)}</strong>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, flexWrap: 'wrap', gap: 6 }}>
+                          <span style={{ fontSize: '0.72rem', color: 'var(--adm-muted)' }}>
+                            {formatISTDateTime(o.created_at)} • <strong>{formatINR(o.total_paise)}</strong>
+                          </span>
+                          {!['completed', 'cancelled', 'rejected'].includes(o.order_status) && (
+                            <div style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+                              {o.order_status === 'new' && (
+                                <button type="button" className="adm-btn adm-btn-sm adm-btn-success" style={{ padding: '2px 7px', fontSize: '0.7rem' }} onClick={() => transitionStatus(o, 'accepted')}>
+                                  Accept
+                                </button>
+                              )}
+                              {o.order_status === 'accepted' && (
+                                <button type="button" className="adm-btn adm-btn-sm adm-btn-primary" style={{ padding: '2px 7px', fontSize: '0.7rem' }} onClick={() => transitionStatus(o, 'preparing')}>
+                                  Prep
+                                </button>
+                              )}
+                              {o.order_status === 'preparing' && (
+                                <button type="button" className="adm-btn adm-btn-sm adm-btn-success" style={{ padding: '2px 7px', fontSize: '0.7rem' }} onClick={() => transitionStatus(o, 'ready')}>
+                                  Ready
+                                </button>
+                              )}
+                              {['ready', 'served'].includes(o.order_status) && (
+                                <button type="button" className="adm-btn adm-btn-sm adm-btn-success" style={{ padding: '2px 7px', fontSize: '0.7rem' }} onClick={() => transitionStatus(o, 'completed')}>
+                                  Complete
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}

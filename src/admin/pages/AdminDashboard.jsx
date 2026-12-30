@@ -401,6 +401,56 @@ export default function AdminDashboard() {
           <div className="adm-card" style={{ marginTop: 16 }}>
             <div className="adm-card-header" style={{ marginBottom: 10 }}>
               <h3 className="adm-card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <ShoppingBag size={17} color="var(--adm-primary)" /> Live Table &amp; Takeaway Orders
+              </h3>
+              <Link to="/admin/orders" className="adm-btn adm-btn-sm" style={{ textDecoration: 'none' }}>
+                Manage Live Orders →
+              </Link>
+            </div>
+            {orders.filter((o) => !['completed', 'cancelled', 'rejected'].includes(o.order_status)).length === 0 ? (
+              <p style={{ fontSize: '0.84rem', color: 'var(--adm-muted)', margin: 0 }}>
+                No active open orders right now. New dine-in &amp; takeaway orders appear here in real time.
+              </p>
+            ) : (
+              <div className="adm-table-wrap">
+                <table className="adm-table">
+                  <thead><tr><th>Order</th><th>Type / Table</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {orders
+                      .filter((o) => !['completed', 'cancelled', 'rejected'].includes(o.order_status))
+                      .slice(0, 12)
+                      .map((o) => (
+                        <tr key={o.id}>
+                          <td><strong>{o.order_number}</strong></td>
+                          <td>
+                            <span
+                              className="adm-badge"
+                              style={{
+                                background: o.order_type === 'takeaway' ? '#EFF6FF' : '#FFF7ED',
+                                color: o.order_type === 'takeaway' ? '#1E40AF' : '#9A3412',
+                              }}
+                            >
+                              {o.order_type === 'takeaway'
+                                ? 'Takeaway'
+                                : o.table_number
+                                  ? `Dine-In • Table ${o.table_number}`
+                                  : 'Dine-In'}
+                            </span>
+                          </td>
+                          <td>{o.customer_name || 'Guest'}{o.customer_phone ? ` • ${o.customer_phone}` : ''}</td>
+                          <td><strong>{formatINR(o.total_paise)}</strong></td>
+                          <td><span className="adm-badge info">{o.order_status}</span></td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="adm-card" style={{ marginTop: 16 }}>
+            <div className="adm-card-header" style={{ marginBottom: 10 }}>
+              <h3 className="adm-card-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Gift size={17} color="var(--adm-primary)" /> Loyalty Members &amp; Stamps
               </h3>
               <Link to="/admin/customers" className="adm-btn adm-btn-sm" style={{ textDecoration: 'none' }}>
