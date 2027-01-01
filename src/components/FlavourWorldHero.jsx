@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Gift } from 'lucide-react';
+import { ArrowRight, Gift, Sparkles, Leaf, Award } from 'lucide-react';
 import { pickWorldTheme } from './MenuWorldStage';
 
 export default function FlavourWorldHero({ sections = [], onOpenSection }) {
@@ -38,7 +38,7 @@ export default function FlavourWorldHero({ sections = [], onOpenSection }) {
       </div>
 
       <div className="fw-inner-full">
-        <div className="fw-grid fw-grid-clean">
+        <div className="fw-grid fw-grid-centered">
           {/* Left: Actual Menu Section Heading */}
           <div className="fw-left" key={`lt-${sec.id}`}>
             <div className="fw-eyebrow">
@@ -46,12 +46,6 @@ export default function FlavourWorldHero({ sections = [], onOpenSection }) {
             </div>
             <h1 className="fw-title">{sec.title}</h1>
             {sec.tagline && <p className="fw-desc">{sec.tagline}</p>}
-
-            {sec.priceRange && (
-              <div className="fw-price-row">
-                <strong className="fw-price">{sec.priceRange}</strong>
-              </div>
-            )}
 
             <div className="fw-cta-row">
               <button
@@ -68,16 +62,38 @@ export default function FlavourWorldHero({ sections = [], onOpenSection }) {
             </div>
           </div>
 
-          {/* Center/Right: Large Real Section Image */}
+          {/* Center: Exact Middle Floating Image directly above Circular Menu */}
           <div className="fw-center">
             <div className="fw-photo-halo" aria-hidden="true" />
             <div className="fw-photo-frame" key={`img-${sec.id}`}>
               <img src={sec.image} alt={sec.title} className="fw-photo" />
             </div>
           </div>
+
+          {/* Right: Clean Highlights Balance Card (no duplicate CTA!) */}
+          <aside className="mw-panel fw-side-panel" aria-label="Section highlights">
+            <div className="mw-panel-head">
+              <span>{sec.badge || 'CHILL-IN SPECIAL'}</span>
+              <Sparkles size={14} />
+            </div>
+            {sec.priceRange && (
+              <div className="fw-side-price">
+                <span>PRICE RANGE</span>
+                <strong>{sec.priceRange}</strong>
+              </div>
+            )}
+            <div className="mw-badge-row">
+              <span className="mw-info-chip"><Leaf size={12} /> 100% Veg</span>
+              <span className="mw-info-chip">Made Fresh</span>
+            </div>
+            <div className="mw-reward-hint">
+              <Award size={15} />
+              <span>Earn a loyalty stamp on paid orders worth <strong>₹500+</strong></span>
+            </div>
+          </aside>
         </div>
 
-        {/* Clean Circular Menu Section Switcher — switches Home theme & section! */}
+        {/* Clean Circular Menu Section Switcher — centered directly beneath middle image */}
         <div className="fw-selector-wrap">
           <div className="fw-selector" role="tablist" aria-label="Menu headings">
             {safeSections.map((item, idx) => (
