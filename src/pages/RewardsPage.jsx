@@ -229,15 +229,10 @@ export default function RewardsPage() {
 
             {activeTab === 'card' && (
               <>
-                {/* Digital Loyalty Stamp Card */}
+                {/* Digital Loyalty Stamp Card (Midnight Blue & Champagne Gold) */}
                 <div
-                  style={{
-                    background: 'linear-gradient(135deg, #1F1412 0%, #3E221D 65%, #8B1E3F 140%)',
-                    color: '#FFF6ED',
-                    borderRadius: 22,
-                    padding: 22,
-                    boxShadow: '0 16px 36px rgba(36, 25, 23, 0.24)',
-                  }}
+                  className="rewards-stamp-card-hero"
+                  style={{ borderRadius: 22, padding: 22 }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 16 }}>
                     <div>
@@ -267,8 +262,8 @@ export default function RewardsPage() {
                             borderRadius: '50%',
                             display: 'grid',
                             placeItems: 'center',
-                            background: filled ? '#8B1E3F' : 'rgba(255,255,255,0.12)',
-                            border: filled ? '2px solid #FCE29C' : '2px dashed rgba(255,255,255,0.35)',
+                            background: filled ? '#E9B954' : 'rgba(255,255,255,0.10)',
+                            border: filled ? '2px solid #FFF2C2' : '2px dashed rgba(233,185,84,0.45)',
                           }}
                         >
                           {filled ? <Sparkles size={18} color="#FCE29C" /> : <span style={{ fontSize: '0.74rem', opacity: 0.65 }}>{i + 1}</span>}

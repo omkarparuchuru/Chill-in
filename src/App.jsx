@@ -38,7 +38,9 @@ import MenuCard from './components/MenuCard';
 import CartDrawer from './components/CartDrawer';
 import FeedbackModal from './components/FeedbackModal';
 import CustomerBottomNav from './components/CustomerBottomNav';
-import RoyalIntro from './components/RoyalIntro';
+import FlavourWorldHero from './components/FlavourWorldHero';
+import MenuWorldStage from './components/MenuWorldStage';
+import ProductPlateCustomizer from './components/ProductPlateCustomizer';
 
 export default function App() {
   const {
@@ -76,6 +78,7 @@ export default function App() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [bagPulse, setBagPulse] = useState(0);
   const [addedToast, setAddedToast] = useState(null);
+  const [customizeData, setCustomizeData] = useState(null);
   const [lastOrder, setLastOrder] = useState(() => {
     try {
       const raw = localStorage.getItem('chillin_last_order');
@@ -230,9 +233,13 @@ export default function App() {
   };
 
   const formatTableLabel = (raw) => {
-    const clean = String(raw || '').trim();
+    const clean = String(raw || '').trim().replace(/^table\s*/i, '');
     if (!clean) return 'Table';
-    return /^table\b/i.test(clean) ? clean.replace(/^table\s*/i, 'Table ') : `Table ${clean}`;
+    const num = Number(clean);
+    if (!Number.isNaN(num) && Number.isInteger(num) && num >= 0 && num < 10) {
+      return `Table 0${num}`;
+    }
+    return `Table ${clean}`;
   };
 
   const sendTableServiceRequest = async (requestType) => {
@@ -391,8 +398,7 @@ export default function App() {
 
   return (
     <div id="top">
-      <RoyalIntro />
-      {/* Top Announcement Strip (Store Closed / Paused always visible; promo banner on Home only for compact mobile menu!) */}
+      {/* Top Announcement Strip (Store Closed / Paused always visible; promo on Home only!) */}
       {(storeSettings?.is_store_open === false || storeSettings?.orders_paused || showFrontPage) && (
         <div className="promo-banner">
           {storeSettings && storeSettings.is_store_open === false ? (
@@ -608,85 +614,11 @@ export default function App() {
 
       {showFrontPage ? (
         <>
-          {/* Hero Section */}
-          <section className="hero-section">
-            <div className="container hero-grid">
-              <div>
-                <div className="hero-eyebrow">
-                  <Sparkles size={15} />
-                  <span>Thailand Rolled Ice Creams • Made With Pure Milk</span>
-                </div>
-
-                <h1 className="hero-title">
-                  Thailand Rolled <span className="highlight">Ice Creams</span>, Mocktails, Pizzas &amp; More
-                </h1>
-
-                <p className="hero-subtitle">
-                  Explore our complete café menu by section — from Thailand Ice Cream Rolls,
-                  Classic Scoops &amp; Stick Waffles to Refreshing Mocktails, Thick Shakes, Sizzling
-                  Brownies &amp; Fresh Pizzas.
-                </p>
-
-                <div className="hero-cta-row">
-                  <a href="#front-menu-hub" className="btn-primary">
-                    <span>Browse Menu Sections</span>
-                    <ArrowDown size={17} />
-                  </a>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => openSection('all')}
-                  >
-                    <LayoutGrid size={16} />
-                    <span>View Full Menu ({totalMenuItems} Items)</span>
-                  </button>
-                </div>
-
-                <div className="hero-meta-strip">
-                  <div className="hero-meta-item">
-                    <div className="hero-meta-icon">
-                      <Clock size={16} />
-                    </div>
-                    <div>
-                      <strong>15–20 Mins</strong> (Pizza/Burger: 15–25 mins)
-                    </div>
-                  </div>
-                  <div className="hero-meta-item">
-                    <div className="hero-meta-icon">
-                      <Truck size={16} />
-                    </div>
-                    <div>
-                      On <strong>Swiggy &amp; Zomato</strong>
-                    </div>
-                  </div>
-                  <div className="hero-meta-item">
-                    <div className="hero-meta-icon">
-                      <Sparkles size={16} />
-                    </div>
-                    <div>
-                      <strong>10% Off</strong> on Social Follow
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="hero-visual">
-                <div className="hero-image-card">
-                  <img
-                    src="/images/hero-rolls.jpg"
-                    alt="Chill-In Signature Thailand Ice Cream Rolls"
-                  />
-                  <div className="hero-floating-badge">
-                    <div>
-                      <strong>Chill-In Ice Cream Rolls</strong>
-                      <span>{liveFrontSections.length} Menu Sections • {totalMenuItems} Items • 100% Veg</span>
-                    </div>
-                    <div className="discount-badge-tag">10% Social Off</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          {/* Video 3 Signature Full-Bleed Dynamic Flavour World Hero */}
+          <FlavourWorldHero
+            onOpenSection={(sectionId) => openSection(sectionId)}
+            onExploreMenu={() => openSection('all')}
+          />
 
           {/* Front Page Menu Directory & Quick Section Buttons */}
           <section className="front-hub-section" id="front-menu-hub">
@@ -816,6 +748,7 @@ export default function App() {
                     cartItems={cartItems}
                     onAddToCart={handleAddToCart}
                     onUpdateQuantity={handleUpdateQuantity}
+                    onOpenCustomizer={(payload) => setCustomizeData(payload)}
                   />
                 ))}
               </div>
@@ -951,6 +884,10 @@ export default function App() {
             )}
 
             {/* Render Selected Category Sections */}
+            <MenuWorldStage
+              categories={visibleCategories}
+              onCustomizeItem={(payload) => setCustomizeData(payload)}
+            />
             <main className="menu-sections">
               {visibleCategories.length === 0 ? (
                 <div className="empty-state">
@@ -1050,6 +987,7 @@ export default function App() {
                           cartItems={cartItems}
                           onAddToCart={handleAddToCart}
                           onUpdateQuantity={handleUpdateQuantity}
+                          onOpenCustomizer={(payload) => setCustomizeData(payload)}
                         />
                       ))}
                     </div>
@@ -1201,6 +1139,15 @@ export default function App() {
         categories={liveCategories}
         storeSettings={storeSettings}
         qrTable={qrTable}
+      />
+
+      <ProductPlateCustomizer
+        data={customizeData}
+        orderMode={orderMode}
+        cartCount={totalBagCount}
+        onClose={() => setCustomizeData(null)}
+        onAddToCart={handleAddToCart}
+        onOpenCart={() => setIsCartOpen(true)}
       />
 
       <FeedbackModal

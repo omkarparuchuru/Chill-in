@@ -882,7 +882,7 @@ export default function PosPage() {
               {pickItem.isWaffle && (
                 <>
                   <div>
-                    <label className="adm-label">Waffle Flavour</label>
+                    <label className="adm-label">Waffle Batter</label>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                       {WAFFLE_BASES.map((b) => (
                         <button
