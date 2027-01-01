@@ -614,10 +614,10 @@ export default function App() {
 
       {showFrontPage ? (
         <>
-          {/* Video 3 Signature Full-Bleed Dynamic Flavour World Hero */}
+          {/* Video 3 Signature Full-Bleed Dynamic Menu Headings Hero */}
           <FlavourWorldHero
+            sections={liveFrontSections}
             onOpenSection={(sectionId) => openSection(sectionId)}
-            onExploreMenu={() => openSection('all')}
           />
 
           {/* Front Page Menu Directory & Quick Section Buttons */}
@@ -793,7 +793,15 @@ export default function App() {
             </div>
           </div>
 
-          <div className="container" style={{ paddingTop: 22 }}>
+          {/* Render Full-Screen MenuWorldStage edge-to-edge outside .container */}
+          {!isSearchingOrFiltering && (
+            <MenuWorldStage
+              categories={visibleCategories}
+              onCustomizeItem={(payload) => setCustomizeData(payload)}
+            />
+          )}
+
+          <div className="container" style={{ paddingTop: isSearchingOrFiltering ? 22 : 0 }}>
             {/* Active Search / Quick Filter Header */}
             {isSearchingOrFiltering && (
               <div className="active-filter-bar">
@@ -884,10 +892,6 @@ export default function App() {
             )}
 
             {/* Render Selected Category Sections (clean stage-only unless actively searching/filtering!) */}
-            <MenuWorldStage
-              categories={visibleCategories}
-              onCustomizeItem={(payload) => setCustomizeData(payload)}
-            />
             {isSearchingOrFiltering && (
             <main className="menu-sections">
               {visibleCategories.length === 0 ? (
