@@ -149,51 +149,45 @@ export default function RewardsPage() {
   };
 
   return (
-    <div className="rewards-royal-page" style={{ minHeight: '100vh', padding: '22px 16px 80px' }}>
-      <div style={{ maxWidth: 560, margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none', color: 'var(--bg-cocoa)', fontWeight: 700, fontSize: '0.9rem' }}>
+    <div className="rewards-royal-page rw-page">
+      <div className="rw-orb rw-orb-1" aria-hidden="true" />
+      <div className="rw-orb rw-orb-2" aria-hidden="true" />
+      <div className="rw-orb rw-orb-3" aria-hidden="true" />
+
+      <div className="rw-container">
+        <div className="rw-topbar">
+          <Link to="/" className="rw-back">
             <ArrowLeft size={16} /> Back to Menu
           </Link>
           {token && (
-            <button type="button" onClick={() => loadMember(token)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent-berry)' }}>
+            <button type="button" onClick={() => loadMember(token)} className="rw-refresh">
               <RefreshCw size={14} /> Refresh
             </button>
           )}
         </div>
 
-        <div style={{ textAlign: 'center', marginBottom: 18 }}>
-          <img src="/images/logo.jpg" alt="Chill-In" style={{ width: 56, height: 56, borderRadius: 14, margin: '0 auto 8px', border: '1.5px solid var(--border-soft)' }} />
-          <h1 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.55rem', color: 'var(--bg-cocoa)' }}>
-            Chill-In Rewards
-          </h1>
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-            Optional digital stamp card &amp; Refer &amp; Earn — no login required
+        <div className="rw-header">
+          <div className="rw-logo-ring">
+            <img src="/images/logo.jpg" alt="Chill-In" className="rw-logo" />
+          </div>
+          <h1 className="rw-title">Chill-In Rewards</h1>
+          <p className="rw-subtitle">
+            Digital stamp card &amp; Refer &amp; Earn — no login required
           </p>
         </div>
 
         {error && (
-          <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', padding: '10px 14px', borderRadius: 12, fontSize: '0.84rem', marginBottom: 14 }}>
+          <div className="rw-error">
             {error}
           </div>
         )}
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: 40, color: 'var(--text-secondary)' }}>Loading your rewards card…</div>
+          <div className="rw-loading">Loading your rewards card…</div>
         ) : member ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="rw-stack">
             {/* Clean Tab Bar */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr 1fr',
-                gap: 6,
-                background: '#fff',
-                padding: 5,
-                borderRadius: 14,
-                border: '1.5px solid var(--border-soft)',
-              }}
-            >
+            <div className="rw-tabs" role="tablist">
               {[
                 { id: 'card', label: 'Stamp Card', icon: Sparkles },
                 { id: 'refer', label: 'Refer & Earn', icon: Gift },
@@ -205,20 +199,10 @@ export default function RewardsPage() {
                   <button
                     key={t.id}
                     type="button"
+                    role="tab"
+                    aria-selected={on}
                     onClick={() => setTab(t.id)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: 5,
-                      padding: '9px 6px',
-                      borderRadius: 10,
-                      fontSize: '0.8rem',
-                      fontWeight: 700,
-                      background: on ? 'var(--accent-berry)' : 'transparent',
-                      color: on ? '#fff' : 'var(--bg-cocoa)',
-                      transition: 'background 0.15s, color 0.15s',
-                    }}
+                    className={`rw-tab ${on ? 'active' : ''}`}
                   >
                     <Icon size={14} />
                     <span>{t.label}</span>
@@ -228,116 +212,113 @@ export default function RewardsPage() {
             </div>
 
             {activeTab === 'card' && (
-              <>
-                {/* Digital Loyalty Stamp Card (Midnight Blue & Champagne Gold) */}
-                <div
-                  className="rewards-stamp-card-hero"
-                  style={{ borderRadius: 22, padding: 22 }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 16 }}>
+              <div className="rw-panel-anim">
+                {/* Digital Loyalty Stamp Card (Midnight Blue & Champagne Gold with live foil shimmer!) */}
+                <div className="rewards-stamp-card-hero rw-stamp-hero">
+                  <div className="rw-foil-sweep" aria-hidden="true" />
+                  <div className="rw-stamp-head">
                     <div>
-                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: member.program_active ? 'rgba(16,185,129,0.22)' : 'rgba(255,255,255,0.14)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700 }}>
+                      <span className={`rw-status-badge ${member.program_active ? 'is-live' : ''}`}>
                         {member.program_active ? 'Active Member' : 'Preview — Pending Activation'}
                       </span>
-                      <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.35rem', marginTop: 6 }}>
-                        {member.full_name}
-                      </h2>
-                      <div style={{ fontSize: '0.78rem', opacity: 0.85, fontFamily: 'monospace' }}>
+                      <h2 className="rw-member-name">{member.full_name}</h2>
+                      <div className="rw-member-id">
                         ID: {member.member_code}
                       </div>
                     </div>
                     {qrUrl && (
-                      <img src={qrUrl} alt="Membership QR" style={{ width: 74, height: 74, borderRadius: 12, background: '#fff', padding: 4 }} />
+                      <div className="rw-qr-frame">
+                        <img src={qrUrl} alt="Membership QR" />
+                      </div>
                     )}
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(member.stamps_required || 5, 6)}, 1fr)`, gap: 10, marginBottom: 16 }}>
-                    {Array.from({ length: member.stamps_required || 5 }).map((_, i) => {
+                  <div
+                    className="rw-stamp-grid"
+                    style={{ gridTemplateColumns: `repeat(${Math.min(member.stamps_required || 6, 6)}, 1fr)` }}
+                  >
+                    {Array.from({ length: member.stamps_required || 6 }).map((_, i) => {
                       const filled = i < (member.stamps_balance || 0);
                       return (
                         <div
                           key={i}
-                          style={{
-                            aspectRatio: '1',
-                            borderRadius: '50%',
-                            display: 'grid',
-                            placeItems: 'center',
-                            background: filled ? '#E9B954' : 'rgba(255,255,255,0.10)',
-                            border: filled ? '2px solid #FFF2C2' : '2px dashed rgba(233,185,84,0.45)',
-                          }}
+                          className={`rw-stamp-slot ${filled ? 'filled' : ''}`}
+                          style={{ animationDelay: `${i * 75}ms` }}
                         >
-                          {filled ? <Sparkles size={18} color="#FCE29C" /> : <span style={{ fontSize: '0.74rem', opacity: 0.65 }}>{i + 1}</span>}
+                          {filled ? (
+                            <Sparkles size={18} />
+                          ) : (
+                            <span>{i + 1}</span>
+                          )}
                         </div>
                       );
                     })}
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem', flexWrap: 'wrap', gap: 6 }}>
+                  <div className="rw-stamp-meta">
                     <span>
                       <strong>{member.stamps_balance}</strong> / {member.stamps_required} stamps
                     </span>
                     <span>
-                      {Math.max(0, (member.stamps_required || 5) - (member.stamps_balance || 0))} more visit(s) to unlock
+                      {Math.max(0, (member.stamps_required || 6) - (member.stamps_balance || 0))} more visit(s) to unlock
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.74rem', opacity: 0.78, marginTop: 6 }}>
-                    Reward: {member.reward_title || 'Free Sizzling Brownie'} • Min order: {formatINR(member.min_order_paise || 50000)}
+                  <div className="rw-stamp-rule">
+                    Reward: {member.reward_title || 'Free Sizzling Brownie'} &bull; Min order: {formatINR(member.min_order_paise || 50000)}
                   </div>
                 </div>
 
                 {/* Compact Wallet Status Row */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 14, padding: 12, fontSize: '0.76rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    <Wallet size={17} style={{ margin: '0 auto 4px' }} />
-                    <strong style={{ display: 'block', color: 'var(--bg-cocoa)' }}>Google Wallet</strong>
+                <div className="rw-wallet-grid">
+                  <div className="rw-wallet-card">
+                    <Wallet size={18} />
+                    <strong>Google Wallet</strong>
                     <span>Setup pending</span>
                   </div>
-                  <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 14, padding: 12, fontSize: '0.76rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    <Wallet size={17} style={{ margin: '0 auto 4px' }} />
-                    <strong style={{ display: 'block', color: 'var(--bg-cocoa)' }}>Apple Wallet</strong>
+                  <div className="rw-wallet-card">
+                    <Wallet size={18} />
+                    <strong>Apple Wallet</strong>
                     <span>Setup pending</span>
                   </div>
                 </div>
 
                 {/* Stamp History */}
-                <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 18, padding: 18 }}>
-                  <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.02rem', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Clock size={16} color="var(--accent-berry)" /> Recent Stamp Activity
+                <div className="rw-card">
+                  <h3 className="rw-card-title">
+                    <Clock size={16} /> Recent Stamp Activity
                   </h3>
                   {(member.transactions || []).length === 0 ? (
-                    <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
+                    <p className="rw-muted">
                       No stamp transactions yet. Show your Member ID or QR at checkout on qualifying orders!
                     </p>
                   ) : (
                     member.transactions.map((tx) => (
-                      <div key={tx.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-soft)', fontSize: '0.82rem' }}>
+                      <div key={tx.id} className="rw-tx-row">
                         <span>{tx.reason || tx.tx_type}</span>
-                        <strong style={{ color: tx.stamps_delta >= 0 ? '#059669' : '#DC2626' }}>
+                        <strong className={tx.stamps_delta >= 0 ? 'pos' : 'neg'}>
                           {tx.stamps_delta > 0 ? `+${tx.stamps_delta}` : tx.stamps_delta}
                         </strong>
                       </div>
                     ))
                   )}
                 </div>
-              </>
+              </div>
             )}
 
             {activeTab === 'refer' && (
-              <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 20, padding: 20 }}>
-                <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.15rem', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Gift size={19} color="var(--accent-berry)" /> Chill-In Refer &amp; Earn
+              <div className="rw-card rw-panel-anim">
+                <h3 className="rw-card-title">
+                  <Gift size={19} /> Chill-In Refer &amp; Earn
                 </h3>
-                <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: 14 }}>
-                  Share your code or referral link with friends. Successful referrals: <strong>{member.successful_referrals || 0}</strong>
+                <p className="rw-muted" style={{ marginBottom: 14 }}>
+                  Share your code or referral link with friends. Successful referrals: <strong style={{ color: '#FFFFFF' }}>{member.successful_referrals || 0}</strong>
                 </p>
                 {member.referral_code ? (
                   <>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg-blush)', padding: '12px 16px', borderRadius: 14, marginBottom: 12, border: '1px dashed var(--accent-berry)' }}>
+                    <div className="rw-ref-box">
                       <div>
-                        <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', fontWeight: 700 }}>Your Referral Code</div>
-                        <code style={{ fontWeight: 800, fontSize: '1.18rem', color: 'var(--accent-berry)', letterSpacing: '0.04em' }}>
-                          {member.referral_code}
-                        </code>
+                        <div className="rw-ref-label">Your Referral Code</div>
+                        <code className="rw-ref-code">{member.referral_code}</code>
                       </div>
                       <button
                         type="button"
@@ -345,17 +326,16 @@ export default function RewardsPage() {
                           navigator.clipboard?.writeText(member.referral_code);
                           showToast('Referral code copied!', 'success');
                         }}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 10, background: '#fff', border: '1px solid var(--border-soft)', fontSize: '0.8rem', fontWeight: 700, color: 'var(--bg-cocoa)' }}
+                        className="rw-copy-btn"
                       >
                         <Copy size={14} /> Copy
                       </button>
                     </div>
-                    <div style={{ display: 'grid', gap: 8 }}>
+                    <div className="rw-btn-stack">
                       <button
                         type="button"
                         onClick={shareReferral}
-                        className="btn-primary"
-                        style={{ width: '100%', justifyContent: 'center', background: '#25D366', boxShadow: '0 8px 20px rgba(37,211,102,0.25)' }}
+                        className="rw-wa-btn"
                       >
                         {navigator.share ? <Share2 size={16} /> : <MessageCircle size={16} />}
                         <span>Share via WhatsApp</span>
@@ -366,14 +346,14 @@ export default function RewardsPage() {
                           navigator.clipboard?.writeText(referralShareUrl);
                           showToast('Referral link copied!', 'success');
                         }}
-                        style={{ width: '100%', padding: '10px 14px', borderRadius: 999, border: '1.5px solid var(--border-soft)', background: '#fff', fontWeight: 700, fontSize: '0.85rem', color: 'var(--bg-cocoa)' }}
+                        className="rw-secondary-btn"
                       >
                         Copy Full Referral Link
                       </button>
                     </div>
                   </>
                 ) : (
-                  <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  <p className="rw-muted">
                     Your referral code will appear here once generated.
                   </p>
                 )}
@@ -381,26 +361,26 @@ export default function RewardsPage() {
             )}
 
             {activeTab === 'coupons' && (
-              <div style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 20, padding: 20 }}>
-                <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.12rem', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Ticket size={19} color="var(--accent-berry)" /> My Rewards &amp; Coupons
+              <div className="rw-card rw-panel-anim">
+                <h3 className="rw-card-title">
+                  <Ticket size={19} /> My Rewards &amp; Coupons
                 </h3>
                 {(member.rewards || []).length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '20px 8px', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
-                    <Ticket size={30} style={{ margin: '0 auto 8px', opacity: 0.4 }} />
-                    <p style={{ margin: 0 }}>No unlocked rewards yet. Collect stamps on qualifying paid orders to unlock rewards!</p>
+                  <div className="rw-empty">
+                    <Ticket size={32} />
+                    <p>No unlocked rewards yet. Collect stamps on qualifying paid orders to unlock rewards!</p>
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="rw-stack-sm">
                     {member.rewards.map((r) => (
-                      <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 14, background: r.status === 'available' ? '#ECFDF5' : 'var(--bg-cream)', border: '1px solid var(--border-soft)' }}>
+                      <div key={r.id} className={`rw-reward-row ${r.status === 'available' ? 'avail' : ''}`}>
                         <div>
-                          <strong style={{ fontSize: '0.9rem' }}>{r.title}</strong>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                            Code: <code>{r.reward_code}</code> • Exp: {formatISTDate(r.expires_at)}
+                          <strong>{r.title}</strong>
+                          <div className="rw-reward-meta">
+                            Code: <code>{r.reward_code}</code> &bull; Exp: {formatISTDate(r.expires_at)}
                           </div>
                         </div>
-                        <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', padding: '3px 8px', borderRadius: 999, background: r.status === 'available' ? '#D1FAE5' : '#E5E7EB', color: r.status === 'available' ? '#065F46' : '#4B5563' }}>
+                        <span className={`rw-reward-pill ${r.status === 'available' ? 'avail' : ''}`}>
                           {r.status}
                         </span>
                       </div>
@@ -411,24 +391,21 @@ export default function RewardsPage() {
             )}
           </div>
         ) : (
-          <form onSubmit={handleJoin} style={{ background: '#fff', border: '1.5px solid var(--border-soft)', borderRadius: 22, padding: 24, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: 'var(--shadow-sm)' }}>
+          <form onSubmit={handleJoin} className="rw-card rw-form rw-panel-anim">
             <div>
-              <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontSize: '1.2rem', color: 'var(--bg-cocoa)', marginBottom: 4 }}>
+              <h2 className="rw-card-title" style={{ fontSize: '1.22rem', marginBottom: 4 }}>
                 Create Your Digital Stamp Card
               </h2>
-              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: 0 }}>
+              <p className="rw-muted">
                 All fields below are required to activate your card and referral code.
               </p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label htmlFor="rw-name" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--bg-cocoa)' }}>
-                Full Name *
-              </label>
+            <div className="rw-field">
+              <label htmlFor="rw-name">Full Name *</label>
               <input
                 id="rw-name"
-                className="search-input"
-                style={{ paddingLeft: 14, borderRadius: 12 }}
+                className="rw-input"
                 placeholder="Enter your full name"
                 required
                 value={fullName}
@@ -436,14 +413,11 @@ export default function RewardsPage() {
               />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label htmlFor="rw-phone" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--bg-cocoa)' }}>
-                WhatsApp Number *
-              </label>
+            <div className="rw-field">
+              <label htmlFor="rw-phone">WhatsApp Number *</label>
               <input
                 id="rw-phone"
-                className="search-input"
-                style={{ paddingLeft: 14, borderRadius: 12 }}
+                className="rw-input"
                 placeholder="10-digit WhatsApp number"
                 type="tel"
                 inputMode="tel"
@@ -454,22 +428,22 @@ export default function RewardsPage() {
               />
             </div>
 
-            <div style={{ background: 'var(--bg-cream)', border: '1px solid var(--border-soft)', borderRadius: 14, padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: '0.82rem', color: 'var(--bg-cocoa)', cursor: 'pointer' }}>
-                <input type="checkbox" required checked={orderConsent} onChange={(e) => setOrderConsent(e.target.checked)} style={{ marginTop: 3, accentColor: 'var(--accent-berry)' }} />
+            <div className="rw-consent-box">
+              <label className="rw-check">
+                <input type="checkbox" required checked={orderConsent} onChange={(e) => setOrderConsent(e.target.checked)} />
                 <span>Receive order status updates for my orders. <strong>*</strong></span>
               </label>
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: '0.82rem', color: 'var(--bg-cocoa)', cursor: 'pointer' }}>
-                <input type="checkbox" required checked={marketingConsent} onChange={(e) => setMarketingConsent(e.target.checked)} style={{ marginTop: 3, accentColor: 'var(--accent-berry)' }} />
+              <label className="rw-check">
+                <input type="checkbox" required checked={marketingConsent} onChange={(e) => setMarketingConsent(e.target.checked)} />
                 <span>Receive Chill-In offers, new launches &amp; reward reminders. <strong>*</strong></span>
               </label>
             </div>
 
-            <button type="submit" disabled={joining} className="btn-primary" style={{ justifyContent: 'center', marginTop: 2, padding: '12px 18px' }}>
+            <button type="submit" disabled={joining} className="rw-primary-btn">
               <CheckCircle2 size={16} />
               <span>{joining ? 'Creating Card...' : 'Create Digital Rewards Card'}</span>
             </button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: 'var(--text-muted)', justifyContent: 'center' }}>
+            <div className="rw-safe-note">
               <ShieldCheck size={14} /> Ordering from the menu works without joining Rewards.
             </div>
           </form>
