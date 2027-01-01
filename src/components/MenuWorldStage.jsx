@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SlidersHorizontal, ArrowRight } from 'lucide-react';
+import { SlidersHorizontal, ArrowRight, Sparkles, Clock } from 'lucide-react';
 
 // Dynamic flavour colour world derived from actual item/category name & id
 export function pickWorldTheme(item = {}, category = {}) {
@@ -51,18 +51,26 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
   }, [categories]);
 
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [variantIdx, setVariantIdx] = useState(0);
 
   useEffect(() => {
     setSelectedIdx(0);
+    setVariantIdx(0);
   }, [categories?.[0]?.id]);
+
+  useEffect(() => {
+    setVariantIdx(0);
+  }, [selectedIdx]);
 
   if (flatItems.length === 0) return null;
 
   const safeIdx = Math.min(selectedIdx, flatItems.length - 1);
   const { item, category } = flatItems[safeIdx];
   const theme = pickWorldTheme(item, category);
-  const variants = item.variants || [];
-  const startPrice = variants[0]?.price;
+  const variants = (item.variants || []).filter((v) => v.isAvailable !== false);
+  const activeVariant = variants[Math.min(variantIdx, Math.max(variants.length - 1, 0))];
+  const displayPrice = activeVariant?.price;
+  const addOns = (item.addOns || []).filter((a) => a.isAvailable !== false).slice(0, 3);
 
   return (
     <section
@@ -79,16 +87,17 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
       </div>
 
       <div className="mw-inner">
+        {/* Left: Item Copy & Primary Price */}
         <div className="mw-copy" key={`cp-${item.id}`}>
           <div className="mw-eyebrow">
-            {String(safeIdx + 1).padStart(2, '0')} &bull; {category.title.toUpperCase()}
+            {String(safeIdx + 1).padStart(2, '0')} / {String(flatItems.length).padStart(2, '0')} &bull; {category.title.toUpperCase()}
           </div>
           <h2 className="mw-title">{item.name}</h2>
           {item.description && <p className="mw-desc">{item.description}</p>}
           <div className="mw-price-row">
-            <span className="mw-from">FROM</span>
+            <span className="mw-from">{variants.length > 1 ? activeVariant?.label?.toUpperCase() : 'FROM'}</span>
             <strong className="mw-price">
-              {typeof startPrice === 'number' ? `₹${startPrice}/-` : 'In-Store'}
+              {typeof displayPrice === 'number' ? `₹${displayPrice}/-` : 'In-Store'}
             </strong>
           </div>
           <button
@@ -102,12 +111,69 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
           </button>
         </div>
 
+        {/* Center: Commanding Floating Food Photo */}
         <div className="mw-visual">
           <div className="mw-halo" aria-hidden="true" />
           <div className="mw-photo-card" key={`ph-${item.id}`}>
             <img src={item.image || category.image || '/images/logo.jpg'} alt={item.name} />
           </div>
         </div>
+
+        {/* Right: Real DB Quick Panel (fills empty space meaningfully!) */}
+        <aside className="mw-panel" aria-label="Options and details">
+          <div className="mw-panel-head">
+            <span>QUICK OPTIONS</span>
+            <Sparkles size={14} />
+          </div>
+
+          {variants.length > 0 && (
+            <>
+              <div className="mw-panel-label">SIZE / VARIANT</div>
+              <div className="mw-var-grid">
+                {variants.slice(0, 4).map((v, i) => (
+                  <button
+                    key={v.id || v.label}
+                    type="button"
+                    className={`mw-var-btn ${i === Math.min(variantIdx, variants.length - 1) ? 'active' : ''}`}
+                    onClick={() => setVariantIdx(i)}
+                  >
+                    <span>{v.label}</span>
+                    <strong>₹{v.price}</strong>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {addOns.length > 0 && (
+            <>
+              <div className="mw-panel-label">AVAILABLE ADD-ONS</div>
+              <div className="mw-addon-list">
+                {addOns.map((a) => (
+                  <div key={a.id || a.label} className="mw-addon-row">
+                    <span>{a.label}</span>
+                    <strong>+₹{a.price}</strong>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {category.prepTime && (
+            <div className="mw-prep-note">
+              <Clock size={13} />
+              <span>Freshly prepared in {category.prepTime}</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="mw-panel-cta"
+            onClick={() => onCustomizeItem({ item, category })}
+          >
+            Open Customizer &rarr;
+          </button>
+        </aside>
       </div>
 
       {/* Bottom Circular Item Switcher — clicking switches entire colour world & item! */}

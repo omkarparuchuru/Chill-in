@@ -77,20 +77,24 @@ export default function FlavourWorldHero({ sections = [], onOpenSection }) {
           </div>
         </div>
 
-        {/* Clean Menu Headings Strip (jump directly to any section) */}
-        <div className="fw-headings-wrap" role="tablist" aria-label="Menu headings">
-          {safeSections.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={idx === activeIdx}
-              className={`fw-heading-pill ${idx === activeIdx ? 'active' : ''}`}
-              onClick={() => setActiveIdx(idx)}
-            >
-              {item.title}
-            </button>
-          ))}
+        {/* Clean Circular Menu Section Switcher — switches Home theme & section! */}
+        <div className="fw-selector-wrap">
+          <div className="fw-selector" role="tablist" aria-label="Menu headings">
+            {safeSections.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIdx}
+                className={`fw-orb-btn ${idx === activeIdx ? 'active' : ''}`}
+                onClick={() => setActiveIdx(idx)}
+                title={item.title}
+              >
+                <img src={item.image} alt={item.title} />
+              </button>
+            ))}
+          </div>
+          <span className="mw-hint">{sec.title} &bull; Tap any circle to switch menu</span>
         </div>
       </div>
     </section>
