@@ -106,6 +106,27 @@ export default function RewardsPage() {
     setJoining(true);
     setError('');
     try {
+      // First try to remember/restore an existing card matching BOTH name & mobile number
+      try {
+        const { data: existing } = await supabase.rpc('find_membership_by_phone', {
+          p_full_name: cleanName,
+          p_phone: phone.trim(),
+        });
+        if (existing?.ownership_token) {
+          try {
+            localStorage.setItem(TOKEN_KEY, existing.ownership_token);
+          } catch {
+            // ignore storage limits
+          }
+          setToken(existing.ownership_token);
+          await loadMember(existing.ownership_token);
+          showToast('Welcome back! Your existing stamp card is restored.', 'success');
+          return;
+        }
+      } catch {
+        // Fallback smoothly if 0015 migration isn't run yet
+      }
+
       const { data, error: err } = await supabase.rpc('create_guest_membership', {
         p_full_name: cleanName,
         p_phone: phone.trim(),

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import { getGuestOrderHistory } from '../lib/guestOrders';
+import { getGuestOrderHistory, updateGuestOrderStatus } from '../lib/guestOrders';
 import {
   formatINR,
   formatISTDateTime,
@@ -163,6 +163,7 @@ export default function OrderTracking() {
         }
         prevStatusRef.current = data.order_status;
         setOrder(data);
+        if (data?.status) updateGuestOrderStatus(token, data.status);
         setError('');
       }
     } catch (ex) {

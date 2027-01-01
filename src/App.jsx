@@ -470,7 +470,7 @@ export default function App() {
       )}
 
       {/* Sticky Header (auto-hides smoothly on scroll down to free screen space) */}
-      <header className={`site-header ${headerHidden ? 'is-hidden' : ''}`}>
+      <header className="site-header">
         <div className="container header-inner">
           <button type="button" className="brand-logo" onClick={goToFrontPage}>
             <img
