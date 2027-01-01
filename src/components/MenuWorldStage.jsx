@@ -51,10 +51,24 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
   }, [categories]);
 
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
 
   useEffect(() => {
     setSelectedIdx(0);
   }, [categories?.[0]?.id]);
+
+  const handleMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    setTilt({
+      rx: (0.5 - y) * 16,
+      ry: (x - 0.5) * 18,
+      gx: x * 100,
+      gy: y * 100,
+    });
+  };
+  const resetTilt = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
 
   if (flatItems.length === 0) return null;
 
@@ -105,12 +119,32 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
           </button>
         </div>
 
-        {/* Center: Commanding Floating Food Photo */}
-        <div className="mw-visual">
+        {/* Center: Floating 3D Cinematic Glass Product Showcase */}
+        <div
+          className="mw-visual cine-stage-3d"
+          onMouseMove={handleMove}
+          onMouseLeave={resetTilt}
+        >
           <div className="mw-halo" aria-hidden="true" />
-          <div className="mw-photo-card" key={`ph-${item.id}`}>
+          <span className="cine-float-orb o1" aria-hidden="true" />
+          <span className="cine-float-orb o2" aria-hidden="true" />
+          <span className="cine-float-orb o3" aria-hidden="true" />
+          <span className="cine-float-orb o4" aria-hidden="true" />
+          <div
+            className="mw-photo-card cine-card-3d"
+            key={`ph-${item.id}`}
+            style={{
+              '--rx': `${tilt.rx.toFixed(2)}deg`,
+              '--ry': `${tilt.ry.toFixed(2)}deg`,
+              '--gx': `${tilt.gx.toFixed(1)}%`,
+              '--gy': `${tilt.gy.toFixed(1)}%`,
+            }}
+          >
             <img src={item.image || category.image || '/images/logo.jpg'} alt={item.name} />
+            <div className="cine-glare" aria-hidden="true" />
+            <div className="cine-glass-rim" aria-hidden="true" />
           </div>
+          <div className="cine-shadow" aria-hidden="true" />
         </div>
 
         {/* Right: Clean At-a-Glance Highlights Card (no duplicate buttons or controls!) */}
