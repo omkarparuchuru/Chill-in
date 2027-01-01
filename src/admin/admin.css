@@ -5,32 +5,33 @@
 
 .admin-app,
 .adm-login-page {
-  --adm-bg: #F8F3EB;
+  --adm-bg: #F4F6FA;
   --adm-surface: #FFFFFF;
-  --adm-surface-2: #FBF7F0;
-  --adm-sidebar: #1B100E;
-  --adm-sidebar-hover: #2E1B17;
-  --adm-sidebar-active: linear-gradient(135deg, #8B1E3F 0%, #C89B3C 145%);
-  --adm-text: #1F1412;
-  --adm-text-2: #5E4B45;
-  --adm-muted: #8C776F;
-  --adm-border: #E8DEC9;
-  --adm-primary: #8B1E3F;
-  --adm-primary-hover: #6F1631;
-  --adm-primary-soft: #F7EBF0;
-  --adm-gold: #C89B3C;
+  --adm-surface-2: #EDF1F7;
+  --adm-sidebar: #0B1325;
+  --adm-sidebar-hover: #1C2942;
+  --adm-sidebar-active: linear-gradient(135deg, #253C66 0%, #3A5A96 100%);
+  --adm-text: #182338;
+  --adm-text-2: #627089;
+  --adm-muted: #7F8DA6;
+  --adm-border: #DDE3EE;
+  --adm-primary: #253C66;
+  --adm-primary-hover: #1B2D4E;
+  --adm-primary-soft: #E9EFF8;
+  --adm-gold: #E9B954;
   --adm-success: #0F766E;
   --adm-success-soft: #E6F4F1;
-  --adm-warn: #B7791F;
-  --adm-warn-soft: #FDF5E6;
+  --adm-warn: #B45309;
+  --adm-warn-soft: #FEF3C7;
   --adm-danger: #B91C1C;
-  --adm-danger-soft: #FEF2F2;
-  --adm-info: #1E40AF;
-  --adm-info-soft: #EFF6FF;
-  --adm-shadow: 0 4px 16px rgba(31, 20, 18, 0.06);
-  --adm-shadow-lg: 0 14px 36px rgba(31, 20, 18, 0.16);
+  --adm-danger-soft: #FEE2E2;
+  --adm-info: #1D4ED8;
+  --adm-info-soft: #DBEAFE;
+  --adm-shadow: 0 4px 16px rgba(11, 19, 37, 0.06);
+  --adm-shadow-lg: 0 14px 36px rgba(11, 19, 37, 0.16);
   --adm-radius: 14px;
   --adm-radius-sm: 9px;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .admin-app {
@@ -46,14 +47,27 @@
 }
 
 .admin-app[data-theme="dark"] {
-  --adm-bg: #140B09;
-  --adm-surface: #1F1412;
-  --adm-surface-2: #2A1916;
-  --adm-sidebar: #0F0807;
-  --adm-sidebar-hover: #241512;
-  --adm-text: #F8EFE0;
-  --adm-text-2: #D3C1AA;
-  --adm-muted: #9C897C;
+  --adm-bg: #10192D;
+  --adm-surface: #1C2942;
+  --adm-surface-2: #24334D;
+  --adm-sidebar: #0B1325;
+  --adm-sidebar-hover: #1C2942;
+  --adm-sidebar-active: linear-gradient(135deg, #E9B954 0%, #D49A2A 100%);
+  --adm-text: #F5F7FC;
+  --adm-text-2: #A8B6D0;
+  --adm-muted: #8293B2;
+  --adm-border: #2C3E5E;
+  --adm-primary: #E9B954;
+  --adm-primary-hover: #F2C96E;
+  --adm-primary-soft: rgba(233, 185, 84, 0.16);
+  --adm-success: #60D3B1;
+  --adm-success-soft: rgba(96, 211, 177, 0.14);
+  --adm-warn: #F4B860;
+  --adm-warn-soft: rgba(244, 184, 96, 0.14);
+  --adm-danger: #F17A85;
+  --adm-danger-soft: rgba(241, 122, 133, 0.14);
+  --adm-info: #75C9F3;
+  --adm-info-soft: rgba(117, 201, 243, 0.14);
   --adm-border: #2F2522;
   --adm-primary-soft: rgba(230, 57, 101, 0.16);
   --adm-success-soft: rgba(16, 185, 129, 0.16);

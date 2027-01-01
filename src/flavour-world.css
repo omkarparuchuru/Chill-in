@@ -1,0 +1,703 @@
+/* ============================================================================
+   CHILL-IN TENALI 2027 — VIDEO-MATCHED DESIGN SYSTEM
+   * Hero: Video 3 ("CHURN" Full-Bleed Dynamic Flavour Worlds + BUILD YOURS)
+   * Menu: Video 2 (Minimal Warm Cream #F7F3EC + White Cards + Floating Dark Pill Nav)
+   * Rewards: Video 1 & 4 (Midnight Blue & Champagne Gold 6-Stamp Card)
+   Scoped strictly away from .admin-app (Midnight Command).
+   ============================================================================ */
+
+:root {
+  --fw-cream: #F7F3EC;
+  --fw-surface: #FFFFFF;
+  --fw-ink: #1C1917;
+  --fw-muted: #716B66;
+  --fw-border: #EBE4D8;
+  --fw-cherry: #6E1025;
+  --fw-berry: #B82B53;
+  --fw-gold: #E9B954;
+  --fw-display: 'Space Grotesk', system-ui, sans-serif;
+  --fw-serif: 'Playfair Display', Georgia, serif;
+  --fw-body: 'Manrope', system-ui, sans-serif;
+}
+
+body {
+  background: var(--fw-cream) !important;
+  color: var(--fw-ink) !important;
+  font-family: var(--fw-body) !important;
+}
+
+#top {
+  background: var(--fw-cream) !important;
+  color: var(--fw-ink) !important;
+  min-height: 100vh;
+}
+
+/* Tabular figures on all prices & counts */
+.price-main, .v-price, .front-card-price, .front-pill-price, .cart-item-price, .cart-count-pill, .fw-price {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Compact Top Announcement Strip */
+.promo-banner {
+  background: #1C1917 !important;
+  color: #F7F3EC !important;
+  border-bottom: none !important;
+  font-size: 0.78rem !important;
+  padding: 6px 12px !important;
+}
+.promo-pill {
+  background: var(--fw-gold) !important;
+  color: #1C1917 !important;
+  font-weight: 800 !important;
+}
+
+/* Minimal Cream Header (Video 2 clean style!) */
+.site-header {
+  background: rgba(247, 243, 236, 0.94) !important;
+  backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid var(--fw-border) !important;
+  box-shadow: 0 2px 14px rgba(28, 25, 23, 0.04) !important;
+}
+.brand-logo-img {
+  border: 2px solid var(--fw-berry) !important;
+  box-shadow: 0 4px 12px rgba(184, 43, 83, 0.14) !important;
+}
+.brand-text-main {
+  font-family: var(--fw-display) !important;
+  color: var(--fw-ink) !important;
+  font-weight: 700 !important;
+}
+.brand-text-main span {
+  color: var(--fw-berry) !important;
+}
+.brand-text-sub {
+  color: var(--fw-muted) !important;
+}
+.site-header .search-input {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+  border-radius: 999px !important;
+}
+.site-header .search-input::placeholder {
+  color: var(--fw-muted) !important;
+}
+.site-header .search-icon,
+.site-header .search-clear {
+  color: var(--fw-muted) !important;
+}
+.site-header .phone-chip {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.site-header .cart-btn {
+  background: #1C1917 !important;
+  border: none !important;
+  color: #FFFFFF !important;
+}
+.site-header .cart-count-pill {
+  background: var(--fw-berry) !important;
+  color: #FFFFFF !important;
+}
+
+/* ============================================================================
+   VIDEO 3 SIGNATURE: FULL-BLEED DYNAMIC FLAVOUR WORLD HERO
+   ============================================================================ */
+.fw-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 36px 0 26px;
+  color: #FFFFFF;
+  transition: background 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fw-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -54%);
+  font-family: var(--fw-display);
+  font-size: clamp(5rem, 19vw, 15rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.09);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  animation: fwWmIn 0.6s ease-out both;
+}
+
+.fw-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 0.82fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 410px;
+}
+
+.fw-left {
+  animation: fwSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fw-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 0.85;
+  margin-bottom: 10px;
+}
+
+.fw-title {
+  font-family: var(--fw-serif) !important;
+  font-style: italic;
+  font-size: clamp(2.4rem, 4.6vw, 3.85rem);
+  font-weight: 700;
+  line-height: 1.02;
+  margin: 0 0 8px;
+  color: #FFFFFF;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.fw-tagline {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  opacity: 0.92;
+  margin-bottom: 10px;
+}
+
+.fw-desc {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  opacity: 0.88;
+  max-width: 380px;
+  margin: 0 0 14px;
+}
+
+.fw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.fw-tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--fw-chip, rgba(255,255,255,0.16));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.fw-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.fw-from {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+.fw-price {
+  font-family: var(--fw-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+}
+
+.fw-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.fw-order-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--fw-accent, #FFFFFF);
+  color: var(--fw-accent-text, #6E1025);
+  font-weight: 800;
+  font-size: 0.88rem;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s ease;
+}
+.fw-order-btn:hover {
+  transform: translateY(-2px);
+}
+.fw-rewards-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Centerpiece Floating Product Photo */
+.fw-center {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.fw-photo-halo {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  filter: blur(44px);
+}
+.fw-photo-frame {
+  position: relative;
+  width: min(320px, 76vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 32px;
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.36);
+  animation: fwPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fw-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Right Translucent "BUILD YOURS" Panel (Video 3 exact!) */
+.fw-builder {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(18px);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+.fw-builder-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.fw-builder-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.78;
+}
+.fw-size-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.fw-size-btn {
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.fw-size-btn.active {
+  background: var(--fw-accent, #FFFFFF);
+  color: var(--fw-accent-text, #6E1025);
+  border-color: transparent;
+}
+.fw-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fw-extra-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.fw-extra-row.active {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.fw-builder-cta {
+  margin-top: 4px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--fw-accent, #FFFFFF);
+  color: var(--fw-accent-text, #6E1025);
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+/* Bottom Circular Flavour Selector Bar (Video 3 exact!) */
+.fw-selector-wrap {
+  position: relative;
+  z-index: 3;
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.fw-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.fw-orb-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 2px;
+  border: 2px solid transparent;
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+.fw-orb-btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.fw-orb-btn.active {
+  border-color: #FFFFFF;
+  transform: scale(1.14);
+}
+.fw-explore-link {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+@keyframes fwPop {
+  from { opacity: 0.4; transform: scale(0.88) rotate(-2deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes fwSlideUp {
+  from { opacity: 0.3; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fwWmIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, -54%) scale(1); }
+}
+
+/* ============================================================================
+   VIDEO 2 SIGNATURE: CLEAN MINIMAL CREAM MENU + FLOATING DARK PILL NAV
+   ============================================================================ */
+.front-hub-section {
+  background: var(--fw-cream) !important;
+}
+.front-hub-title,
+.section-title,
+.category-title {
+  font-family: var(--fw-display) !important;
+  color: var(--fw-ink) !important;
+}
+.front-hub-subtitle,
+.section-subtitle {
+  color: var(--fw-muted) !important;
+}
+.front-hub-eyebrow {
+  color: var(--fw-berry) !important;
+  font-weight: 800 !important;
+}
+
+.front-pill-action,
+.filter-pill-btn,
+.front-hub-section .btn-secondary {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.front-pill-action:hover,
+.front-pill-action.active {
+  background: #1C1917 !important;
+  border-color: #1C1917 !important;
+  color: #FFFFFF !important;
+}
+.front-pill-price {
+  background: #F4EFE7 !important;
+  border: none !important;
+  color: var(--fw-ink) !important;
+}
+.front-pill-action:hover .front-pill-price {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+}
+
+.rolls-shortcut-strip {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.rolls-shortcut-label,
+.rolls-shortcut-label strong {
+  color: var(--fw-ink) !important;
+}
+.rolls-shortcut-pills button,
+.rolls-shortcut-pills a {
+  background: var(--fw-cream) !important;
+  border: 1px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.rolls-shortcut-pills button:hover {
+  background: #1C1917 !important;
+  color: #FFFFFF !important;
+}
+
+.front-section-card,
+.menu-card,
+.category-banner {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--fw-border) !important;
+  border-radius: 22px !important;
+  color: var(--fw-ink) !important;
+  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.05) !important;
+}
+.front-section-card:hover,
+.menu-card:hover {
+  border-color: #1C1917 !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 14px 32px rgba(28, 25, 23, 0.1) !important;
+}
+.front-card-body h3,
+.menu-card-title,
+.menu-card h3,
+.category-banner h2,
+.category-banner h3 {
+  color: var(--fw-ink) !important;
+  font-family: var(--fw-display) !important;
+}
+.front-card-body p,
+.menu-card-desc,
+.menu-card p,
+.category-banner p {
+  color: var(--fw-muted) !important;
+}
+.front-card-cta {
+  color: var(--fw-berry) !important;
+}
+.front-card-price {
+  background: #1C1917 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+.front-card-badge {
+  background: var(--fw-berry) !important;
+  color: #FFFFFF !important;
+}
+
+.section-nav-bar {
+  background: rgba(247, 243, 236, 0.96) !important;
+  border-bottom: 1px solid var(--fw-border) !important;
+}
+.section-nav-bar button {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.section-nav-bar button.active {
+  background: #1C1917 !important;
+  border-color: #1C1917 !important;
+  color: #FFFFFF !important;
+}
+
+.variant-pill,
+.addon-chip {
+  background: var(--fw-cream) !important;
+  border: 1.5px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.variant-pill .v-price {
+  color: var(--fw-ink) !important;
+}
+.variant-pill.selected,
+.addon-chip.selected {
+  background: #1C1917 !important;
+  border-color: #1C1917 !important;
+  color: #FFFFFF !important;
+}
+.variant-pill.selected .v-price,
+.addon-chip.selected span {
+  color: #FFFFFF !important;
+}
+.menu-card .price-main {
+  color: var(--fw-ink) !important;
+  text-shadow: none !important;
+}
+.menu-card .price-parcel-hint {
+  color: var(--fw-muted) !important;
+}
+.menu-card .add-btn,
+.btn-primary {
+  background: #1C1917 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 8px 20px rgba(28, 25, 23, 0.18) !important;
+}
+.menu-card .add-btn:hover,
+.btn-primary:hover {
+  background: var(--fw-berry) !important;
+}
+
+/* Video 2 Exact Floating Dark Pill Bottom Navigation */
+@media (max-width: 820px) {
+  .cust-bottom-nav {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    border-radius: 999px !important;
+    background: #1C1917 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 14px 36px rgba(28, 25, 23, 0.34) !important;
+    padding: 6px !important;
+  }
+  .cust-bottom-item {
+    color: rgba(255, 255, 255, 0.68) !important;
+    border-radius: 999px !important;
+    min-height: 46px !important;
+  }
+  .cust-bottom-item.active {
+    background: #FFFFFF !important;
+    color: #1C1917 !important;
+  }
+}
+
+.cust-fab-bag {
+  background: #1C1917 !important;
+  border: 2px solid var(--fw-gold) !important;
+  color: #FFFFFF !important;
+}
+
+.partners-section {
+  background: #1C1917 !important;
+  color: #F7F3EC !important;
+  border-top: none !important;
+}
+
+/* Midnight Blue & Champagne Gold Rewards Card */
+.rewards-royal-page {
+  background: var(--fw-cream) !important;
+  color: var(--fw-ink) !important;
+}
+.rewards-royal-page h1 {
+  font-family: var(--fw-display) !important;
+  color: var(--fw-ink) !important;
+}
+.rewards-royal-page p {
+  color: var(--fw-muted) !important;
+}
+.rewards-royal-page > div > div:first-child a,
+.rewards-royal-page > div > div:first-child button {
+  color: var(--fw-berry) !important;
+}
+.rewards-royal-page form {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.rewards-royal-page form h2,
+.rewards-royal-page form label,
+.rewards-royal-page form label span {
+  color: var(--fw-ink) !important;
+}
+.rewards-royal-page form input[type="text"],
+.rewards-royal-page form input[type="tel"],
+.rewards-royal-page form .search-input {
+  background: var(--fw-cream) !important;
+  border: 1.5px solid var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.rewards-royal-page [style*="background: #fff"],
+.rewards-royal-page [style*="background: rgb(255, 255, 255)"] {
+  background: #FFFFFF !important;
+  border-color: var(--fw-border) !important;
+  color: var(--fw-ink) !important;
+}
+.rewards-royal-page [style*="background: var(--bg-cream)"] {
+  background: var(--fw-cream) !important;
+  border-color: var(--fw-border) !important;
+}
+.rewards-royal-page [style*="color: var(--bg-cocoa)"] {
+  color: var(--fw-ink) !important;
+}
+.rewards-royal-page [style*="color: var(--text-secondary)"],
+.rewards-royal-page [style*="color: var(--text-muted)"] {
+  color: var(--fw-muted) !important;
+}
+.rewards-stamp-card-hero {
+  background: linear-gradient(140deg, #0B1325 0%, #1C2942 62%, #253C66 100%) !important;
+  border: 1.5px solid #E9B954 !important;
+  color: #F5F7FC !important;
+  box-shadow: 0 20px 44px rgba(11, 19, 37, 0.28) !important;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 980px) {
+  .fw-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    min-height: auto;
+    gap: 20px;
+  }
+  .fw-desc {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .fw-tags,
+  .fw-price-row,
+  .fw-cta-row {
+    justify-content: center;
+  }
+  .fw-builder {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .menu-card-body {
+    padding: 11px !important;
+  }
+  .menu-card-title {
+    font-size: 0.9rem !important;
+  }
+  .menu-card-desc {
+    display: none !important;
+  }
+}
