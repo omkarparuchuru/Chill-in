@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SlidersHorizontal, ArrowRight, Sparkles, Clock } from 'lucide-react';
+import { SlidersHorizontal, ArrowRight, Clock, Package, Sparkles, Award, Leaf } from 'lucide-react';
 
 // Dynamic flavour colour world derived from actual item/category name & id
 export function pickWorldTheme(item = {}, category = {}) {
@@ -51,16 +51,10 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
   }, [categories]);
 
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [variantIdx, setVariantIdx] = useState(0);
 
   useEffect(() => {
     setSelectedIdx(0);
-    setVariantIdx(0);
   }, [categories?.[0]?.id]);
-
-  useEffect(() => {
-    setVariantIdx(0);
-  }, [selectedIdx]);
 
   if (flatItems.length === 0) return null;
 
@@ -68,9 +62,9 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
   const { item, category } = flatItems[safeIdx];
   const theme = pickWorldTheme(item, category);
   const variants = (item.variants || []).filter((v) => v.isAvailable !== false);
-  const activeVariant = variants[Math.min(variantIdx, Math.max(variants.length - 1, 0))];
-  const displayPrice = activeVariant?.price;
-  const addOns = (item.addOns || []).filter((a) => a.isAvailable !== false).slice(0, 3);
+  const displayPrice = variants[0]?.price;
+  const addOnCount = (item.addOns || []).filter((a) => a.isAvailable !== false).length;
+  const parcelCharge = typeof item.parcelCharge === 'number' ? item.parcelCharge : (category.parcelCharge || 0);
 
   return (
     <section
@@ -87,7 +81,7 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
       </div>
 
       <div className="mw-inner">
-        {/* Left: Item Copy & Primary Price */}
+        {/* Left: Item Copy, Price & Single Clear Action */}
         <div className="mw-copy" key={`cp-${item.id}`}>
           <div className="mw-eyebrow">
             {String(safeIdx + 1).padStart(2, '0')} / {String(flatItems.length).padStart(2, '0')} &bull; {category.title.toUpperCase()}
@@ -95,7 +89,7 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
           <h2 className="mw-title">{item.name}</h2>
           {item.description && <p className="mw-desc">{item.description}</p>}
           <div className="mw-price-row">
-            <span className="mw-from">{variants.length > 1 ? activeVariant?.label?.toUpperCase() : 'FROM'}</span>
+            <span className="mw-from">FROM</span>
             <strong className="mw-price">
               {typeof displayPrice === 'number' ? `₹${displayPrice}/-` : 'In-Store'}
             </strong>
@@ -119,60 +113,47 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
           </div>
         </div>
 
-        {/* Right: Real DB Quick Panel (fills empty space meaningfully!) */}
-        <aside className="mw-panel" aria-label="Options and details">
+        {/* Right: Clean At-a-Glance Highlights Card (no duplicate buttons or controls!) */}
+        <aside className="mw-panel" aria-label="Dish details">
           <div className="mw-panel-head">
-            <span>QUICK OPTIONS</span>
+            <span>AT A GLANCE</span>
             <Sparkles size={14} />
           </div>
 
-          {variants.length > 0 && (
-            <>
-              <div className="mw-panel-label">SIZE / VARIANT</div>
-              <div className="mw-var-grid">
-                {variants.slice(0, 4).map((v, i) => (
-                  <button
-                    key={v.id || v.label}
-                    type="button"
-                    className={`mw-var-btn ${i === Math.min(variantIdx, variants.length - 1) ? 'active' : ''}`}
-                    onClick={() => setVariantIdx(i)}
-                  >
-                    <span>{v.label}</span>
-                    <strong>₹{v.price}</strong>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+          <div className="mw-badge-row">
+            <span className="mw-info-chip"><Leaf size={12} /> 100% Veg</span>
+            {item.popular && <span className="mw-info-chip gold">Bestseller</span>}
+            {item.weekendOnly && <span className="mw-info-chip">Weekend Special</span>}
+          </div>
 
-          {addOns.length > 0 && (
-            <>
-              <div className="mw-panel-label">AVAILABLE ADD-ONS</div>
-              <div className="mw-addon-list">
-                {addOns.map((a) => (
-                  <div key={a.id || a.label} className="mw-addon-row">
-                    <span>{a.label}</span>
-                    <strong>+₹{a.price}</strong>
-                  </div>
-                ))}
+          <div className="mw-fact-list">
+            {category.prepTime && (
+              <div className="mw-fact-row">
+                <span><Clock size={13} /> Prep Time</span>
+                <strong>{category.prepTime}</strong>
               </div>
-            </>
-          )}
-
-          {category.prepTime && (
-            <div className="mw-prep-note">
-              <Clock size={13} />
-              <span>Freshly prepared in {category.prepTime}</span>
+            )}
+            <div className="mw-fact-row">
+              <span><Package size={13} /> Parcel</span>
+              <strong>{parcelCharge > 0 ? `+₹${parcelCharge} Takeaway` : 'No Extra Charge'}</strong>
             </div>
-          )}
+            {(variants.length > 1 || addOnCount > 0) && (
+              <div className="mw-fact-row">
+                <span><SlidersHorizontal size={13} /> Available</span>
+                <strong>
+                  {[
+                    variants.length > 1 ? `${variants.length} sizes` : null,
+                    addOnCount > 0 ? `${addOnCount} add-ons` : null,
+                  ].filter(Boolean).join(' • ')}
+                </strong>
+              </div>
+            )}
+          </div>
 
-          <button
-            type="button"
-            className="mw-panel-cta"
-            onClick={() => onCustomizeItem({ item, category })}
-          >
-            Open Customizer &rarr;
-          </button>
+          <div className="mw-reward-hint">
+            <Award size={15} />
+            <span>Earn a loyalty stamp on paid orders worth <strong>₹500+</strong></span>
+          </div>
         </aside>
       </div>
 

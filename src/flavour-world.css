@@ -21,13 +21,16 @@
 }
 
 body {
-  background: var(--fw-cream) !important;
+  background: linear-gradient(180deg, #FBF6F1 0%, #F5EAF0 48%, #ECE6F4 100%) !important;
+  background-attachment: fixed !important;
   color: var(--fw-ink) !important;
   font-family: var(--fw-body) !important;
 }
 
 #top {
-  background: var(--fw-cream) !important;
+  background: radial-gradient(circle at 12% 18%, rgba(233, 185, 84, 0.14) 0%, transparent 42%),
+              radial-gradient(circle at 88% 42%, rgba(184, 43, 83, 0.10) 0%, transparent 44%),
+              linear-gradient(180deg, #FBF6F1 0%, #F5EAF0 48%, #ECE6F4 100%) !important;
   color: var(--fw-ink) !important;
   min-height: 100vh;
 }
@@ -53,9 +56,9 @@ body {
 
 /* Minimal Cream Header (Video 2 clean style!) */
 .site-header {
-  background: rgba(247, 243, 236, 0.94) !important;
+  background: rgba(251, 246, 241, 0.90) !important;
   backdrop-filter: blur(18px) !important;
-  border-bottom: 1px solid var(--fw-border) !important;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08) !important;
   box-shadow: 0 2px 14px rgba(28, 25, 23, 0.04) !important;
 }
 .brand-logo-img {
@@ -483,7 +486,7 @@ body {
    VIDEO 2 SIGNATURE: CLEAN MINIMAL CREAM MENU + FLOATING DARK PILL NAV
    ============================================================================ */
 .front-hub-section {
-  background: var(--fw-cream) !important;
+  background: transparent !important;
 }
 .front-hub-title,
 .section-title,
@@ -586,8 +589,9 @@ body {
 }
 
 .section-nav-bar {
-  background: rgba(247, 243, 236, 0.96) !important;
-  border-bottom: 1px solid var(--fw-border) !important;
+  background: rgba(251, 246, 241, 0.94) !important;
+  backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08) !important;
 }
 .section-nav-bar button {
   background: #FFFFFF !important;
@@ -1411,6 +1415,71 @@ body {
   gap: 6px;
   font-size: 0.75rem;
   opacity: 0.85;
+}
+.mw-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mw-info-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.mw-info-chip.gold {
+  background: #E9B954;
+  border-color: transparent;
+  color: #1A140A;
+}
+.mw-fact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mw-fact-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.8rem;
+}
+.mw-fact-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.86;
+}
+.mw-fact-row strong {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.mw-reward-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: rgba(233, 185, 84, 0.18);
+  border: 1px solid rgba(233, 185, 84, 0.48);
+  font-size: 0.77rem;
+  line-height: 1.4;
+  color: #FFFFFF;
+}
+.mw-reward-hint svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #FDE68A;
 }
 .mw-panel-cta {
   margin-top: 2px;
