@@ -199,7 +199,7 @@ export default function ProductPlateCustomizer({
 
         {showWaffleBase && (
           <div className="pp-section">
-            <div className="pp-sec-label">Waffle Base</div>
+            <div className="pp-sec-label">Waffle Batter</div>
             <div className="pp-chip-row">
               {waffleBases.map((b) => (
                 <button

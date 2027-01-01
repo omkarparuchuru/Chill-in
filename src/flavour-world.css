@@ -1141,6 +1141,16 @@ body {
   }
 }
 
+/* Performance & Simplicity: remove duplicate heavy category banner card when
+   MenuWorldStage is already showcasing the active menu at the top */
+.menu-sections .category-banner {
+  display: none !important;
+}
+
+.menu-sections .category-block {
+  margin-bottom: 24px !important;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 980px) {
   .fw-grid {

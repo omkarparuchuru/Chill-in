@@ -185,7 +185,7 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
             style={{ gridTemplateColumns: showChocolateDip ? '1fr 1fr' : '1fr' }}
           >
             <div className="mini-select-wrap">
-              <label htmlFor={`${item.id}-base`}>Waffle Flavour</label>
+              <label htmlFor={`${item.id}-base`}>Waffle Batter</label>
               <select
                 id={`${item.id}-base`}
                 className="mini-select"
