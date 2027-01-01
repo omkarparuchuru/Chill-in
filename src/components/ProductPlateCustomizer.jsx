@@ -41,10 +41,17 @@ export default function ProductPlateCustomizer({
     };
   }, [item]);
 
+  const variants = item?.variants || [];
+  const activeVar = variants[variantIdx] || variants[0];
+
+  const unitPrice = useMemo(() => {
+    const base = typeof activeVar?.price === 'number' ? activeVar.price : 0;
+    const extras = selectedAddOns.reduce((s, a) => s + Number(a.price || 0), 0);
+    return base + extras;
+  }, [activeVar, selectedAddOns]);
+
   if (!item || !category) return null;
 
-  const variants = item.variants || [];
-  const activeVar = variants[variantIdx] || variants[0];
   const waffleBases = category.waffleOptions?.bases || [];
   const waffleDips = category.waffleOptions?.chocolates || [];
   const showWaffleBase = waffleBases.length > 0;
@@ -60,12 +67,6 @@ export default function ProductPlateCustomizer({
         : [...prev, addon]
     );
   };
-
-  const unitPrice = useMemo(() => {
-    const base = typeof activeVar?.price === 'number' ? activeVar.price : 0;
-    const extras = selectedAddOns.reduce((s, a) => s + Number(a.price || 0), 0);
-    return base + extras;
-  }, [activeVar, selectedAddOns]);
 
   const rawParcel = activeVar?.parcelCharge ?? item.parcelCharge ?? category.parcelCharge ?? 0;
   const parcelDisplay = orderMode === 'takeaway' && !item.noParcel ? Number(rawParcel) : 0;
