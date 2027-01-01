@@ -1141,6 +1141,55 @@ body {
   }
 }
 
+/* Clean, Uncluttered Video-2 Style Product Cards (zero cluttered pills on cards;
+   tapping card image or Customize opens ProductPlateCustomizer!) */
+.menu-card .menu-card-desc,
+.menu-card .variants-grid,
+.menu-card .waffle-selects,
+.menu-card .addons-row,
+.menu-card .price-parcel-hint {
+  display: none !important;
+}
+
+.menu-card .menu-card-body {
+  padding: 12px 14px 14px !important;
+  gap: 8px !important;
+}
+
+.menu-card .menu-card-title {
+  font-size: 0.96rem !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  color: #1C1917 !important;
+}
+
+.menu-card .menu-card-footer {
+  margin-top: auto !important;
+  padding-top: 6px !important;
+}
+
+/* Fix unselected variant pill contrast anywhere still rendered */
+.variant-pill,
+.variant-pill *,
+.variant-pill .v-label,
+.variant-pill .v-price {
+  color: #1C1917 !important;
+}
+.variant-pill.selected,
+.variant-pill.selected *,
+.variant-pill.selected .v-label,
+.variant-pill.selected .v-price {
+  background: #1C1917 !important;
+  border-color: #1C1917 !important;
+  color: #FFFFFF !important;
+}
+
+/* Hide redundant cluttered strip under front-page categories */
+.rolls-shortcut-strip,
+.front-quick-buttons {
+  display: none !important;
+}
+
 /* Performance & Simplicity: remove duplicate heavy category banner card when
    MenuWorldStage is already showcasing the active menu at the top */
 .menu-sections .category-banner {
