@@ -670,9 +670,16 @@ export default function App() {
               {/* Visual Illustrated Front Page Menu Grid */}
               <div className="front-sections-grid">
                 {menuLoading && liveFrontSections.length === 0 ? (
-                  <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '36px 16px', color: 'var(--text-secondary)', fontWeight: 600 }}>
-                    Loading live menu…
-                  </div>
+                  Array.from({ length: 6 }).map((_, idx) => (
+                    <div key={idx} className="sk-card" aria-hidden="true">
+                      <div className="sk-media sk-shimmer" />
+                      <div className="sk-body">
+                        <div className="sk-line sk-title sk-shimmer" />
+                        <div className="sk-line sk-sub sk-shimmer" />
+                        <div className="sk-line sk-btn sk-shimmer" />
+                      </div>
+                    </div>
+                  ))
                 ) : (
                   liveFrontSections.map((sec) => (
                     <button

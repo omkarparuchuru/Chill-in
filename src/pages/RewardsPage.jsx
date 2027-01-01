@@ -204,7 +204,14 @@ export default function RewardsPage() {
         )}
 
         {loading ? (
-          <div className="rw-loading">Loading your rewards card…</div>
+          <div className="rw-sk-wrap" aria-label="Loading rewards card">
+            <div className="rw-sk-card sk-shimmer-dark" />
+            <div className="rw-sk-row">
+              <div className="rw-sk-mini sk-shimmer-dark" />
+              <div className="rw-sk-mini sk-shimmer-dark" />
+            </div>
+            <div className="rw-sk-panel sk-shimmer-dark" />
+          </div>
         ) : member ? (
           <div className="rw-stack">
             {/* Clean Tab Bar */}
