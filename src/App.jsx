@@ -39,6 +39,8 @@ import CartDrawer from './components/CartDrawer';
 import FeedbackModal from './components/FeedbackModal';
 import CustomerBottomNav from './components/CustomerBottomNav';
 import FlavourWorldHero from './components/FlavourWorldHero';
+import MenuWorldStage from './components/MenuWorldStage';
+import ProductPlateCustomizer from './components/ProductPlateCustomizer';
 
 export default function App() {
   const {
@@ -76,6 +78,7 @@ export default function App() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [bagPulse, setBagPulse] = useState(0);
   const [addedToast, setAddedToast] = useState(null);
+  const [customizeData, setCustomizeData] = useState(null);
   const [lastOrder, setLastOrder] = useState(() => {
     try {
       const raw = localStorage.getItem('chillin_last_order');
@@ -745,6 +748,7 @@ export default function App() {
                     cartItems={cartItems}
                     onAddToCart={handleAddToCart}
                     onUpdateQuantity={handleUpdateQuantity}
+                    onOpenCustomizer={(payload) => setCustomizeData(payload)}
                   />
                 ))}
               </div>
@@ -880,6 +884,10 @@ export default function App() {
             )}
 
             {/* Render Selected Category Sections */}
+            <MenuWorldStage
+              categories={visibleCategories}
+              onCustomizeItem={(payload) => setCustomizeData(payload)}
+            />
             <main className="menu-sections">
               {visibleCategories.length === 0 ? (
                 <div className="empty-state">
@@ -979,6 +987,7 @@ export default function App() {
                           cartItems={cartItems}
                           onAddToCart={handleAddToCart}
                           onUpdateQuantity={handleUpdateQuantity}
+                          onOpenCustomizer={(payload) => setCustomizeData(payload)}
                         />
                       ))}
                     </div>
@@ -1130,6 +1139,15 @@ export default function App() {
         categories={liveCategories}
         storeSettings={storeSettings}
         qrTable={qrTable}
+      />
+
+      <ProductPlateCustomizer
+        data={customizeData}
+        orderMode={orderMode}
+        cartCount={totalBagCount}
+        onClose={() => setCustomizeData(null)}
+        onAddToCart={handleAddToCart}
+        onOpenCart={() => setIsCartOpen(true)}
       />
 
       <FeedbackModal

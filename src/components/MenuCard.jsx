@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Minus, ShoppingBag, Check } from 'lucide-react';
 
-export default function MenuCard({ item, category, cartItems, onAddToCart, onUpdateQuantity }) {
+export default function MenuCard({ item, category, cartItems, onAddToCart, onUpdateQuantity, onOpenCustomizer }) {
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [selectedAddOns, setSelectedAddOns] = useState([]);
   const [waffleBase, setWaffleBase] = useState(category.waffleOptions?.bases?.[0] || '');
@@ -79,7 +79,12 @@ export default function MenuCard({ item, category, cartItems, onAddToCart, onUpd
 
   return (
     <article className="menu-card" style={isItemUnavailable ? { opacity: 0.78 } : undefined}>
-      <div className="menu-card-media">
+      <div
+        className="menu-card-media"
+        style={onOpenCustomizer ? { cursor: 'pointer' } : undefined}
+        onClick={() => onOpenCustomizer && onOpenCustomizer({ item, category })}
+        title="Tap to customize"
+      >
         <img
           src={cardImage}
           alt={item.name}
