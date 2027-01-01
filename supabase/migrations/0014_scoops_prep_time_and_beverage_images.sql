@@ -1,6 +1,6 @@
 -- Update Scoops prep time to '< 5 mins' in live Supabase DB
 UPDATE public.categories
-SET prep_time = '< 5 mins'
+SET prep_time_label = '< 5 mins'
 WHERE id = 'scoops';
 
 -- Ensure single matched item images for Shakes & Kiwi Mocktail

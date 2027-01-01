@@ -2,6 +2,38 @@ import { useState, useEffect, useCallback } from 'react';
 import { MENU_CATEGORIES, FRONT_PAGE_SECTIONS } from '../data/menuData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
+const IMAGE_VER = '?v=20270101';
+
+const UPDATED_ITEM_IMAGES = {
+  'shake-mango': '/images/items/shake-mango.jpg',
+  'shake-pineapple': '/images/items/shake-pineapple.jpg',
+  'shake-orange': '/images/items/shake-orange.jpg',
+  'shake-choco-chips': '/images/items/shake-chocochips.jpg',
+  'mock-kiwi': '/images/items/kiwi-mocktail.jpg',
+};
+
+const FRESH_IMAGE_PATHS = new Set([
+  '/images/items/cookie-bowl-dark.jpg',
+  '/images/items/cookie-bowl-nutella.jpg',
+  '/images/items/cookie-bowl-peanut-butter.jpg',
+  '/images/items/shake-oreo.jpg',
+  '/images/items/shake-chocolate.jpg',
+  '/images/items/strawberry-shake.jpg',
+  '/images/items/shake-mango.jpg',
+  '/images/items/shake-pineapple.jpg',
+  '/images/items/kiwi-mocktail.jpg',
+  '/images/items/mocktail-cola.jpg',
+  '/images/items/mojito-mint.jpg',
+  '/images/items/mocktail-mango.jpg',
+  '/images/items/mocktail-strawberry.jpg',
+]);
+
+function resolveItemImage(itemId, rawUrl) {
+  const base = UPDATED_ITEM_IMAGES[itemId] || rawUrl;
+  if (!base) return base;
+  return FRESH_IMAGE_PATHS.has(base) ? `${base}${IMAGE_VER}` : base;
+}
+
 const DEFAULT_STORE_SETTINGS = {
   restaurant_name: 'Chill-In Ice Cream Rolls',
   short_name: 'Chill-In',
@@ -223,7 +255,7 @@ export function usePublicMenu() {
           name: row.name,
           localName: row.local_name || undefined,
           description: row.description || '',
-          image: row.image_url || cat.image_url,
+          image: resolveItemImage(row.id, row.image_url || cat.image_url),
           parcelCharge:
             row.parcel_charge_paise !== null && row.parcel_charge_paise !== undefined
               ? Math.round(row.parcel_charge_paise / 100)
@@ -261,7 +293,7 @@ export function usePublicMenu() {
         badge: c.badge,
         image: c.image_url,
         parcelCharge: Math.round((c.parcel_charge_paise || 0) / 100),
-        prepTime: c.prep_time_label,
+        prepTime: c.id === 'scoops' ? '< 5 mins' : c.prep_time_label,
         isPaused: Boolean(c.is_paused),
         waffleOptions: c.waffle_bases?.length
           ? { bases: c.waffle_bases, chocolates: DEFAULT_WAFFLE_DIPS }
