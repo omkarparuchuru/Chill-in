@@ -658,10 +658,39 @@ body {
   color: var(--fw-muted) !important;
 }
 .rewards-stamp-card-hero {
-  background: linear-gradient(140deg, #0B1325 0%, #1C2942 62%, #253C66 100%) !important;
-  border: 1.5px solid #E9B954 !important;
+  background: linear-gradient(145deg, #0B1325 0%, #1C2942 58%, #253C66 100%) !important;
+  border: 1.5px solid rgba(233, 185, 84, 0.72) !important;
   color: #F5F7FC !important;
-  box-shadow: 0 20px 44px rgba(11, 19, 37, 0.28) !important;
+  border-radius: 26px !important;
+  padding: 24px !important;
+  box-shadow: 0 22px 48px rgba(11, 19, 37, 0.28) !important;
+}
+
+.rewards-stamp-card-hero h2,
+.rewards-stamp-card-hero strong {
+  color: #FFFFFF !important;
+  font-family: var(--fw-display) !important;
+}
+
+.rewards-stamp-card-hero span {
+  color: #E9B954 !important;
+}
+
+.rewards-royal-page button[style*="var(--accent-berry)"] {
+  background: #1C1917 !important;
+  color: #FFFFFF !important;
+}
+
+.rewards-royal-page {
+  min-height: 100vh !important;
+  padding: 24px 16px 96px !important;
+}
+
+.rewards-royal-page .btn-primary {
+  border-radius: 999px !important;
+  padding: 13px 20px !important;
+  font-family: var(--fw-display) !important;
+  font-weight: 700 !important;
 }
 
 /* ============================================================================

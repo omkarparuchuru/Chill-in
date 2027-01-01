@@ -1001,7 +1001,8 @@ export default function App() {
         </section>
       )}
 
-      {/* Delivery Partners & Social Discount Footer */}
+      {/* Delivery Partners & Social Discount Footer (Home page ONLY!) */}
+      {showFrontPage && (
       <footer className="partners-section">
         <div className="container">
           <div className="partners-grid">
@@ -1129,6 +1130,7 @@ export default function App() {
           </p>
         </div>
       </footer>
+      )}
 
       <CartDrawer
         isOpen={isCartOpen}

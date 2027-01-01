@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Gift, Sparkles, Plus, Check } from 'lucide-react';
 
@@ -95,6 +95,14 @@ export default function FlavourWorldHero({ onOpenSection, onExploreMenu }) {
   const [sizeIdx, setSizeIdx] = useState(0);
   const [extras, setExtras] = useState(['Extra Drizzle']);
   const w = WORLDS[activeIdx];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % WORLDS.length);
+      setSizeIdx(0);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const toggleExtra = (label) => {
     setExtras((prev) =>
