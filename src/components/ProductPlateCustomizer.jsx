@@ -72,6 +72,10 @@ export default function ProductPlateCustomizer({
   const parcelDisplay = orderMode === 'takeaway' && !item.noParcel ? Number(rawParcel) : 0;
 
   const pieceCount = parsePieceCount(activeVar?.label);
+  const isPizza = String(item?.name || '').toLowerCase().includes('pizza') ||
+    String(category?.id || '').toLowerCase().includes('pizza') && !String(item?.name || '').toLowerCase().includes('burger');
+  const isHalfPizza = isPizza && (pieceCount === 2 || String(activeVar?.label || '').toLowerCase().includes('2 slice') || String(activeVar?.label || '').toLowerCase().includes('half'));
+  const isWholePizza = isPizza && (pieceCount === 4 || String(activeVar?.label || '').toLowerCase().includes('4 slice') || String(activeVar?.label || '').toLowerCase().includes('full'));
   const imgSrc = activeVar?.image || item.image || category.image || '/images/logo.jpg';
 
   const floatingChips = [
@@ -143,7 +147,13 @@ export default function ProductPlateCustomizer({
           ))}
 
           <div className="pp-plate">
-            {pieceCount === 2 ? (
+            {isHalfPizza ? (
+              <div className="pp-half-pizza-wrap">
+                <img src={imgSrc} alt={`${item.name} half pizza (2 slices)`} className="pp-half-pizza-img" />
+              </div>
+            ) : isWholePizza ? (
+              <img src={imgSrc} alt={`${item.name} whole pizza (4 slices)`} className="pp-single-img" />
+            ) : pieceCount === 2 ? (
               <div className="pp-multi-pair">
                 <img src={imgSrc} alt={`${item.name} piece 1`} />
                 <img src={imgSrc} alt={`${item.name} piece 2`} />
@@ -151,9 +161,13 @@ export default function ProductPlateCustomizer({
             ) : (
               <img src={imgSrc} alt={item.name} className="pp-single-img" />
             )}
-            {pieceCount > 1 && (
+            {isHalfPizza ? (
+              <span className="pp-count-badge">Half Pizza • 2 Slices</span>
+            ) : isWholePizza ? (
+              <span className="pp-count-badge">Whole Pizza • 4 Slices</span>
+            ) : pieceCount > 1 ? (
               <span className="pp-count-badge">{pieceCount} Pieces</span>
-            )}
+            ) : null}
           </div>
         </div>
 

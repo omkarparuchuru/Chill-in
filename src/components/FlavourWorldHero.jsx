@@ -204,31 +204,6 @@ export default function FlavourWorldHero({ onOpenSection, onExploreMenu }) {
           </button>
         </aside>
       </div>
-
-      {/* Bottom Circular Flavour World Selector Bar (Video 3 exact!) */}
-      <div className="fw-selector-wrap">
-        <div className="fw-selector" role="tablist" aria-label="Switch flavour world">
-          {WORLDS.map((item, idx) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={idx === activeIdx}
-              className={`fw-orb-btn ${idx === activeIdx ? 'active' : ''}`}
-              onClick={() => {
-                setActiveIdx(idx);
-                setSizeIdx(0);
-              }}
-              title={item.name}
-            >
-              <img src={item.image} alt={item.name} />
-            </button>
-          ))}
-        </div>
-        <button type="button" className="fw-explore-link" onClick={onExploreMenu}>
-          Browse Full Menu &darr;
-        </button>
-      </div>
     </section>
   );
 }
