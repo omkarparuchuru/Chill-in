@@ -1067,6 +1067,7 @@ export const MENU_CATEGORIES = [
         variants: [
           { label: '1 Pc', price: 30 },
           { label: '2 Pcs', price: 50 },
+          { label: '5 Pcs', price: 130 },
         ],
         parcelCharge: 0,
         popular: true,
