@@ -1,43 +1,30 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { SlidersHorizontal, ArrowRight, Clock, Package, Sparkles, Award, Leaf } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Leaf,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Check,
+  SlidersHorizontal,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
+import { getFlavourTheme } from '../lib/flavourThemes';
 
-// Dynamic flavour colour world derived from actual item/category name & id
+// Re-export pickWorldTheme so FlavourWorldHero continues working seamlessly
 export function pickWorldTheme(item = {}, category = {}) {
-  const hay = `${category.id || ''} ${category.title || ''} ${item.name || ''} ${item.id || ''}`.toLowerCase();
-  if (hay.includes('badam')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #E2A93B 0%, #A96F12 62%, #6E4508 100%)', accent: '#FFF8E1', ink: '#6E4508', wm: 'BADAM' };
-  }
-  if (hay.includes('mocktail') || hay.includes('mojito') || hay.includes('mint') || hay.includes('blue')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #39B4A6 0%, #0E7078 62%, #08444A 100%)', accent: '#FFFFFF', ink: '#0A5258', wm: hay.includes('mojito') ? 'MOJITO' : 'CHILL' };
-  }
-  if (hay.includes('strawberry') || hay.includes('berry') || hay.includes('rose') || hay.includes('cherry')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #C92952 0%, #7C122D 62%, #4B0919 100%)', accent: '#FCE8EE', ink: '#7C122D', wm: 'BERRY' };
-  }
-  if (hay.includes('pizza') || hay.includes('burger') || hay.includes('fries') || hay.includes('snack')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #DC5524 0%, #9E300F 62%, #5F1A06 100%)', accent: '#FFF2E8', ink: '#8F290C', wm: hay.includes('burger') ? 'BURGER' : hay.includes('fries') ? 'CRISPY' : 'PIZZA' };
-  }
-  if (hay.includes('waffle') || hay.includes('mini') || hay.includes('conical')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #F0B437 0%, #B87410 62%, #7A4806 100%)', accent: '#211827', ink: '#FFF8EC', wm: hay.includes('conical') ? 'CONICAL' : hay.includes('mini') ? 'MINI' : 'WAFFLE' };
-  }
-  if (hay.includes('cookie')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #B5753C 0%, #7A4519 62%, #49260B 100%)', accent: '#FFF5E8', ink: '#6A3A13', wm: 'COOKIE' };
-  }
-  if (hay.includes('shake')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #7C4FB8 0%, #4A2878 62%, #2B154A 100%)', accent: '#F3EEFC', ink: '#4A2878', wm: 'SHAKE' };
-  }
-  if (hay.includes('mango')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #F5BC38 0%, #C7820E 62%, #855206 100%)', accent: '#211827', ink: '#FFF8EC', wm: 'MANGO' };
-  }
-  if (hay.includes('chocolate') || hay.includes('choco') || hay.includes('nutella') || hay.includes('oreo') || hay.includes('brownie') || hay.includes('dessert')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #6D3D26 0%, #3E2013 62%, #24110A 100%)', accent: '#F6D889', ink: '#2A140C', wm: hay.includes('brownie') ? 'BROWNIE' : 'COCOA' };
-  }
-  if (hay.includes('pista') || hay.includes('dry')) {
-    return { bg: 'radial-gradient(circle at 50% 42%, #4E8A64 0%, #2C5E3F 62%, #1A3A27 100%)', accent: '#EDF7F1', ink: '#245235', wm: 'ROYAL' };
-  }
-  return { bg: 'radial-gradient(circle at 50% 42%, #A61C3C 0%, #6E1025 62%, #470817 100%)', accent: '#FCE8EE', ink: '#6E1025', wm: 'ROLLS' };
+  return getFlavourTheme(item, category);
 }
 
-export default function MenuWorldStage({ categories, onCustomizeItem }) {
+export default function MenuWorldStage({
+  categories,
+  onCustomizeItem,
+  onAddToCart,
+}) {
   const flatItems = useMemo(() => {
     const out = [];
     for (const cat of categories || []) {
@@ -51,168 +38,355 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
   }, [categories]);
 
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  const [variantIdx, setVariantIdx] = useState(0);
+  const [selectedAddOns, setSelectedAddOns] = useState([]);
+  const [qty, setQty] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
+  const [extrasOpen, setExtrasOpen] = useState(true);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const touchStartX = useRef(null);
 
   useEffect(() => {
     setSelectedIdx(0);
   }, [categories?.[0]?.id]);
 
-  const handleMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - y) * 16,
-      ry: (x - 0.5) * 18,
-      gx: x * 100,
-      gy: y * 100,
+  useEffect(() => {
+    setVariantIdx(0);
+    setSelectedAddOns([]);
+    setQty(1);
+    setJustAdded(false);
+  }, [selectedIdx, categories?.[0]?.id]);
+
+  // Preload adjacent flavour images so transitions feel instant
+  useEffect(() => {
+    if (flatItems.length < 2) return;
+    const prev = flatItems[(selectedIdx - 1 + flatItems.length) % flatItems.length];
+    const next = flatItems[(selectedIdx + 1) % flatItems.length];
+    [prev, next].forEach((entry) => {
+      const src = entry?.item?.image || entry?.category?.image;
+      if (src) {
+        const img = new Image();
+        img.src = src;
+      }
     });
-  };
-  const resetTilt = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 40 });
+  }, [selectedIdx, flatItems]);
 
   if (flatItems.length === 0) return null;
 
   const safeIdx = Math.min(selectedIdx, flatItems.length - 1);
   const { item, category } = flatItems[safeIdx];
-  const theme = pickWorldTheme(item, category);
+  const theme = getFlavourTheme(item, category);
+
   const variants = (item.variants || []).filter((v) => v.isAvailable !== false);
-  const displayPrice = variants[0]?.price;
-  const addOnCount = (item.addOns || []).filter((a) => a.isAvailable !== false).length;
-  const parcelCharge = typeof item.parcelCharge === 'number' ? item.parcelCharge : (category.parcelCharge || 0);
+  const activeVariant = variants[Math.min(variantIdx, Math.max(variants.length - 1, 0))] || variants[0] || { label: 'Standard', price: 0 };
+  const availableAddOns = (activeVariant.addOns || item.addOns || []).filter((a) => a.isAvailable !== false);
+  const needsCustomModal = Boolean(category.waffleOptions || item.scoopSlots);
+
+  const heroImage = activeVariant.image || item.image || category.image || '/images/logo.jpg';
+  const basePrice = typeof activeVariant.price === 'number' ? activeVariant.price : null;
+  const addOnTotal = selectedAddOns.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+  const unitPrice = basePrice !== null ? basePrice + addOnTotal : null;
+  const totalPrice = unitPrice !== null ? unitPrice * qty : null;
+  const parcelCharge = activeVariant.parcelCharge ?? item.parcelCharge ?? category.parcelCharge ?? 0;
+
+  const goPrev = () =>
+    setSelectedIdx((i) => (i - 1 + flatItems.length) % flatItems.length);
+  const goNext = () =>
+    setSelectedIdx((i) => (i + 1) % flatItems.length);
+
+  const toggleAddOn = (addOn) => {
+    setSelectedAddOns((prev) =>
+      prev.some((a) => a.id === addOn.id)
+        ? prev.filter((a) => a.id !== addOn.id)
+        : [...prev, addOn]
+    );
+  };
+
+  const handleMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    setTilt({ rx: (0.5 - y) * 14, ry: (x - 0.5) * 16 });
+  };
+  const resetTilt = () => setTilt({ rx: 0, ry: 0 });
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || flatItems.length < 2) return;
+    const endX = e.changedTouches?.[0]?.clientX ?? touchStartX.current;
+    const dx = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (dx > 52) goPrev();
+    else if (dx < -52) goNext();
+  };
+
+  const handleAdd = () => {
+    if (needsCustomModal || !onAddToCart || unitPrice === null) {
+      onCustomizeItem({ item, category });
+      return;
+    }
+    const addOnKey = selectedAddOns.map((a) => a.id).sort().join(',');
+    const configKey = `${item.id}::${activeVariant.label}::${addOnKey}::::`;
+    for (let i = 0; i < qty; i += 1) {
+      onAddToCart({
+        configKey,
+        itemId: item.id,
+        name: item.name,
+        categoryTitle: category.title,
+        variantLabel: activeVariant.label,
+        waffleBase: null,
+        chocolateDip: null,
+        selectedScoops: null,
+        addOns: selectedAddOns,
+        unitPrice,
+        parcelCharge,
+        noParcel: Boolean(item.noParcel),
+        image: heroImage,
+      });
+    }
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 950);
+  };
 
   return (
     <section
-      className="mw-stage"
+      className="ms-stage"
       style={{
         background: theme.bg,
-        '--mw-accent': theme.accent,
-        '--mw-ink': theme.ink,
+        color: theme.text,
+        '--ms-accent': theme.accent,
+        '--ms-ink': theme.ink,
+        '--ms-muted': theme.muted,
+        '--ms-orb': theme.orbColor,
+        '--ms-wm': theme.wmColor,
       }}
-      aria-label={`${category.title} interactive showcase`}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      aria-label={`${category.title} interactive flavour showcase`}
     >
-      <div className="mw-watermark" key={`wm-${item.id}`} aria-hidden="true">
+      {/* Oversized Dynamic Flavour Typography */}
+      <div className="ms-watermark" key={`wm-${item.id}`} aria-hidden="true">
         {theme.wm}
       </div>
 
-      <div className="mw-inner">
-        {/* Left: Item Copy, Price & Single Clear Action */}
-        <div className="mw-copy" key={`cp-${item.id}`}>
-          <div className="mw-eyebrow">
+      {/* Subtle Ambient Depth Orbs */}
+      <span className="ms-ambient-orb a1" aria-hidden="true" />
+      <span className="ms-ambient-orb a2" aria-hidden="true" />
+      <span className="ms-ambient-orb a3" aria-hidden="true" />
+
+      <div className="ms-grid">
+        {/* LEFT: Editorial Product Story & Real Details */}
+        <div className="ms-left" key={`lt-${item.id}`}>
+          <div className="ms-eyebrow">
             {String(safeIdx + 1).padStart(2, '0')} / {String(flatItems.length).padStart(2, '0')} &bull; {category.title.toUpperCase()}
           </div>
-          <h2 className="mw-title">{item.name}</h2>
-          {item.description && <p className="mw-desc">{item.description}</p>}
-          <div className="mw-price-row">
-            <span className="mw-from">FROM</span>
-            <strong className="mw-price">
-              {typeof displayPrice === 'number' ? `₹${displayPrice}/-` : 'In-Store'}
-            </strong>
+          <h2 className="ms-title">{item.name}</h2>
+          {item.description && <p className="ms-desc">{item.description}</p>}
+
+          <div className="ms-meta-row">
+            <span className="ms-meta-chip"><Leaf size={12} /> 100% Veg</span>
+            {category.prepTime && (
+              <span className="ms-meta-chip"><Clock size={12} /> {category.prepTime}</span>
+            )}
+            {item.popular && (
+              <span className="ms-meta-chip highlight"><Sparkles size={12} /> Bestseller</span>
+            )}
           </div>
-          <button
-            type="button"
-            className="mw-cta"
-            onClick={() => onCustomizeItem({ item, category })}
-          >
-            <SlidersHorizontal size={15} />
-            <span>Customize &amp; Order</span>
-            <ArrowRight size={15} />
-          </button>
+
+          <div className="ms-notes">
+            {theme.notes.map((n) => (
+              <span key={n} className="ms-note-dot">&bull; {n}</span>
+            ))}
+          </div>
         </div>
 
-        {/* Center: Floating 3D Cinematic Glass Product Showcase */}
+        {/* CENTER: Borderless Floating Photorealistic Product (no card frame!) */}
         <div
-          className="mw-visual cine-stage-3d"
+          className="ms-center"
           onMouseMove={handleMove}
           onMouseLeave={resetTilt}
         >
-          <div className="mw-halo" aria-hidden="true" />
-          <span className="cine-float-orb o1" aria-hidden="true" />
-          <span className="cine-float-orb o2" aria-hidden="true" />
-          <span className="cine-float-orb o3" aria-hidden="true" />
-          <span className="cine-float-orb o4" aria-hidden="true" />
+          <div className="ms-glow" aria-hidden="true" />
           <div
-            className="mw-photo-card cine-card-3d"
-            key={`ph-${item.id}`}
+            className="ms-hero-float"
+            key={`img-${item.id}-${activeVariant.label}`}
             style={{
               '--rx': `${tilt.rx.toFixed(2)}deg`,
               '--ry': `${tilt.ry.toFixed(2)}deg`,
-              '--gx': `${tilt.gx.toFixed(1)}%`,
-              '--gy': `${tilt.gy.toFixed(1)}%`,
             }}
           >
-            <img src={item.image || category.image || '/images/logo.jpg'} alt={item.name} />
-            <div className="cine-glare" aria-hidden="true" />
-            <div className="cine-glass-rim" aria-hidden="true" />
+            <img
+              src={heroImage}
+              alt={item.name}
+              className="ms-hero-img"
+            />
           </div>
-          <div className="cine-shadow" aria-hidden="true" />
+          <div className="ms-floor-shadow" aria-hidden="true" />
+          <span className="ms-swipe-hint">Swipe or tap circles to switch</span>
         </div>
 
-        {/* Right: Clean At-a-Glance Highlights Card (no duplicate buttons or controls!) */}
-        <aside className="mw-panel" aria-label="Dish details">
-          <div className="mw-panel-head">
-            <span>AT A GLANCE</span>
-            <Sparkles size={14} />
-          </div>
-
-          <div className="mw-badge-row">
-            <span className="mw-info-chip"><Leaf size={12} /> 100% Veg</span>
-            {item.popular && <span className="mw-info-chip gold">Bestseller</span>}
-            {item.weekendOnly && <span className="mw-info-chip">Weekend Special</span>}
-          </div>
-
-          <div className="mw-fact-list">
-            {category.prepTime && (
-              <div className="mw-fact-row">
-                <span><Clock size={13} /> Prep Time</span>
-                <strong>{category.prepTime}</strong>
+        {/* RIGHT: Integrated Real Supabase Ordering Controls */}
+        <aside className="ms-controls" aria-label={`Order ${item.name}`}>
+          {/* Portion / Variant Selector */}
+          {variants.length > 0 && (
+            <div className="ms-ctrl-block">
+              <div className="ms-ctrl-label">
+                {category.id === 'pizza-burger' ? 'PORTION SIZE' : 'CHOOSE SIZE'}
               </div>
-            )}
-            <div className="mw-fact-row">
-              <span><Package size={13} /> Parcel</span>
-              <strong>{parcelCharge > 0 ? `+₹${parcelCharge} Takeaway` : 'No Extra Charge'}</strong>
+              <div className="ms-var-row">
+                {variants.map((v, i) => (
+                  <button
+                    key={v.id || v.label}
+                    type="button"
+                    className={`ms-var-pill ${i === Math.min(variantIdx, variants.length - 1) ? 'active' : ''}`}
+                    onClick={() => setVariantIdx(i)}
+                  >
+                    <span>{v.label}</span>
+                    <strong>₹{v.price}</strong>
+                  </button>
+                ))}
+              </div>
             </div>
-            {(variants.length > 1 || addOnCount > 0) && (
-              <div className="mw-fact-row">
-                <span><SlidersHorizontal size={13} /> Available</span>
-                <strong>
-                  {[
-                    variants.length > 1 ? `${variants.length} sizes` : null,
-                    addOnCount > 0 ? `${addOnCount} add-ons` : null,
-                  ].filter(Boolean).join(' • ')}
-                </strong>
+          )}
+
+          {/* Optional Toppings / Add-ons from Supabase */}
+          {availableAddOns.length > 0 && (
+            <div className="ms-ctrl-block">
+              <div className="ms-ctrl-head">
+                <button
+                  type="button"
+                  className="ms-ctrl-toggle"
+                  onClick={() => setExtrasOpen((v) => !v)}
+                >
+                  <span>OPTIONAL EXTRAS ({availableAddOns.length})</span>
+                  {extrasOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </button>
+                {selectedAddOns.length > 0 && (
+                  <button
+                    type="button"
+                    className="ms-skip-btn"
+                    onClick={() => setSelectedAddOns([])}
+                  >
+                    Skip Extras
+                  </button>
+                )}
+              </div>
+              {extrasOpen && (
+                <div className="ms-addon-grid">
+                  {availableAddOns.map((a) => {
+                    const on = selectedAddOns.some((x) => x.id === a.id);
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        className={`ms-addon-chip ${on ? 'active' : ''}`}
+                        onClick={() => toggleAddOn(a)}
+                      >
+                        <span>{a.name || a.label}</span>
+                        <strong>+₹{a.price}</strong>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Quantity + Dynamic Price + Primary Add to Bag */}
+          <div className="ms-buy-row">
+            {!needsCustomModal && (
+              <div className="ms-qty">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                >
+                  <Minus size={15} />
+                </button>
+                <span>{qty}</span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => setQty((q) => Math.min(20, q + 1))}
+                >
+                  <Plus size={15} />
+                </button>
               </div>
             )}
-          </div>
 
-          <div className="mw-reward-hint">
-            <Award size={15} />
-            <span>Earn a loyalty stamp on paid orders worth <strong>₹500+</strong></span>
+            <button
+              type="button"
+              className={`ms-add-btn ${justAdded ? 'added' : ''}`}
+              onClick={handleAdd}
+            >
+              {justAdded ? (
+                <>
+                  <Check size={17} />
+                  <span>Added to Bag!</span>
+                </>
+              ) : needsCustomModal ? (
+                <>
+                  <SlidersHorizontal size={16} />
+                  <span>Customize &amp; Add</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag size={16} />
+                  <span>
+                    Add to Bag{totalPrice !== null ? ` • ₹${totalPrice}/-` : ''}
+                  </span>
+                </>
+              )}
+            </button>
           </div>
+          {parcelCharge > 0 && (
+            <div className="ms-parcel-note">Takeaway parcel: +₹{parcelCharge}/item &bull; Free Dine-In</div>
+          )}
         </aside>
       </div>
 
-      {/* Bottom Circular Item Switcher — clicking switches entire colour world & item! */}
+      {/* BOTTOM: Interactive Flavour Thumbnails + Prev / Next */}
       {flatItems.length > 1 && (
-        <div className="mw-switcher-wrap">
-          <div className="mw-switcher" role="tablist" aria-label="Switch featured menu item">
+        <div className="ms-bottom">
+          <button
+            type="button"
+            className="ms-nav-arrow"
+            onClick={goPrev}
+            aria-label="Previous item"
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <div className="ms-thumb-strip" role="tablist" aria-label="Switch flavour">
             {flatItems.map((entry, idx) => (
               <button
                 key={entry.item.id}
                 type="button"
                 role="tab"
                 aria-selected={idx === safeIdx}
-                className={`mw-orb ${idx === safeIdx ? 'active' : ''}`}
+                className={`ms-thumb ${idx === safeIdx ? 'active' : ''}`}
                 onClick={() => setSelectedIdx(idx)}
                 title={entry.item.name}
               >
                 <img
                   src={entry.item.image || entry.category.image || '/images/logo.jpg'}
                   alt={entry.item.name}
+                  loading="lazy"
                 />
               </button>
             ))}
           </div>
-          <span className="mw-hint">Tap any circle to switch flavour world</span>
+
+          <button
+            type="button"
+            className="ms-nav-arrow"
+            onClick={goNext}
+            aria-label="Next item"
+          >
+            <ChevronRight size={18} />
+          </button>
         </div>
       )}
     </section>

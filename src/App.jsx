@@ -860,6 +860,7 @@ export default function App() {
             <MenuWorldStage
               categories={visibleCategories}
               onCustomizeItem={(payload) => setCustomizeData(payload)}
+              onAddToCart={handleAddToCart}
             />
           )}
 
