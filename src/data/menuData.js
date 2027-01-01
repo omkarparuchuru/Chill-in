@@ -701,7 +701,7 @@ export const MENU_CATEGORIES = [
     badge: 'Classic Scoops',
     image: '/images/scoops-user.jpg',
     parcelCharge: 5,
-    prepTime: '15 to 20 mins',
+    prepTime: '< 5 mins',
     items: [
       {
         id: 'scoop-vanilla',
@@ -1185,7 +1185,7 @@ export const MENU_CATEGORIES = [
         ],
         addOns: [{ id: 'ice-cream-vanilla', name: 'With Vanilla Ice Cream', price: 30 }],
         parcelCharge: 10,
-        image: '/images/cat-shakes.jpg',
+        image: '/images/items/shake-mango.jpg',
       },
       {
         id: 'shake-black-currant',
@@ -1221,7 +1221,7 @@ export const MENU_CATEGORIES = [
         ],
         addOns: [{ id: 'ice-cream-vanilla', name: 'With Vanilla Ice Cream', price: 30 }],
         parcelCharge: 10,
-        image: '/images/cat-shakes.jpg',
+        image: '/images/items/shake-pineapple.jpg',
       },
       {
         id: 'shake-orange',
@@ -1233,7 +1233,7 @@ export const MENU_CATEGORIES = [
         ],
         addOns: [{ id: 'ice-cream-vanilla', name: 'With Vanilla Ice Cream', price: 30 }],
         parcelCharge: 10,
-        image: '/images/cat-shakes.jpg',
+        image: '/images/items/shake-orange.jpg',
       },
       {
         id: 'shake-blueberry',
@@ -1406,7 +1406,7 @@ export const MENU_CATEGORIES = [
         ],
         addOns: [{ id: 'ice-cream-vanilla', name: 'With Vanilla Ice Cream', price: 30 }],
         parcelCharge: 10,
-        image: '/images/items/shake-chocolate.jpg',
+        image: '/images/items/shake-chocochips.jpg',
       },
     ],
   },
@@ -1473,7 +1473,7 @@ export const MENU_CATEGORIES = [
         description: 'Tangy emerald kiwi cooler served ice-cold.',
         variants: [{ label: 'Glass', price: 80 }],
         parcelCharge: 10,
-        image: '/images/items/shake-kiwi.jpg',
+        image: '/images/items/kiwi-mocktail.jpg',
       },
       {
         id: 'mock-pineapple',
