@@ -47,7 +47,7 @@ export default function MenuWorldStage({ categories, onCustomizeItem }) {
         }
       }
     }
-    return out.slice(0, 12);
+    return out;
   }, [categories]);
 
   const [selectedIdx, setSelectedIdx] = useState(0);

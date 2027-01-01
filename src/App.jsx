@@ -883,11 +883,12 @@ export default function App() {
               </div>
             )}
 
-            {/* Render Selected Category Sections */}
+            {/* Render Selected Category Sections (clean stage-only unless actively searching/filtering!) */}
             <MenuWorldStage
               categories={visibleCategories}
               onCustomizeItem={(payload) => setCustomizeData(payload)}
             />
+            {isSearchingOrFiltering && (
             <main className="menu-sections">
               {visibleCategories.length === 0 ? (
                 <div className="empty-state">
@@ -995,6 +996,7 @@ export default function App() {
                 ))
               )}
             </main>
+            )}
           </div>
         </section>
       )}
