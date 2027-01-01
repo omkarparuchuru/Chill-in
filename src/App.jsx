@@ -793,6 +793,61 @@ export default function App() {
             </div>
           </div>
 
+          {/* Highlighted Sub-Category Bar ON TOP (above MenuWorldStage!) */}
+          {(activeSectionId === 'ice-cream-rolls' || activeSectionId === 'pizza-burger') && (
+            <div className="subfilter-bar-top">
+              <div className="container">
+                {activeSectionId === 'ice-cream-rolls' && (
+                  <div className="subfilter-bar subfilter-bar-highlight">
+                    <button
+                      type="button"
+                      className={`group-tab ${activeRollSubCat === 'all' ? 'active' : ''}`}
+                      onClick={() => setActiveRollSubCat('all')}
+                    >
+                      All Ice Cream Rolls
+                    </button>
+                    {rollCategories.map((rc) => (
+                      <button
+                        key={rc.id}
+                        type="button"
+                        className={`group-tab ${activeRollSubCat === rc.id ? 'active' : ''}`}
+                        onClick={() => setActiveRollSubCat(rc.id)}
+                      >
+                        {rc.title.replace(' Ice Cream Rolls', '')} ({rc.items.length})
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {activeSectionId === 'pizza-burger' && (
+                  <div className="subfilter-bar subfilter-bar-highlight">
+                    <button
+                      type="button"
+                      className={`group-tab ${pizzaSubFilter === 'all' ? 'active' : ''}`}
+                      onClick={() => setPizzaSubFilter('all')}
+                    >
+                      All Pizzas &amp; Burgers (17)
+                    </button>
+                    <button
+                      type="button"
+                      className={`group-tab ${pizzaSubFilter === 'pizza' ? 'active' : ''}`}
+                      onClick={() => setPizzaSubFilter('pizza')}
+                    >
+                      Pizzas (14)
+                    </button>
+                    <button
+                      type="button"
+                      className={`group-tab ${pizzaSubFilter === 'burger' ? 'active' : ''}`}
+                      onClick={() => setPizzaSubFilter('burger')}
+                    >
+                      Burgers (3)
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Render Full-Screen MenuWorldStage edge-to-edge outside .container */}
           {!isSearchingOrFiltering && (
             <MenuWorldStage
@@ -838,56 +893,6 @@ export default function App() {
                     </span>
                   </button>
                 </div>
-              </div>
-            )}
-
-            {/* Sub-category filter pills inside Ice Cream Rolls */}
-            {activeSectionId === 'ice-cream-rolls' && (
-              <div className="subfilter-bar">
-                <button
-                  type="button"
-                  className={`group-tab ${activeRollSubCat === 'all' ? 'active' : ''}`}
-                  onClick={() => setActiveRollSubCat('all')}
-                >
-                  All Ice Cream Rolls
-                </button>
-                {rollCategories.map((rc) => (
-                  <button
-                    key={rc.id}
-                    type="button"
-                    className={`group-tab ${activeRollSubCat === rc.id ? 'active' : ''}`}
-                    onClick={() => setActiveRollSubCat(rc.id)}
-                  >
-                    {rc.title.replace(' Ice Cream Rolls', '')} ({rc.items.length})
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* Sub-filter pills inside Pizzas & Burgers */}
-            {activeSectionId === 'pizza-burger' && (
-              <div className="subfilter-bar">
-                <button
-                  type="button"
-                  className={`group-tab ${pizzaSubFilter === 'all' ? 'active' : ''}`}
-                  onClick={() => setPizzaSubFilter('all')}
-                >
-                  All Pizzas &amp; Burgers (17)
-                </button>
-                <button
-                  type="button"
-                  className={`group-tab ${pizzaSubFilter === 'pizza' ? 'active' : ''}`}
-                  onClick={() => setPizzaSubFilter('pizza')}
-                >
-                  Pizzas (14)
-                </button>
-                <button
-                  type="button"
-                  className={`group-tab ${pizzaSubFilter === 'burger' ? 'active' : ''}`}
-                  onClick={() => setPizzaSubFilter('burger')}
-                >
-                  Burgers (3)
-                </button>
               </div>
             )}
 
