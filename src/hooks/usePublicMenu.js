@@ -3,7 +3,7 @@ import { MENU_CATEGORIES, FRONT_PAGE_SECTIONS } from '../data/menuData';
 import CUTOUT_MANIFEST from '../data/cutoutManifest.json';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
-const IMAGE_VER = '?v=20270102b';
+const IMAGE_VER = '?v=20270102c';
 
 // Fix the 5 item paths that still point to shared/mismatched images in live Supabase
 const UPDATED_ITEM_IMAGES = {

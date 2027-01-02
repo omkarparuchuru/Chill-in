@@ -188,12 +188,12 @@
         "categoryTitle":  "Chocolate Ice Cream Rolls",
         "oldImageUrl":  "/images/items/dairy-milk.jpg",
         "cutoutPath":  "/images/cutouts/dairy-milk.png",
-        "width":  330,
-        "height":  178,
-        "aspectRatio":  1.85,
-        "cutoutKB":  15,
-        "qualityStatus":  "needs_replacement",
-        "approvalStatus":  "pending_replacement"
+        "width":  1024,
+        "height":  1024,
+        "aspectRatio":  1,
+        "cutoutKB":  203,
+        "qualityStatus":  "sharp",
+        "approvalStatus":  "approved"
     },
     {
         "id":  "choc-peanut-butter",
@@ -216,12 +216,12 @@
         "categoryTitle":  "Chocolate Ice Cream Rolls",
         "oldImageUrl":  "/images/frozen-choco-chips.jpg",
         "cutoutPath":  "/images/cutouts/frozen-choco-chips.png",
-        "width":  212,
-        "height":  128,
-        "aspectRatio":  1.66,
-        "cutoutKB":  13,
-        "qualityStatus":  "needs_replacement",
-        "approvalStatus":  "pending_replacement"
+        "width":  1024,
+        "height":  1024,
+        "aspectRatio":  1,
+        "cutoutKB":  197,
+        "qualityStatus":  "sharp",
+        "approvalStatus":  "approved"
     },
     {
         "id":  "choc-brownie",
@@ -1322,12 +1322,12 @@
         "categoryTitle":  "Shakes",
         "oldImageUrl":  "/images/items/shake-orange.jpg",
         "cutoutPath":  "/images/cutouts/shake-orange.png",
-        "width":  500,
-        "height":  254,
-        "aspectRatio":  1.97,
-        "cutoutKB":  27,
-        "qualityStatus":  "needs_replacement",
-        "approvalStatus":  "pending_replacement"
+        "width":  1024,
+        "height":  1024,
+        "aspectRatio":  1,
+        "cutoutKB":  122,
+        "qualityStatus":  "sharp",
+        "approvalStatus":  "approved"
     },
     {
         "id":  "shake-blueberry",
@@ -1602,12 +1602,12 @@
         "categoryTitle":  "Mocktails",
         "oldImageUrl":  "/images/items/pineapple-mocktail.jpg",
         "cutoutPath":  "/images/cutouts/pineapple-mocktail.png",
-        "width":  330,
-        "height":  617,
-        "aspectRatio":  1.87,
-        "cutoutKB":  68,
-        "qualityStatus":  "needs_replacement",
-        "approvalStatus":  "pending_replacement"
+        "width":  1024,
+        "height":  1024,
+        "aspectRatio":  1,
+        "cutoutKB":  148,
+        "qualityStatus":  "sharp",
+        "approvalStatus":  "approved"
     },
     {
         "id":  "mock-mango",
@@ -1658,12 +1658,12 @@
         "categoryTitle":  "Mocktails",
         "oldImageUrl":  "/images/items/mocktail-purple.jpg",
         "cutoutPath":  "/images/cutouts/mocktail-purple.png",
-        "width":  330,
-        "height":  425,
-        "aspectRatio":  1.29,
-        "cutoutKB":  42,
-        "qualityStatus":  "needs_replacement",
-        "approvalStatus":  "pending_replacement"
+        "width":  1024,
+        "height":  1024,
+        "aspectRatio":  1,
+        "cutoutKB":  160,
+        "qualityStatus":  "sharp",
+        "approvalStatus":  "approved"
     },
     {
         "id":  "snack-aloo-tikki",
@@ -2050,12 +2050,12 @@
         "categoryTitle":  "Pizza \u0026 Burger",
         "oldImageUrl":  "/images/items/aloo-tikki-burger.jpg",
         "cutoutPath":  "/images/cutouts/aloo-tikki-burger.png",
-        "width":  330,
-        "height":  220,
-        "aspectRatio":  1.5,
-        "cutoutKB":  35,
-        "qualityStatus":  "needs_replacement",
-        "approvalStatus":  "pending_replacement"
+        "width":  1024,
+        "height":  1024,
+        "aspectRatio":  1,
+        "cutoutKB":  216,
+        "qualityStatus":  "sharp",
+        "approvalStatus":  "approved"
     },
     {
         "id":  "burger-mixed-veg",
