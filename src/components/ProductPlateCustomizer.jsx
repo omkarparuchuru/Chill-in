@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { ChevronLeft, ShoppingBag, Plus, Check } from 'lucide-react';
+import { getProductSceneConfig, parseVariantSizeScale } from '../data/productSceneConfig';
 
 function parsePieceCount(label = '') {
   const s = String(label).toLowerCase();
@@ -77,6 +78,9 @@ export default function ProductPlateCustomizer({
   const isHalfPizza = isPizza && (pieceCount === 2 || String(activeVar?.label || '').toLowerCase().includes('2 slice') || String(activeVar?.label || '').toLowerCase().includes('half'));
   const isWholePizza = isPizza && (pieceCount === 4 || String(activeVar?.label || '').toLowerCase().includes('4 slice') || String(activeVar?.label || '').toLowerCase().includes('full'));
   const imgSrc = activeVar?.image || item.image || category.image || '/images/logo.jpg';
+  const sceneCfg = getProductSceneConfig(item, category);
+  const sizeScale = parseVariantSizeScale(activeVar?.label);
+  const isCutoutImg = typeof imgSrc === 'string' && imgSrc.includes('/cutouts/');
 
   const floatingChips = [
     ...(showWaffleBase && waffleBase ? [{ key: 'base', label: waffleBase }] : []),
@@ -139,14 +143,30 @@ export default function ProductPlateCustomizer({
         </div>
 
         {/* Center Plate Showcase (2 pieces pair, orbiting topping/dip chips!) */}
-        <div className="pp-stage">
+        <div
+          className="pp-stage"
+          style={{
+            background: sceneCfg.theme.bg,
+            borderRadius: 22,
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          {sceneCfg.showBubbles && (
+            <svg className="ps-bubbles-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <circle cx="20" cy="88" r="3.4" className="ps-bubble" style={{ animationDuration: '3.2s' }} />
+              <circle cx="48" cy="92" r="2.8" className="ps-bubble" style={{ animationDuration: '3.8s', animationDelay: '0.6s' }} />
+              <circle cx="76" cy="86" r="3.8" className="ps-bubble" style={{ animationDuration: '3.5s', animationDelay: '1.1s' }} />
+            </svg>
+          )}
           {floatingChips.slice(0, 4).map((chip, idx) => (
-            <span key={chip.key} className={`pp-float-chip pp-fc-${idx}`}>
+            <span key={chip.key} className={`pp-float-chip ps-addon-fly-pp pp-fc-${idx}`}>
               {chip.label}
             </span>
           ))}
 
-          <div className="pp-plate">
+          <div className="pp-plate" style={{ background: isCutoutImg ? 'transparent' : '#FFFFFF', border: isCutoutImg ? 'none' : undefined, boxShadow: isCutoutImg ? 'none' : undefined }}>
+            <div className="ps-scale-wrap" style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', '--ps-size-scale': sizeScale }}>
             {isHalfPizza ? (
               <div className="pp-half-pizza-wrap">
                 <img src={imgSrc} alt={`${item.name} half pizza (2 slices)`} className="pp-half-pizza-img" />
@@ -159,8 +179,14 @@ export default function ProductPlateCustomizer({
                 <img src={imgSrc} alt={`${item.name} piece 2`} />
               </div>
             ) : (
-              <img src={imgSrc} alt={item.name} className="pp-single-img" />
+              <img
+                src={imgSrc}
+                alt={item.name}
+                className={isCutoutImg ? 'ms-hero-img is-cutout' : 'pp-single-img'}
+                style={isCutoutImg ? { width: '92%', height: '92%' } : undefined}
+              />
             )}
+            </div>
             {isHalfPizza ? (
               <span className="pp-count-badge">Half Pizza • 2 Slices</span>
             ) : isWholePizza ? (
@@ -175,7 +201,7 @@ export default function ProductPlateCustomizer({
           <h2 className="pp-title">{item.name}</h2>
           {item.description && <p className="pp-desc">{item.description}</p>}
           <div className="pp-price">
-            ₹{unitPrice}/-
+            <span key={unitPrice} className="ps-price-pop">₹{unitPrice}/-</span>
             {parcelDisplay > 0 && <small> (+₹{parcelDisplay} parcel)</small>}
           </div>
         </div>

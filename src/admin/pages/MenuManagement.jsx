@@ -10,7 +10,9 @@ import {
   Upload,
   X,
   RefreshCw,
+  Image as ImageIcon,
 } from 'lucide-react';
+import AdminImageManager from '../components/AdminImageManager';
 import { supabase } from '../../lib/supabase';
 import { formatINR, rupeesToPaise, paiseToRupees } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
@@ -68,6 +70,7 @@ export default function MenuManagement() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [showImageManager, setShowImageManager] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!supabase) return;
@@ -464,6 +467,16 @@ export default function MenuManagement() {
               </button>
             </>
           )}
+          {canSeeCost && (
+            <button
+              type="button"
+              className={`adm-btn ${showImageManager ? 'adm-btn-primary' : ''}`}
+              onClick={() => setShowImageManager((v) => !v)}
+            >
+              <ImageIcon size={15} />
+              {showImageManager ? 'Back to Menu Items' : 'Image Manager'}
+            </button>
+          )}
           <button type="button" className="adm-btn" onClick={loadData}>
             <RefreshCw size={15} />
             Refresh
@@ -477,6 +490,9 @@ export default function MenuManagement() {
 
       {error && <div className="adm-alert danger">{error}</div>}
 
+      {showImageManager ? (
+        <AdminImageManager items={items} categories={categories} onRefresh={loadData} />
+      ) : (
       <div className="adm-card" style={{ padding: 0 }}>
         {loading ? (
           <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -587,6 +603,7 @@ export default function MenuManagement() {
           </div>
         )}
       </div>
+      )}
 
       {/* Add / Edit Item Modal */}
       {modalOpen && (

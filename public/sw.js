@@ -5,8 +5,8 @@
      or any /admin* route (handled separately by /admin/sw.js).
    ============================================================================ */
 
-const STATIC_CACHE = 'chillin-customer-static-v2';
-const MENU_CACHE = 'chillin-customer-menu-v1';
+const STATIC_CACHE = 'chillin-customer-static-v3';
+const MENU_CACHE = 'chillin-customer-menu-v2';
 
 const PRECACHE_URLS = [
   '/manifest.webmanifest',

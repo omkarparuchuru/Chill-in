@@ -14,6 +14,12 @@ import {
   ChevronUp,
 } from 'lucide-react';
 import { getFlavourTheme } from '../lib/flavourThemes';
+import { getProductSceneConfig, parseVariantSizeScale } from '../data/productSceneConfig';
+import ProductScene from './ProductScene';
+import AddToBagFlyer from './AddToBagFlyer';
+import IMAGE_MANIFEST from '../data/imagePipelineManifest.json';
+
+const MANIFEST_BY_ID = new Map(IMAGE_MANIFEST.map((m) => [m.id, m]));
 
 // Re-export pickWorldTheme so FlavourWorldHero continues working seamlessly
 export function pickWorldTheme(item = {}, category = {}) {
@@ -43,7 +49,7 @@ export default function MenuWorldStage({
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [extrasOpen, setExtrasOpen] = useState(true);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [flyTrigger, setFlyTrigger] = useState(null);
   const touchStartX = useRef(null);
 
   useEffect(() => {
@@ -75,7 +81,8 @@ export default function MenuWorldStage({
 
   const safeIdx = Math.min(selectedIdx, flatItems.length - 1);
   const { item, category } = flatItems[safeIdx];
-  const theme = getFlavourTheme(item, category);
+  const sceneConfig = getProductSceneConfig(item, category);
+  const theme = sceneConfig.theme;
 
   const variants = (item.variants || []).filter((v) => v.isAvailable !== false);
   const activeVariant = variants[Math.min(variantIdx, Math.max(variants.length - 1, 0))] || variants[0] || { label: 'Standard', price: 0 };
@@ -83,6 +90,13 @@ export default function MenuWorldStage({
   const needsCustomModal = Boolean(category.waffleOptions || item.scoopSlots);
 
   const heroImage = activeVariant.image || item.image || category.image || '/images/logo.jpg';
+  const isCutout = typeof heroImage === 'string' && heroImage.includes('/cutouts/');
+  const manifestInfo = MANIFEST_BY_ID.get(item.id);
+  const nativeMax = manifestInfo ? Math.max(manifestInfo.width || 0, manifestInfo.height || 0) : 0;
+  // Never upscale small source images past their crisp native limit!
+  const smartHeroMax = nativeMax > 0 && nativeMax < 500
+    ? Math.max(240, Math.min(300, nativeMax))
+    : undefined;
   const basePrice = typeof activeVariant.price === 'number' ? activeVariant.price : null;
   const addOnTotal = selectedAddOns.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
   const unitPrice = basePrice !== null ? basePrice + addOnTotal : null;
@@ -122,7 +136,7 @@ export default function MenuWorldStage({
     else if (dx < -52) goNext();
   };
 
-  const handleAdd = () => {
+  const handleAdd = (e) => {
     if (needsCustomModal || !onAddToCart || unitPrice === null) {
       onCustomizeItem({ item, category });
       return;
@@ -146,86 +160,65 @@ export default function MenuWorldStage({
         image: heroImage,
       });
     }
+    // Trigger closing-box-to-Bag animation AFTER adding (zero delay!)
+    const stageImg = document.querySelector('.ps-product-layer img');
+    const r = stageImg ? stageImg.getBoundingClientRect() : e?.currentTarget?.getBoundingClientRect?.();
+    setFlyTrigger({
+      id: `${item.id}-${Date.now()}`,
+      image: heroImage,
+      x: r ? r.left + r.width / 2 : undefined,
+      y: r ? r.top + r.height / 2 : undefined,
+    });
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 950);
   };
 
+  const sizeScale = parseVariantSizeScale(activeVariant.label);
+
   return (
-    <section
-      className="ms-stage"
-      style={{
-        background: theme.bg,
-        color: theme.text,
-        '--ms-accent': theme.accent,
-        '--ms-ink': theme.ink,
-        '--ms-muted': theme.muted,
-        '--ms-orb': theme.orbColor,
-        '--ms-wm': theme.wmColor,
-      }}
+    <>
+    <ProductScene
+      sceneConfig={sceneConfig}
+      heroImage={heroImage}
+      heroAlt={item.name}
+      isCutout={isCutout}
+      smartHeroMax={smartHeroMax}
+      sizeScale={sizeScale}
+      activeAddOns={selectedAddOns}
+      itemKey={`${item.id}-${activeVariant.label}`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      aria-label={`${category.title} interactive flavour showcase`}
     >
-      {/* Oversized Dynamic Flavour Typography */}
-      <div className="ms-watermark" key={`wm-${item.id}`} aria-hidden="true">
-        {theme.wm}
-      </div>
+      {({ centerVisual }) => (
+        <>
+          <div className="ms-grid">
+            {/* LEFT: Editorial Product Story & Real Details */}
+            <div className="ms-left" key={`lt-${item.id}`}>
+              <div className="ms-eyebrow">
+                {String(safeIdx + 1).padStart(2, '0')} / {String(flatItems.length).padStart(2, '0')} &bull; {category.title.toUpperCase()}
+              </div>
+              <h2 className="ms-title">{item.name}</h2>
+              {item.description && <p className="ms-desc">{item.description}</p>}
 
-      {/* Subtle Ambient Depth Orbs */}
-      <span className="ms-ambient-orb a1" aria-hidden="true" />
-      <span className="ms-ambient-orb a2" aria-hidden="true" />
-      <span className="ms-ambient-orb a3" aria-hidden="true" />
+              <div className="ms-meta-row">
+                <span className="ms-meta-chip"><Leaf size={12} /> 100% Veg</span>
+                {category.prepTime && (
+                  <span className="ms-meta-chip"><Clock size={12} /> {category.prepTime}</span>
+                )}
+                {item.popular && (
+                  <span className="ms-meta-chip highlight"><Sparkles size={12} /> Bestseller</span>
+                )}
+              </div>
 
-      <div className="ms-grid">
-        {/* LEFT: Editorial Product Story & Real Details */}
-        <div className="ms-left" key={`lt-${item.id}`}>
-          <div className="ms-eyebrow">
-            {String(safeIdx + 1).padStart(2, '0')} / {String(flatItems.length).padStart(2, '0')} &bull; {category.title.toUpperCase()}
-          </div>
-          <h2 className="ms-title">{item.name}</h2>
-          {item.description && <p className="ms-desc">{item.description}</p>}
+              <div className="ms-notes">
+                {theme.notes.map((n) => (
+                  <span key={n} className="ms-note-dot">&bull; {n}</span>
+                ))}
+              </div>
+            </div>
 
-          <div className="ms-meta-row">
-            <span className="ms-meta-chip"><Leaf size={12} /> 100% Veg</span>
-            {category.prepTime && (
-              <span className="ms-meta-chip"><Clock size={12} /> {category.prepTime}</span>
-            )}
-            {item.popular && (
-              <span className="ms-meta-chip highlight"><Sparkles size={12} /> Bestseller</span>
-            )}
-          </div>
-
-          <div className="ms-notes">
-            {theme.notes.map((n) => (
-              <span key={n} className="ms-note-dot">&bull; {n}</span>
-            ))}
-          </div>
-        </div>
-
-        {/* CENTER: Borderless Floating Photorealistic Product (no card frame!) */}
-        <div
-          className="ms-center"
-          onMouseMove={handleMove}
-          onMouseLeave={resetTilt}
-        >
-          <div className="ms-glow" aria-hidden="true" />
-          <div
-            className="ms-hero-float"
-            key={`img-${item.id}-${activeVariant.label}`}
-            style={{
-              '--rx': `${tilt.rx.toFixed(2)}deg`,
-              '--ry': `${tilt.ry.toFixed(2)}deg`,
-            }}
-          >
-            <img
-              src={heroImage}
-              alt={item.name}
-              className="ms-hero-img"
-            />
-          </div>
-          <div className="ms-floor-shadow" aria-hidden="true" />
-          <span className="ms-swipe-hint">Swipe or tap circles to switch</span>
-        </div>
+            {/* CENTER: 8-Layer Visual Composition (Layers 4, 5, 6, 7) */}
+            {centerVisual}
 
         {/* RIGHT: Integrated Real Supabase Ordering Controls */}
         <aside className="ms-controls" aria-label={`Order ${item.name}`}>
@@ -334,9 +327,12 @@ export default function MenuWorldStage({
               ) : (
                 <>
                   <ShoppingBag size={16} />
-                  <span>
-                    Add to Bag{totalPrice !== null ? ` • ₹${totalPrice}/-` : ''}
-                  </span>
+                  <span>Add to Bag</span>
+                  {totalPrice !== null && (
+                    <strong key={totalPrice} className="ps-price-pop">
+                      &bull; ₹{totalPrice}/-
+                    </strong>
+                  )}
                 </>
               )}
             </button>
@@ -389,6 +385,10 @@ export default function MenuWorldStage({
           </button>
         </div>
       )}
-    </section>
+        </>
+      )}
+    </ProductScene>
+    <AddToBagFlyer trigger={flyTrigger} />
+    </>
   );
 }

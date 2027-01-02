@@ -1,37 +1,26 @@
 import { useState, useEffect, useCallback } from 'react';
 import { MENU_CATEGORIES, FRONT_PAGE_SECTIONS } from '../data/menuData';
+import CUTOUT_MANIFEST from '../data/cutoutManifest.json';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
-const IMAGE_VER = '?v=20270101';
+const IMAGE_VER = '?v=20270102b';
 
+// Fix the 5 item paths that still point to shared/mismatched images in live Supabase
 const UPDATED_ITEM_IMAGES = {
-  'shake-mango': '/images/items/shake-mango.jpg',
-  'shake-pineapple': '/images/items/shake-pineapple.jpg',
-  'shake-orange': '/images/items/shake-orange.jpg',
-  'shake-choco-chips': '/images/items/shake-chocochips.jpg',
-  'mock-kiwi': '/images/items/kiwi-mocktail.jpg',
+  'shake-mango': '/images/cutouts/shake-mango.png',
+  'shake-pineapple': '/images/cutouts/shake-pineapple.png',
+  'shake-orange': '/images/cutouts/shake-orange.png',
+  'shake-choco-chips': '/images/cutouts/shake-chocochips.png',
+  'mock-kiwi': '/images/cutouts/kiwi-mocktail.png',
 };
 
-const FRESH_IMAGE_PATHS = new Set([
-  '/images/items/cookie-bowl-dark.jpg',
-  '/images/items/cookie-bowl-nutella.jpg',
-  '/images/items/cookie-bowl-peanut-butter.jpg',
-  '/images/items/shake-oreo.jpg',
-  '/images/items/shake-chocolate.jpg',
-  '/images/items/strawberry-shake.jpg',
-  '/images/items/shake-mango.jpg',
-  '/images/items/shake-pineapple.jpg',
-  '/images/items/kiwi-mocktail.jpg',
-  '/images/items/mocktail-cola.jpg',
-  '/images/items/mojito-mint.jpg',
-  '/images/items/mocktail-mango.jpg',
-  '/images/items/mocktail-strawberry.jpg',
-]);
-
 function resolveItemImage(itemId, rawUrl) {
-  const base = UPDATED_ITEM_IMAGES[itemId] || rawUrl;
-  if (!base) return base;
-  return FRESH_IMAGE_PATHS.has(base) ? `${base}${IMAGE_VER}` : base;
+  const override = UPDATED_ITEM_IMAGES[itemId];
+  if (override) return `${override}${IMAGE_VER}`;
+  if (!rawUrl) return rawUrl;
+  const cutout = CUTOUT_MANIFEST[rawUrl];
+  if (cutout) return `${cutout}${IMAGE_VER}`;
+  return rawUrl;
 }
 
 const DEFAULT_STORE_SETTINGS = {

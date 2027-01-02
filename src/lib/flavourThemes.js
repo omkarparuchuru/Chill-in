@@ -13,6 +13,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(120, 53, 15, 0.14)',
     wm: 'PINEAPPLE',
     notes: ['Tropical Juice', 'Crushed Ice', 'Fresh Mint'],
+    elements: ['🍍', '🧊', '🌿', '🍋', '🍍'],
   },
   mango: {
     id: 'mango',
@@ -25,6 +26,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(124, 45, 18, 0.15)',
     wm: 'MANGO',
     notes: ['Alphonso Notes', 'Chilled Cream', 'Golden Drizzle'],
+    elements: ['🥭', '🧊', '🌿', '🍯', '🥭'],
   },
   strawberry: {
     id: 'strawberry',
@@ -37,6 +39,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.14)',
     wm: 'BERRY',
     notes: ['Fresh Berry', 'Cream Swirl', 'Ruby Drizzle'],
+    elements: ['🍓', '🌿', '🍓', '🍦', '🍓'],
   },
   blueLagoon: {
     id: 'blueLagoon',
@@ -49,6 +52,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.15)',
     wm: 'LAGOON',
     notes: ['Sparkling Fizz', 'Citrus Lime', 'Crystal Ice'],
+    elements: ['🧊', '🍋', '🌿', '💧', '🫐'],
   },
   greenApple: {
     id: 'greenApple',
@@ -61,6 +65,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.14)',
     wm: 'FRESH',
     notes: ['Crisp Lime', 'Garden Mint', 'Chilled Fizz'],
+    elements: ['🥝', '🌿', '🧊', '🍋', '🍏'],
   },
   orange: {
     id: 'orange',
@@ -73,6 +78,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.16)',
     wm: 'CITRUS',
     notes: ['Zesty Orange', 'Amber Glow', 'Chilled Ice'],
+    elements: ['🍊', '🌿', '🍊', '🧊', '🍋'],
   },
   blackCurrant: {
     id: 'blackCurrant',
@@ -85,6 +91,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.14)',
     wm: 'BERRY',
     notes: ['Deep Violet', 'Tangy Spice', 'Ice Cold'],
+    elements: ['🍇', '🫐', '🌿', '🧊', '🍇'],
   },
   chocolate: {
     id: 'chocolate',
@@ -97,6 +104,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.12)',
     wm: 'COCOA',
     notes: ['Rich Cocoa', 'Caramel Notes', 'Creamy Finish'],
+    elements: ['🍫', '🍪', '🥜', '🍫', '✨'],
   },
   vanilla: {
     id: 'vanilla',
@@ -109,6 +117,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(92, 52, 8, 0.14)',
     wm: 'CLASSIC',
     notes: ['Pure Milk', 'Golden Saffron', 'Velvet Smooth'],
+    elements: ['🍦', '🥜', '🥛', '✨', '🥜'],
   },
   pizza: {
     id: 'pizza',
@@ -121,6 +130,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.15)',
     wm: 'PIZZA',
     notes: ['Melted Cheese', 'Crisp Crust', 'Oven Fresh'],
+    elements: ['🧀', '🍅', '🫒', '🌿', '🌶️'],
   },
   mojito: {
     id: 'mojito',
@@ -133,6 +143,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.14)',
     wm: 'MOJITO',
     notes: ['Fresh Mint', 'Lime Squeeze', 'Sparkling Soda'],
+    elements: ['🌿', '🍋', '🧊', '🌿', '💧'],
   },
   waffle: {
     id: 'waffle',
@@ -145,6 +156,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.14)',
     wm: 'WAFFLE',
     notes: ['Warm Batter', 'Crisp Golden', 'Choco Dip'],
+    elements: ['🧇', '🍫', '🍯', '🍓', '✨'],
   },
   cookie: {
     id: 'cookie',
@@ -157,6 +169,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.14)',
     wm: 'COOKIE',
     notes: ['Warm Baked', 'Choco Chips', 'Gooey Core'],
+    elements: ['🍪', '🍫', '🥜', '🍪', '🥛'],
   },
   royal: {
     id: 'royal',
@@ -169,6 +182,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.14)',
     wm: 'ROYAL',
     notes: ['Roasted Nuts', 'Pure Milk', 'Rich Cream'],
+    elements: ['🥜', '🌿', '🍯', '🥥', '✨'],
   },
   cola: {
     id: 'cola',
@@ -181,6 +195,7 @@ export const FLAVOUR_THEME_PRESETS = {
     wmColor: 'rgba(255, 255, 255, 0.13)',
     wm: 'MASALA',
     notes: ['Chaat Spice', 'Fresh Lime', 'Fizzy Cola'],
+    elements: ['🍋', '🧊', '🌿', '🌶️', '🧊'],
   },
 };
 

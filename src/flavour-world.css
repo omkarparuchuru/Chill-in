@@ -1,4 +1,4 @@
-﻿/* ============================================================================
+/* ============================================================================
    CHILL-IN TENALI 2027 â€” VIDEO-MATCHED DESIGN SYSTEM
    * Hero: Video 3 ("CHURN" Full-Bleed Dynamic Flavour Worlds + BUILD YOURS)
    * Menu: Video 2 (Minimal Warm Cream #F7F3EC + White Cards + Floating Dark Pill Nav)
@@ -501,25 +501,21 @@ body {
 
 .cine-card-3d {
   position: relative;
-  transform-style: preserve-3d;
   border-radius: 36px !important;
   border: 2px solid rgba(255, 255, 255, 0.52) !important;
   box-shadow:
-    0 34px 72px rgba(0, 0, 0, 0.44),
-    0 12px 26px rgba(0, 0, 0, 0.25),
-    inset 0 2px 16px rgba(255, 255, 255, 0.42) !important;
-  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(18px) !important;
-  transition: transform 0.18s ease-out, box-shadow 0.25s ease !important;
-  will-change: transform;
+    0 28px 56px rgba(0, 0, 0, 0.36),
+    0 10px 22px rgba(0, 0, 0, 0.2) !important;
+  transition: transform 0.22s ease-out !important;
   animation: cineFloat3D 5.4s ease-in-out infinite !important;
 }
 
 .cine-card-3d img {
-  transform: scale(1.04);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: none;
+  transition: transform 0.35s ease;
 }
 .cine-stage-3d:hover .cine-card-3d img {
-  transform: scale(1.09);
+  transform: none;
 }
 
 .cine-glare {
@@ -652,10 +648,10 @@ body {
 
 @keyframes cineFloat3D {
   0%, 100% {
-    transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0px) translateZ(18px);
+    transform: translateY(0px);
   }
   50% {
-    transform: perspective(1200px) rotateX(calc(var(--rx, 0deg) + 2.5deg)) rotateY(calc(var(--ry, 0deg) - 2.5deg)) translateY(-12px) translateZ(24px);
+    transform: translateY(-10px);
   }
 }
 
@@ -828,12 +824,14 @@ body {
   top: 46%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-family: var(--fw-display);
-  font-size: clamp(4.5rem, 19vw, 15.5rem);
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  line-height: 0.9;
-  color: var(--ms-wm, rgba(255, 255, 255, 0.14));
+  font-family: 'Anton', var(--fw-display), Impact, sans-serif !important;
+  font-size: clamp(3.8rem, 16.5vw, 14.5rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.04em !important;
+  line-height: 0.88 !important;
+  text-transform: uppercase !important;
+  max-width: 98vw;
+  color: var(--ms-wm, rgba(255, 255, 255, 0.22)) !important;
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
@@ -966,19 +964,18 @@ body {
 }
 .ms-hero-float {
   position: relative;
-  width: min(400px, 80vw);
+  width: min(340px, 76vw);
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
-  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(20px);
-  transition: transform 0.16s ease-out;
-  will-change: transform;
+  transition: transform 0.2s ease-out;
   animation: msFloat 5.2s ease-in-out infinite;
 }
 .ms-hero-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 35%;
   border-radius: 50%;
   border: none !important;
   box-shadow: none !important;
@@ -1235,10 +1232,10 @@ body {
 
 @keyframes msFloat {
   0%, 100% {
-    transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(0px) translateZ(20px);
+    transform: translateY(0px);
   }
   50% {
-    transform: perspective(1200px) rotateX(calc(var(--rx, 0deg) + 2deg)) rotateY(calc(var(--ry, 0deg) - 2deg)) translateY(-10px) translateZ(26px);
+    transform: translateY(-8px);
   }
 }
 
@@ -2727,6 +2724,588 @@ body {
   }
   .menu-card-desc {
     display: none !important;
+  }
+}
+
+/* ============================================================================
+   CONTINUOUS MONOCHROMATIC CANVAS OVERRIDE + CART BOTTOM NAV VISIBILITY
+   (Minimal borders/shadows, zero box around controls, nav always visible on Cart)
+   ============================================================================ */
+.ms-controls,
+.fw-side-panel,
+.mw-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Home hero image also borderless & blended into the continuous canvas */
+.fw-photo-frame,
+.fw-photo-frame.cine-card-3d {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 50% !important;
+}
+.fw-photo-frame .fw-photo {
+  border-radius: 50% !important;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 54%, rgba(0, 0, 0, 0.82) 66%, transparent 94%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 54%, rgba(0, 0, 0, 0.82) 66%, transparent 94%);
+  filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.36)) contrast(1.04) saturate(1.08);
+}
+.fw-photo-frame .cine-glare,
+.fw-photo-frame .cine-glass-rim {
+  display: none !important;
+}
+
+.ms-meta-chip {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: none !important;
+}
+
+.ms-var-pill,
+.ms-addon-chip {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  box-shadow: none !important;
+}
+
+.ms-var-pill.active,
+.ms-addon-chip.active {
+  background: var(--ms-accent, #FFFFFF) !important;
+  color: var(--ms-ink, #1C1917) !important;
+  border-color: transparent !important;
+}
+
+.ms-thumb-strip,
+.fw-selector {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 6px 4px !important;
+}
+
+.ms-nav-arrow {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow: none !important;
+}
+
+/* Keep Cart Drawer header & footer crisp (matching REAL index.css class names!) */
+.drawer-header,
+.cart-drawer-header {
+  background: rgba(251, 246, 241, 0.96) !important;
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08) !important;
+}
+.cart-drawer-footer {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-top: 1px solid rgba(28, 25, 23, 0.08) !important;
+}
+
+/* Always keep mobile bottom navigation bar visible even when Cart (.drawer-backdrop) is open */
+@media (max-width: 820px) {
+  .cust-bottom-nav {
+    z-index: 1200 !important;
+    display: grid !important;
+  }
+  .drawer-backdrop,
+  .cart-overlay,
+  .cart-backdrop {
+    z-index: 1000 !important;
+  }
+  .cart-drawer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+  }
+  .cart-drawer-footer {
+    padding-bottom: 16px !important;
+  }
+  .ms-stage {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Real transparent PNG cutouts float directly off the canvas with ONE crisp 3D shadow (zero GPU blur!) */
+.ms-hero-img.is-cutout {
+  object-fit: contain !important;
+  object-position: center center !important;
+  border-radius: 0 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.36)) !important;
+  image-rendering: auto !important;
+}
+
+/* Cinematic studio key-light spotlight + subtle vignette framing */
+.ms-stage::before,
+.fw-hero::before {
+  content: '';
+  position: absolute;
+  inset: -10% -5% auto -5%;
+  height: 75%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse 46% 62% at 50% 24%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 72%);
+  mix-blend-mode: soft-light;
+}
+.ms-stage::after,
+.fw-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse 88% 82% at 50% 48%, transparent 56%, rgba(0, 0, 0, 0.28) 100%);
+}
+.ms-glow,
+.fw-photo-halo {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.14) 38%, transparent 70%) !important;
+  filter: blur(36px) !important;
+}
+
+/* Make floating product cutouts BIGGER & more commanding on desktop & mobile! */
+.ms-hero-float {
+  width: min(460px, 84vw) !important;
+  max-width: 460px !important;
+}
+.fw-photo-frame,
+.fw-photo-frame.cine-card-3d {
+  width: min(420px, 84vw) !important;
+  max-width: 420px !important;
+}
+@media (max-width: 980px) {
+  .ms-hero-float {
+    width: min(340px, 84vw) !important;
+  }
+  .fw-photo-frame,
+  .fw-photo-frame.cine-card-3d {
+    width: min(320px, 82vw) !important;
+  }
+}
+
+/* Ensure EVERY product & hero image is perfectly centered on every screen */
+.ms-center,
+.fw-center,
+.ms-hero-float,
+.fw-photo-frame {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.ms-hero-img,
+.ms-hero-img.is-cutout,
+.fw-photo,
+.front-card-media img,
+.menu-card-media img,
+.ms-thumb img,
+.fw-orb-btn img {
+  object-position: center center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  display: block !important;
+}
+
+/* Whole-menu glossy studio polish (zero blur on images!) */
+.front-section-card::after,
+.menu-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 28%, transparent 52%);
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+.front-section-card:hover::after,
+.menu-card:hover::after {
+  opacity: 0.9;
+}
+.front-section-card,
+.menu-card {
+  position: relative;
+  overflow: hidden;
+}
+.menu-card-media,
+.front-card-media {
+  position: relative;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.95) 0%, rgba(244, 237, 228, 0.72) 100%) !important;
+}
+.menu-card-media img,
+.front-card-media img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 6px;
+}
+
+/* Floating item-related ingredients orbiting the 3D centerpiece (Starloom-style depth!) */
+.ms-ing-float {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+  line-height: 1;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.28));
+  animation: msIngPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both, msIngBob 5s ease-in-out infinite;
+}
+.ms-ing-float.pos-0 {
+  font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+  top: 6%;
+  left: 6%;
+  transform: rotate(-16deg);
+  animation-delay: 0s, 0s;
+}
+.ms-ing-float.pos-1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+  top: 10%;
+  right: 8%;
+  transform: rotate(18deg);
+  animation-delay: 0.08s, 0.9s;
+}
+.ms-ing-float.pos-2 {
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  bottom: 22%;
+  left: 2%;
+  transform: rotate(-12deg);
+  animation-delay: 0.14s, 1.8s;
+}
+.ms-ing-float.pos-3 {
+  font-size: clamp(1.85rem, 3.1vw, 2.6rem);
+  bottom: 18%;
+  right: 4%;
+  transform: rotate(14deg);
+  animation-delay: 0.2s, 2.6s;
+}
+.ms-ing-float.pos-4 {
+  font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+  top: 44%;
+  left: 0%;
+  opacity: 0.85;
+  transform: rotate(-24deg);
+  animation-delay: 0.24s, 1.3s;
+}
+
+@keyframes msIngPop {
+  from { opacity: 0; scale: 0.4; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes msIngBob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+
+@media (max-width: 980px) {
+  .ms-ing-float.pos-0 { top: 4%; left: 2%; }
+  .ms-ing-float.pos-1 { top: 8%; right: 2%; }
+  .ms-ing-float.pos-2 { bottom: 20%; left: 0; }
+  .ms-ing-float.pos-3 { bottom: 18%; right: 0; }
+  .ms-ing-float.pos-4 { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-ing-float { animation: none !important; }
+}
+
+/* ============================================================================
+   8-LAYER PRODUCT SCENE (.ps-*) — Organic Layered Depth & Zero UI Interference
+   ============================================================================ */
+.ps-env-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse 52% 58% at 50% 42%, rgba(255, 255, 255, 0.22) 0%, transparent 72%);
+}
+.ps-visual {
+  position: relative;
+  min-height: 360px;
+}
+.ps-effect-ring {
+  position: absolute;
+  width: min(390px, 78vw);
+  height: min(390px, 78vw);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(circle at 50% 54%, var(--ps-effect, rgba(255, 255, 255, 0.28)) 0%, transparent 66%);
+  filter: blur(26px);
+  animation: fwHaloPulse 4.8s ease-in-out infinite alternate;
+}
+.ps-product-layer {
+  position: relative;
+  z-index: 4;
+}
+.ps-ing {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  font-size: var(--ps-size, 44px);
+  top: var(--dt-top, auto);
+  bottom: var(--dt-bottom, auto);
+  left: var(--dt-left, auto);
+  right: var(--dt-right, auto);
+  transform: rotate(var(--ps-rot, 0deg));
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.24));
+  animation:
+    msIngPop 0.48s cubic-bezier(0.16, 1, 0.3, 1) var(--ps-delay, 0s) both,
+    msIngBob var(--ps-dur, 5.5s) ease-in-out var(--ps-delay, 0s) infinite;
+}
+.ps-ing img {
+  width: var(--ps-size, 48px);
+  height: var(--ps-size, 48px);
+  object-fit: contain;
+  display: block;
+}
+/* Layer 4: behind main product with subtle depth-of-field */
+.ps-ing-bg {
+  z-index: 3;
+  opacity: 0.78;
+  filter: blur(var(--ps-blur, 1.2px)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
+}
+/* Layer 7: in front of product edges — crisp, sharp, larger */
+.ps-ing-fg {
+  z-index: 5;
+  opacity: 0.98;
+}
+
+@media (max-width: 980px) {
+  .ps-visual {
+    min-height: 290px;
+  }
+  .ps-ing {
+    top: var(--mb-top, auto);
+    bottom: var(--mb-bottom, auto);
+    left: var(--mb-left, auto);
+    right: var(--mb-right, auto);
+    font-size: calc(var(--ps-size, 44px) * 0.78);
+  }
+  .ps-ing img {
+    width: calc(var(--ps-size, 48px) * 0.78);
+    height: calc(var(--ps-size, 48px) * 0.78);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-ing,
+  .ps-effect-ring {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   PHASE A ANIMATIONS: SHARED BEHAVIOUR + MOCKTAILS + ADD-TO-BAG FLYER
+   Pure CSS transform & opacity only (ZERO will-change, translateZ, or blur!)
+   ============================================================================ */
+.ps-wm-slide {
+  animation: psWmSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes psWmSlide {
+  from { opacity: 0; transform: translate(-44%, -50%); }
+  to   { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+.ps-product-layer {
+  animation: psDropIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+.ps-preset-mocktail .ps-product-layer {
+  animation: psMocktailDrop 0.58s cubic-bezier(0.18, 0.9, 0.3, 1.12) both !important;
+}
+@keyframes psDropIn {
+  from { opacity: 0; transform: translateY(-28px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes psMocktailDrop {
+  0%   { opacity: 0; transform: translateY(-38px) scale(0.92); }
+  72%  { opacity: 1; transform: translateY(6px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Smooth size/count scale when switching variants */
+.ps-scale-wrap {
+  transform: scale(var(--ps-size-scale, 1));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Rising crisp SVG fizz bubbles for Mocktails */
+.ps-bubbles-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+.ps-bubble {
+  fill: rgba(255, 255, 255, 0.32);
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 0.7;
+  animation: psBubbleRise 3.6s ease-in infinite;
+}
+@keyframes psBubbleRise {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.6); }
+  20%  { opacity: 0.85; }
+  85%  { opacity: 0.55; }
+  100% { opacity: 0; transform: translateY(-76px) scale(1.1); }
+}
+
+/* Optional transparent splash WebP overlay behind product */
+.ps-splash-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+  animation: psSplashIn 0.5s ease-out both;
+}
+.ps-splash-img {
+  width: 108%;
+  height: 108%;
+  object-fit: contain;
+  opacity: 0.92;
+}
+@keyframes psSplashIn {
+  from { opacity: 0; transform: scale(0.84); }
+  to   { opacity: 0.92; transform: scale(1); }
+}
+
+/* Selected add-on flies onto the product edge & stays */
+.ps-addon-fly {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(28, 25, 23, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: psAddonLand 0.36s cubic-bezier(0.18, 0.9, 0.3, 1.15) both;
+}
+.ps-addon-fly.pos-0 { top: 8%; left: 2%; }
+.ps-addon-fly.pos-1 { top: 14%; right: 2%; }
+.ps-addon-fly.pos-2 { bottom: 26%; left: 0; }
+.ps-addon-fly.pos-3 { bottom: 22%; right: 0; }
+@keyframes psAddonLand {
+  from { opacity: 0; transform: translateY(-20px) scale(0.75); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ps-addon-fly-pp {
+  animation: psAddonLand 0.34s cubic-bezier(0.18, 0.9, 0.3, 1.15) both;
+}
+
+/* Animated price roll/pop on every change */
+.ps-price-pop {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  animation: psPricePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes psPricePop {
+  from { opacity: 0.4; transform: translateY(-6px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Closing-box Add-to-Bag flyer (< 820ms, never delays cart update!) */
+.ab-fly-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2000;
+}
+.ab-fly-box {
+  position: fixed;
+  width: 66px;
+  height: 66px;
+  margin-left: -33px;
+  margin-top: -33px;
+  animation: abFlyToBag 0.78s cubic-bezier(0.55, -0.18, 0.45, 1) forwards;
+}
+.ab-fly-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  background: #1C1917;
+  border: 2px solid #E9B954;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.ab-fly-thumb {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+.ab-fly-lid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: #1C1917;
+  opacity: 0.9;
+  animation: abBoxClose 0.28s ease-out forwards;
+}
+.ab-lid-l { left: 0; transform-origin: left center; }
+.ab-lid-r { right: 0; transform-origin: right center; }
+@keyframes abBoxClose {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes abFlyToBag {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  25%  { opacity: 1; transform: translate(0, -14px) scale(0.92); }
+  100% { opacity: 0.1; transform: translate(var(--ab-dx, 0px), var(--ab-dy, 0px)) scale(0.24); }
+}
+
+/* Header Bag button bump */
+.cart-btn.bag-bump {
+  animation: abBagBump 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes abBagBump {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 980px) {
+  .ps-hide-mobile {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-wm-slide,
+  .ps-product-layer,
+  .ps-bubble,
+  .ps-splash-wrap,
+  .ps-addon-fly,
+  .ps-addon-fly-pp,
+  .ps-price-pop,
+  .ab-fly-box,
+  .ab-fly-lid,
+  .cart-btn.bag-bump {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

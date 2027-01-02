@@ -534,8 +534,9 @@ export default function App() {
             </a>
 
             <button
+              key={`bag-${bagPulse}`}
               type="button"
-              className="cart-btn"
+              className={`cart-btn ${bagPulse > 0 ? 'bag-bump' : ''}`}
               onClick={() => setIsCartOpen(true)}
               aria-label="Open order bag"
             >
@@ -906,113 +907,113 @@ export default function App() {
 
             {/* Render Selected Category Sections (clean stage-only unless actively searching/filtering!) */}
             {isSearchingOrFiltering && (
-            <main className="menu-sections">
-              {visibleCategories.length === 0 ? (
-                <div className="empty-state">
-                  <h3>
-                    {activeFrontSection
-                      ? `No matching items found in ${activeFrontSection.title}`
-                      : 'No matching menu items found'}
-                  </h3>
-                  <p>
-                    {activeFrontSection
-                      ? 'Try another search term, clear your search, or search across all menu sections.'
-                      : 'Try a different search term or return to the Front Page.'}
-                  </p>
-                  <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-                    {activeFrontSection ? (
-                      <>
+              <main className="menu-sections">
+                {visibleCategories.length === 0 ? (
+                  <div className="empty-state">
+                    <h3>
+                      {activeFrontSection
+                        ? `No matching items found in ${activeFrontSection.title}`
+                        : 'No matching menu items found'}
+                    </h3>
+                    <p>
+                      {activeFrontSection
+                        ? 'Try another search term, clear your search, or search across all menu sections.'
+                        : 'Try a different search term or return to the Front Page.'}
+                    </p>
+                    <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                      {activeFrontSection ? (
+                        <>
+                          <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={clearFiltersOnly}
+                          >
+                            Clear Search
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={searchAllSections}
+                          >
+                            Search All Sections
+                          </button>
+                        </>
+                      ) : (
                         <button
                           type="button"
                           className="btn-primary"
-                          onClick={clearFiltersOnly}
+                          onClick={goToFrontPage}
                         >
-                          Clear Search
+                          Back to Front Page
                         </button>
-                        <button
-                          type="button"
-                          className="btn-secondary"
-                          onClick={searchAllSections}
-                        >
-                          Search All Sections
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn-primary"
-                        onClick={goToFrontPage}
-                      >
-                        Back to Front Page
-                      </button>
-                    )}
+                      )}
+                    </div>
                   </div>
-                </div>
-              ) : (
-                visibleCategories.map((category) => (
-                  <section key={category.id} id={category.id} className="category-section">
-                    <div className="category-banner">
-                      <div className="category-banner-img">
-                        <img src={category.image} alt={category.title} loading="lazy" />
-                      </div>
-
-                      <div>
-                        <div className="category-banner-top">
-                          <span className="category-badge">{category.badge}</span>
-                          <span className="meta-pill">
-                            <Clock size={13} />
-                            <span>{category.prepTime}</span>
-                          </span>
-                          {category.parcelCharge > 0 && (
-                            <span className="meta-pill">
-                              <Package size={13} />
-                              <span>
-                                Parcel: ₹{category.parcelCharge}/-
-                                {category.id === 'pizza-burger' ? ' (₹5 for 2 slices)' : ''}
-                              </span>
-                            </span>
-                          )}
+                ) : (
+                  visibleCategories.map((category) => (
+                    <section key={category.id} id={category.id} className="category-section">
+                      <div className="category-banner">
+                        <div className="category-banner-img">
+                          <img src={category.image} alt={category.title} loading="lazy" />
                         </div>
 
-                        <h2 className="category-title">{category.title}</h2>
-                        <p className="category-subtitle">{category.subtitle}</p>
-
-                        {category.waffleOptions && (
-                          <div className="waffle-options-bar">
-                            <span>
-                              <strong>Waffle Flavours:</strong> {category.waffleOptions.bases.join(' • ')}
+                        <div>
+                          <div className="category-banner-top">
+                            <span className="category-badge">{category.badge}</span>
+                            <span className="meta-pill">
+                              <Clock size={13} />
+                              <span>{category.prepTime}</span>
                             </span>
-                            {category.waffleOptions.chocolates?.length > 0 && (
-                              <span>
-                                <strong>Chocolate Dip (except Plain):</strong>{' '}
-                                {category.waffleOptions.chocolates.join(' • ')}
+                            {category.parcelCharge > 0 && (
+                              <span className="meta-pill">
+                                <Package size={13} />
+                                <span>
+                                  Parcel: ₹{category.parcelCharge}/-
+                                  {category.id === 'pizza-burger' ? ' (₹5 for 2 slices)' : ''}
+                                </span>
                               </span>
                             )}
-                            <span>
-                              <strong>Extra Chocolate:</strong> ₹10/-
-                            </span>
                           </div>
-                        )}
-                      </div>
-                    </div>
 
-                    <div className="menu-grid">
-                      {category.items.map((item) => (
-                        <MenuCard
-                          key={item.id}
-                          item={item}
-                          category={category}
-                          cartItems={cartItems}
-                          onAddToCart={handleAddToCart}
-                          onUpdateQuantity={handleUpdateQuantity}
-                          onOpenCustomizer={(payload) => setCustomizeData(payload)}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ))
-              )}
-            </main>
+                          <h2 className="category-title">{category.title}</h2>
+                          <p className="category-subtitle">{category.subtitle}</p>
+
+                          {category.waffleOptions && (
+                            <div className="waffle-options-bar">
+                              <span>
+                                <strong>Waffle Flavours:</strong> {category.waffleOptions.bases.join(' • ')}
+                              </span>
+                              {category.waffleOptions.chocolates?.length > 0 && (
+                                <span>
+                                  <strong>Chocolate Dip (except Plain):</strong>{' '}
+                                  {category.waffleOptions.chocolates.join(' • ')}
+                                </span>
+                              )}
+                              <span>
+                                <strong>Extra Chocolate:</strong> ₹10/-
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="menu-grid">
+                        {category.items.map((item) => (
+                          <MenuCard
+                            key={item.id}
+                            item={item}
+                            category={category}
+                            cartItems={cartItems}
+                            onAddToCart={handleAddToCart}
+                            onUpdateQuantity={handleUpdateQuantity}
+                            onOpenCustomizer={(payload) => setCustomizeData(payload)}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))
+                )}
+              </main>
             )}
           </div>
         </section>
@@ -1020,133 +1021,133 @@ export default function App() {
 
       {/* Delivery Partners & Social Discount Footer (Home page ONLY!) */}
       {showFrontPage && (
-      <footer className="partners-section">
-        <div className="container">
-          <div className="partners-grid">
-            <div className="partner-box">
-              <h3>Order Online via Delivery Partners</h3>
-              <p>
-                Craving Chill-In at home? Find us on India&apos;s favourite food delivery platforms
-                under the restaurant name <strong>Chill-in Ice Cream Rolls</strong>.
-              </p>
+        <footer className="partners-section">
+          <div className="container">
+            <div className="partners-grid">
+              <div className="partner-box">
+                <h3>Order Online via Delivery Partners</h3>
+                <p>
+                  Craving Chill-In at home? Find us on India&apos;s favourite food delivery platforms
+                  under the restaurant name <strong>Chill-in Ice Cream Rolls</strong>.
+                </p>
 
-              <div className="delivery-cards">
-                {BRAND_INFO.deliveryPartners.map((partner) => (
-                  <div className="delivery-card" key={partner.name}>
-                    <div className="delivery-brand" style={{ color: partner.color }}>
-                      {partner.name}
+                <div className="delivery-cards">
+                  {BRAND_INFO.deliveryPartners.map((partner) => (
+                    <div className="delivery-card" key={partner.name}>
+                      <div className="delivery-brand" style={{ color: partner.color }}>
+                        {partner.name}
+                      </div>
+                      <div style={{ fontSize: '0.86rem', color: '#E8DCD6' }}>
+                        Search: <strong>{partner.label}</strong>
+                      </div>
                     </div>
-                    <div style={{ fontSize: '0.86rem', color: '#E8DCD6' }}>
-                      Search: <strong>{partner.label}</strong>
+                  ))}
+                </div>
+              </div>
+
+              <div className="partner-box">
+                <h3>Follow Us &amp; Get 10% Instant Discount</h3>
+                <p>
+                  Follow our social media accounts to unlock a <strong>10% Instant Discount</strong> on
+                  your order! (Terms &amp; Conditions Apply)
+                </p>
+
+                <div className="social-grid">
+                  <div className="social-pill-card">
+                    <Instagram size={20} color="#F472B6" />
+                    <div>
+                      <strong>Instagram</strong>
+                      <span>Follow for 10% Off</span>
                     </div>
                   </div>
-                ))}
+                  <div className="social-pill-card">
+                    <Youtube size={20} color="#F87171" />
+                    <div>
+                      <strong>YouTube</strong>
+                      <span>Chill-In Ice Cream Rolls</span>
+                    </div>
+                  </div>
+                  <div className="social-pill-card">
+                    <Facebook size={20} color="#60A5FA" />
+                    <div>
+                      <strong>Facebook</strong>
+                      <span>Chill-In Ice Cream Rolls</span>
+                    </div>
+                  </div>
+                  <a
+                    href={`https://wa.me/91${BRAND_INFO.phone}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="social-pill-card"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <MessageCircle size={20} color="#34D399" />
+                    <div>
+                      <strong>WhatsApp Business</strong>
+                      <span>{BRAND_INFO.phone}</span>
+                    </div>
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div className="partner-box">
-              <h3>Follow Us &amp; Get 10% Instant Discount</h3>
-              <p>
-                Follow our social media accounts to unlock a <strong>10% Instant Discount</strong> on
-                your order! (Terms &amp; Conditions Apply)
-              </p>
-
-              <div className="social-grid">
-                <div className="social-pill-card">
-                  <Instagram size={20} color="#F472B6" />
-                  <div>
-                    <strong>Instagram</strong>
-                    <span>Follow for 10% Off</span>
-                  </div>
-                </div>
-                <div className="social-pill-card">
-                  <Youtube size={20} color="#F87171" />
-                  <div>
-                    <strong>YouTube</strong>
-                    <span>Chill-In Ice Cream Rolls</span>
-                  </div>
-                </div>
-                <div className="social-pill-card">
-                  <Facebook size={20} color="#60A5FA" />
-                  <div>
-                    <strong>Facebook</strong>
-                    <span>Chill-In Ice Cream Rolls</span>
-                  </div>
-                </div>
-                <a
-                  href={`https://wa.me/91${BRAND_INFO.phone}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="social-pill-card"
-                  style={{ textDecoration: 'none' }}
-                >
-                  <MessageCircle size={20} color="#34D399" />
-                  <div>
-                    <strong>WhatsApp Business</strong>
-                    <span>{BRAND_INFO.phone}</span>
-                  </div>
-                </a>
+            <div className="footer-bottom">
+              <div className="footer-brand-row">
+                <img
+                  src="/images/logo.jpg"
+                  alt="Chill-In Ice Cream Rolls"
+                  className="footer-logo-img"
+                />
+                <span>
+                  © {new Date().getFullYear()} {BRAND_INFO.name} • Call / WhatsApp: {BRAND_INFO.phone}
+                </span>
               </div>
-            </div>
-          </div>
-
-          <div className="footer-bottom">
-            <div className="footer-brand-row">
-              <img
-                src="/images/logo.jpg"
-                alt="Chill-In Ice Cream Rolls"
-                className="footer-logo-img"
-              />
               <span>
-                © {new Date().getFullYear()} {BRAND_INFO.name} • Call / WhatsApp: {BRAND_INFO.phone}
+                Minimum Prep Time: {BRAND_INFO.prepTimeStandard} (Pizza &amp; Burger: {BRAND_INFO.prepTimePizzaBurger})
               </span>
-            </div>
-            <span>
-              Minimum Prep Time: {BRAND_INFO.prepTimeStandard} (Pizza &amp; Burger: {BRAND_INFO.prepTimePizzaBurger})
-            </span>
-            {!isStandalone && canPromptInstall && (
+              {!isStandalone && canPromptInstall && (
+                <button
+                  type="button"
+                  onClick={promptInstall}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    padding: '6px 12px',
+                    borderRadius: 999,
+                    background: '#8B1E3F',
+                    color: '#FFFFFF',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  <span>Install Chill-In App</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={promptInstall}
+                onClick={() => setIsFeedbackOpen(true)}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 5,
                   padding: '6px 12px',
                   borderRadius: 999,
-                  background: '#8B1E3F',
-                  color: '#FFFFFF',
+                  background: 'rgba(255,255,255,0.12)',
+                  color: '#FCE29C',
                   fontSize: '0.8rem',
-                  fontWeight: 700,
+                  fontWeight: 600,
                 }}
               >
-                <span>Install Chill-In App</span>
+                <Star size={13} />
+                <span>Share Feedback</span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setIsFeedbackOpen(true)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '6px 12px',
-                borderRadius: 999,
-                background: 'rgba(255,255,255,0.12)',
-                color: '#FCE29C',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-              }}
-            >
-              <Star size={13} />
-              <span>Share Feedback</span>
-            </button>
+            </div>
+            <p className="footer-image-note">
+              Note: All images shown on this menu are AI-generated for representational purposes.
+            </p>
           </div>
-          <p className="footer-image-note">
-            Note: All images shown on this menu are AI-generated for representational purposes.
-          </p>
-        </div>
-      </footer>
+        </footer>
       )}
 
       <CartDrawer
